@@ -75,7 +75,7 @@ async function prepare(send) {
   await run('/usr/bin/ditto', ['-x', '-k', file, dir]);
   // The bundle inside is sLab.app (or Lumen.app in the zip made for Lumen 1.4); its program is still called Lumen.
   const newApp = path.join(dir, fs.readdirSync(dir).find(n => /\.app$/.test(n)) || 'sLab.app');
-  if (!fs.existsSync(path.join(newApp, 'Contents/MacOS/Lumen'))) throw new Error('The update didn’t contain sLab');
+  if (!['Lumen', 'sLab'].some(x => fs.existsSync(path.join(newApp, 'Contents/MacOS', x)))) throw new Error('The update didn’t contain sLab');
   await run('/usr/bin/xattr', ['-dr', 'com.apple.quarantine', newApp]).catch(() => {});
   ready = { version: u.version, kind: 'mac', app: newApp };
   return { ready: true, version: u.version };

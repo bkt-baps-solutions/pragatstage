@@ -27,8 +27,19 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 
 // Development only: LUMEN_USER_DATA=/some/folder npm start runs with separate data (e.g. for testing).
 if (!app.isPackaged && process.env.LUMEN_USER_DATA) app.setPath('userData', process.env.LUMEN_USER_DATA);
-// sLab was called Lumen: keep the same data folder so nothing is lost.
-else app.setPath('userData', path.join(app.getPath('appData'), 'Lumen'));
+// sLab was called Lumen: its data folder moves from …/Lumen to …/sLab once (a rename on the same disk, so instant and
+// nothing is copied). If it can't be moved, sLab keeps using the old folder so nothing is lost.
+else {
+  const fs = require('fs'), ad = app.getPath('appData'), nd = path.join(ad, 'sLab'), od = path.join(ad, 'Lumen');
+  let ud = nd;
+  try {
+    if (fs.existsSync(od) && !fs.existsSync(path.join(nd, 'Library'))) {
+      if (fs.existsSync(nd)) fs.renameSync(nd, `${nd} (unused ${Date.now()})`);
+      fs.renameSync(od, nd);
+    }
+  } catch { if (fs.existsSync(od)) ud = od; }
+  app.setPath('userData', ud);
+}
 
 // Lumen 1.4 updates itself into …/Lumen.app; from 1.5 the app is sLab.app. Rename once, then reopen.
 if (app.isPackaged && process.platform === 'darwin') {
