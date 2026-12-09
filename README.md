@@ -177,15 +177,31 @@ PragatStage runs on your computer. Speaker links are private and one-time, and o
 
 ---
 
+## 🗂 What's in this repository
+
+| Folder | What it is |
+|---|---|
+| [`apps/desktop/`](apps/desktop) | The PragatStage app (Electron) for Mac and Windows |
+| [`apps/website/`](apps/website) | The website at **[pragatstage.baps.solutions](https://pragatstage.baps.solutions)**: downloads, install steps and the guide |
+| [`cloudflare/`](cloudflare) | The online services the app talks to: updates and phone links (`app`), usage counts (`stats`) |
+| [`guides/`](guides) | Source for the user manual and the one-page PDFs |
+| [`branding/`](branding) | Icon, wordmark and sign artwork |
+| [`docs/`](docs) | Pictures and PDFs used by this README |
+
+The website is plain HTML, CSS and JavaScript with no build step. Vercel serves `apps/website/` (see [`vercel.json`](vercel.json)), and every change merged into `main` goes live.
+
+---
+
 ## 🛠 Building from source
 
 ```bash
+cd apps/desktop
 npm install
 npm start            # run PragatStage
 npm run dist:mac     # Mac installers (Apple Silicon + Intel) → dist/
 npm run dist:win     # Windows installer → dist/
 ```
 
-Needs Node.js 20+. See [`RELEASING.md`](RELEASING.md) for publishing a release.
+Needs Node.js 20+. See [`apps/desktop/RELEASING.md`](apps/desktop/RELEASING.md) for publishing a release.
 
 <p align="center"><br><img src="docs/icon.png" width="72" alt="PragatStage icon"><br><sub>PragatStage · Every word, right on cue.</sub></p>

@@ -12,3 +12,6 @@ vhs/
 # Working notes (not part of PragatStage)
 NEXT-STEPS.md
 PPTX-FIX-PROGRESS.md
+
+# Vercel CLI link folder
+.vercel/
