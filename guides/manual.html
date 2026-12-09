@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PragatStage User Guide</title>
+<style>
+  :root {
+    --ink: #0b0d12; --ink2: #3b4150; --dim: #6b7282; --line: #e3e6ee; --soft: #f4f6fa;
+    --blue: #2f80ff; --blue-soft: #eaf2ff; --green: #1fa64a; --amber: #b7791f; --amber-soft: #fff6e6; --red: #e5484d;
+  }
+  @page {
+    size: A4; margin: 17mm 16mm 18mm;
+    @bottom-left { content: "PragatStage User Guide"; font: 500 8pt -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif; color: #9aa1b0; letter-spacing: .3pt; }
+    @bottom-right { content: counter(page); font: 600 8pt -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif; color: #9aa1b0; }
+  }
+  @page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 9.6pt/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; color: var(--ink2); }
+  h1, h2, h3 { color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; }
+  h2 { font-size: 13.5pt; margin: 18pt 0 6pt; letter-spacing: -.2pt; break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 12pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 7pt; }
+  b, strong { color: var(--ink); }
+  ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+  li { margin: 2.5pt 0; }
+  code, kbd { font: 600 8.6pt "SF Mono", Menlo, monospace; }
+  kbd { display: inline-block; min-width: 16pt; text-align: center; padding: 1pt 5pt; border: 1px solid #cfd4df; border-bottom-width: 2px; border-radius: 4pt; background: #fff; color: var(--ink); }
+  .ui { font-weight: 600; color: var(--ink); background: var(--soft); border: 1px solid var(--line); border-radius: 4pt; padding: 0 4pt; white-space: nowrap; }
+
+  /* ---------- Cover ---------- */
+  .cover { page: cover; width: 210mm; height: 297mm; position: relative; overflow: hidden; color: #f5f5f7;
+    background: radial-gradient(120mm 95mm at 50% 30%, rgba(47,128,255,.55), rgba(47,128,255,.10) 55%, rgba(47,128,255,0) 75%), #0b0d12; }
+  .cover .rays { position: absolute; inset: 0; }
+  .cover .orb { position: absolute; left: 50%; top: 76mm; width: 34mm; height: 34mm; transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(circle at 50% 45%, #fff 0 22%, #cfe2ff 36%, #6aa8ff 62%, rgba(47,128,255,0) 100%); box-shadow: 0 0 40mm rgba(47,128,255,.55); }
+  .cover .orb::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9mm; height: 9mm; transform: translate(-50%, -50%); border-radius: 50%; background: #fff; }
+  .cover .word { position: absolute; top: 108mm; left: 0; width: 210mm; height: 30mm; }
+  .cover .tag { position: absolute; top: 138mm; width: 100%; text-align: center; font: 500 16pt -apple-system, "SF Pro Display", sans-serif; color: #f5f5f7; }
+  .cover .guide { position: absolute; top: 156mm; left: 50%; transform: translateX(-50%); padding: 3mm 7mm; border: 1px solid rgba(255,255,255,.22); border-radius: 30mm;
+    font: 600 10pt -apple-system, sans-serif; letter-spacing: 3pt; text-transform: uppercase; color: #cfe2ff; background: rgba(255,255,255,.04); white-space: nowrap; }
+  .cover .shot { position: absolute; left: 22mm; right: 22mm; top: 182mm; border-radius: 4mm; overflow: hidden; box-shadow: 0 10mm 30mm rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.12); }
+  .cover .shot img { display: block; width: 100%; }
+  .cover .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 60mm; background: linear-gradient(rgba(11,13,18,0), #0b0d12 75%); }
+  .cover .foot { position: absolute; bottom: 14mm; width: 100%; text-align: center; font: 500 8.5pt -apple-system, sans-serif; letter-spacing: 2pt; color: #8f96a6; text-transform: uppercase; }
+
+  /* ---------- Chapters ---------- */
+  .chapter { break-before: page; }
+  .chead { background: #0b0d12; color: #f5f5f7; border-radius: 4mm; padding: 6mm 8mm 5.5mm; position: relative; overflow: hidden; margin-bottom: 5mm;
+    background-image: radial-gradient(80mm 40mm at 92% 0%, rgba(47,128,255,.45), rgba(47,128,255,0) 70%); }
+  .chead .num { font: 700 9pt -apple-system, sans-serif; letter-spacing: 3pt; color: #6aa8ff; text-transform: uppercase; }
+  .chead h1 { color: #fff; font-size: 22pt; margin: 2mm 0 1.5mm; letter-spacing: -.6pt; }
+  .chead p { margin: 0; color: #b9bfcc; font-size: 10.5pt; max-width: 150mm; }
+
+  figure { margin: 4mm 0 5mm; break-inside: avoid; }
+  figure img { display: block; width: 100%; border-radius: 2.5mm; box-shadow: 0 0 0 1px rgba(11,13,18,.12), 0 2mm 6mm rgba(11,13,18,.12); }
+  figcaption { font-size: 8.5pt; color: var(--dim); margin-top: 2mm; }
+  .narrow img { width: 82%; margin: 0 auto; }
+  .w80 img { width: 80%; margin: 0 auto; } .w72 img { width: 72%; margin: 0 auto; } .w66 img { width: 66%; margin: 0 auto; } .w58 img { width: 58%; margin: 0 auto; } .w50 img { width: 50%; margin: 0 auto; }
+  .w80 figcaption, .w72 figcaption, .w66 figcaption, .w58 figcaption, .w50 figcaption { text-align: center; }
+  .four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.5mm; } .four .card { padding: 3mm 3.4mm; font-size: 8.8pt; }
+
+  .tip, .note, .warn { border-radius: 3mm; padding: 3.2mm 4mm 3.2mm 12mm; margin: 4mm 0; position: relative; break-inside: avoid; font-size: 9.5pt; }
+  .tip { background: var(--blue-soft); color: #1d3a66; }
+  .note { background: var(--soft); color: var(--ink2); }
+  .warn { background: var(--amber-soft); color: #6b4a12; }
+  .tip::before, .note::before, .warn::before { position: absolute; left: 4mm; top: 3.1mm; width: 5mm; height: 5mm; border-radius: 50%; color: #fff; font: 700 8pt/5mm -apple-system, sans-serif; text-align: center; }
+  .tip::before { content: "✓"; background: var(--blue); }
+  .note::before { content: "i"; background: #8b93a5; font-style: italic; font-family: Georgia, serif; }
+  .warn::before { content: "!"; background: #d99a2b; }
+  .tip b, .warn b, .note b { color: inherit; }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 2mm 0 5mm; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 10mm; margin: 0 0 3mm; break-inside: avoid; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: -.3mm; width: 6.5mm; height: 6.5mm; border-radius: 50%; background: var(--blue); color: #fff;
+    font: 700 9pt/6.5mm -apple-system, sans-serif; text-align: center; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .side { display: grid; grid-template-columns: 1fr 52mm; gap: 7mm; align-items: start; }
+  .card { border: 1px solid var(--line); border-radius: 3mm; padding: 4mm 4.5mm; break-inside: avoid; }
+  .card h3 { margin-top: 0; }
+  .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+
+  /* Annotated screenshot */
+  .anno { position: relative; }
+  .pin { position: absolute; width: 6.2mm; height: 6.2mm; margin: -3.1mm 0 0 -3.1mm; border-radius: 50%; background: var(--blue); color: #fff; border: 1.6px solid #fff;
+    font: 700 8.5pt/5.6mm -apple-system, sans-serif; text-align: center; box-shadow: 0 1mm 3mm rgba(0,0,0,.45); }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm 7mm; margin-top: 4mm; }
+  .legend div { position: relative; padding-left: 8.5mm; font-size: 9.2pt; break-inside: avoid; }
+  .legend span { position: absolute; left: 0; top: .2mm; width: 5.6mm; height: 5.6mm; border-radius: 50%; background: var(--blue); color: #fff; font: 700 8pt/5.6mm -apple-system, sans-serif; text-align: center; }
+
+  table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 9.3pt; break-inside: auto; }
+  th { text-align: left; font: 700 7.8pt -apple-system, sans-serif; letter-spacing: 1.2pt; text-transform: uppercase; color: var(--dim); padding: 2mm 3mm; border-bottom: 1.5px solid var(--ink); }
+  td { padding: 1.5mm 2.5mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr { break-inside: avoid; }
+  td:first-child { white-space: nowrap; }
+
+  /* Contents */
+  .toc { list-style: none; padding: 0; margin: 3mm 0 4mm; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5mm 8mm; }
+  .toc li { display: flex; gap: 4mm; align-items: baseline; border-bottom: 1px solid var(--line); padding: 1.5mm 0; margin: 0; }
+  .toc .n { font: 700 16pt -apple-system, "SF Pro Display", sans-serif; color: var(--blue); width: 9mm; flex: none; }
+  .toc b { display: block; font-size: 10.5pt; }
+  .toc small { color: var(--dim); font-size: 8.5pt; }
+  .screens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; margin: 3mm 0 2mm; }
+  .screens .card { text-align: left; }
+  .screens .ico { width: 9mm; height: 9mm; border-radius: 2.5mm; background: #0b0d12; color: #6aa8ff; display: grid; place-items: center; font: 700 11pt -apple-system, sans-serif; margin-bottom: 2.5mm; }
+  .big { font-size: 11pt; color: var(--ink2); }
+  .check { list-style: none; padding: 0; }
+  .check li { position: relative; padding-left: 8mm; margin: 2.2mm 0; break-inside: avoid; }
+  .check li::before { content: ""; position: absolute; left: 0; top: .6mm; width: 4mm; height: 4mm; border: 1.5px solid #9aa1b0; border-radius: 1mm; }
+  .keepall { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <svg class="rays" viewBox="0 0 210 297" preserveAspectRatio="none"><g stroke="#6aa8ff" stroke-width=".25" opacity=".22">
+    <line x1="105" y1="76" x2="-10" y2="297"/><line x1="105" y1="76" x2="45" y2="297"/><line x1="105" y1="76" x2="105" y2="297"/><line x1="105" y1="76" x2="165" y2="297"/><line x1="105" y1="76" x2="220" y2="297"/></g></svg>
+  <div class="orb"></div>
+  <svg class="word" viewBox="0 0 210 30"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a1a1a6"/></linearGradient></defs>
+    <text x="105" y="24" text-anchor="middle" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif" font-size="27" font-weight="700" letter-spacing="-.9" fill="#f5f5f7">PragatStage</text></svg>
+  <div class="tag">Every word, right on cue.</div>
+  <div class="guide">User Guide · Version 1.1.4</div>
+  <div class="shot"><img src="img/control.png" alt=""></div>
+  <div class="fade"></div>
+  <div class="foot">Lyrics · Kirtans · PowerPoint · HTML slides · Presenter links</div>
+</section>
+
+<!-- ============ CONTENTS ============ -->
+<section class="chapter">
+  <div class="chead"><div class="num">Start here</div><h1>Welcome to PragatStage</h1>
+    <p>PragatStage puts lyrics, kirtans, PowerPoints, videos and messages on the big screen — and gives every speaker their own remote on their phone. This guide takes you from installing it to running a full program.</p></div>
+
+  <h2>How PragatStage works — three screens</h2>
+  <div class="screens">
+    <div class="card"><div class="ico">1</div><h3>Your laptop</h3><p>The control window. You prepare the program here and choose what goes on screen. Only you see it.</p></div>
+    <div class="card"><div class="ico">2</div><h3>The projector</h3><p>The <b>Audience</b> screen. It shows only what you send live — never your menus or notes.</p></div>
+    <div class="card"><div class="ico">3</div><h3>Phones</h3><p>Speakers open a link or scan a QR code to see their slides, notes and your messages — and change slides themselves.</p></div>
+  </div>
+
+  <h2>What's in this guide</h2>
+  <ol class="toc">
+    <li><span class="n">1</span><span><b>Install &amp; first launch</b><small>Getting PragatStage onto your Mac</small></span></li>
+    <li><span class="n">2</span><span><b>A tour of the main window</b><small>Where everything is</small></span></li>
+    <li><span class="n">3</span><span><b>Building your program</b><small>Presentations and playlists</small></span></li>
+    <li><span class="n">4</span><span><b>Kirtans</b><small>Lyrics in Gujarati and English</small></span></li>
+    <li><span class="n">5</span><span><b>PowerPoint &amp; HTML slides</b><small>Importing decks, videos in slides</small></span></li>
+    <li><span class="n">6</span><span><b>Media, audio &amp; YouTube</b><small>Backgrounds, overlays, music, downloads</small></span></li>
+    <li><span class="n">7</span><span><b>Running the show</b><small>Going live, clearing, Cue To</small></span></li>
+    <li><span class="n">8</span><span><b>Presenters &amp; phones</b><small>Links, QR codes, laser pointer</small></span></li>
+    <li><span class="n">9</span><span><b>No Wi-Fi at the venue</b><small>PragatStage's own Wi-Fi</small></span></li>
+    <li><span class="n">10</span><span><b>Shortcuts, checklist &amp; help</b><small>Keys, show-day list, fixes</small></span></li>
+  </ol>
+
+  <div class="note"><b>Privacy.</b> PragatStage runs on your Mac. Phones connect over your local network with one-time codes. When online, PragatStage sends only an anonymous “I'm open” count — the PragatStage version, macOS version and rough city — never your name, files or presentations. Switch it off in <span class="ui">Settings › Usage Statistics</span>.</div>
+  <div class="tip"><b>The one thing to remember:</b> click a slide to put it on screen, then press <kbd>→</kbd> or <kbd>Space</kbd> for the next one. Everything else in this guide builds on that.</div>
+</section>
+
+<!-- ============ 1. INSTALL ============ -->
+<section class="chapter">
+  <div class="chead"><div class="num">Chapter 1</div><h1>Install &amp; first launch</h1><p>About five minutes, once. After that PragatStage opens like any other app.</p></div>
+
+  <h2>Installing</h2>
+  <ol class="steps">
+    <li><b>Pick the right download.</b> Most Macs from 2021 onwards have <b>Apple Silicon</b> (M1, M2, M3, M4). Not sure? Apple menu  › <span class="ui">About This Mac</span> — “Chip: Apple M…” means Apple Silicon; “Processor: Intel” means Intel.</li>
+    <li><b>Open the DMG</b> and drag <b>PragatStage</b> into <b>Applications</b>.</li>
+    <li><b>First launch:</b> in Applications, right-click PragatStage › <span class="ui">Open</span> › <span class="ui">Open</span>. If macOS says it can't be opened, go to <span class="ui">System Settings › Privacy &amp; Security</span>, scroll down and click <span class="ui">Open Anyway</span>. You only do this once.</li>
+    <li>If macOS asks whether PragatStage may <b>accept incoming network connections</b>, choose <span class="ui">Allow</span> — that's how phones reach it.</li>
+  </ol>
+
+  <h2>The setup assistant</h2>
+  <p>The first time PragatStage opens, a short assistant asks a few questions. Everything can be changed later in <span class="ui">Settings</span>.</p>
+  <figure class="w80"><img src="img/setup.png" alt=""><figcaption>The setup assistant: screens, how kirtans look, your logo, and YouTube downloads.</figcaption></figure>
+  <div class="two">
+    <div class="card"><h3>Screens</h3><p>Which display is the projector. Plug the projector in first so PragatStage can see it.</p></div>
+    <div class="card"><h3>Look</h3><p>How kirtan lyrics appear — Gujarati on top, English underneath, over a soft dark band.</p></div>
+    <div class="card"><h3>Logo</h3><p>Your mandal's logo for <b>Clear to Logo</b> — shown between items so the screen is never empty.</p></div>
+    <div class="card"><h3>YouTube</h3><p>One click installs PragatStage's own download tools (about 100 MB). Nothing else on your Mac changes.</p></div>
+  </div>
+</section>
+
+<!-- ============ 2. TOUR ============ -->
+<section class="chapter">
+  <div class="chead"><div class="num">Chapter 2</div><h1>A tour of the main window</h1><p>Everything you need during a program is on one screen.</p></div>
+  <figure class="anno">
+    <img src="img/control.png" alt="">
+    <div class="pin" style="left:50%;top:3.2%">1</div>
+    <div class="pin" style="left:4%;top:7.2%">2</div>
+    <div class="pin" style="left:4%;top:56%">3</div>
+    <div class="pin" style="left:16.5%;top:11.8%">4</div>
+    <div class="pin" style="left:17.5%;top:76.8%">5</div>
+    <div class="pin" style="left:79.5%;top:9.8%">6</div>
+    <div class="pin" style="left:79.5%;top:32.4%">7</div>
+    <div class="pin" style="left:79.5%;top:42.6%">8</div>
+    <div class="pin" style="left:79.5%;top:51.8%">9</div>
+    <div class="pin" style="left:79.5%;top:65.8%">10</div>
+  </figure>
+  <div class="legend">
+    <div><span>1</span><b>Toolbar</b> — Kirtans, YouTube, Presenters, the Audience screen, Settings and more.</div>
+    <div><span>2</span><b>Library</b> — every presentation you have. Search it at the top.</div>
+    <div><span>3</span><b>Playlists</b> — your running order for the day, with headings like “Kirtans”.</div>
+    <div><span>4</span><b>Slides</b> — the open presentation. Click a slide to send it live. The live one has an orange <b>LIVE</b> frame.</div>
+    <div><span>5</span><b>Bins</b> — Media, Audio, Props, Messages, Timers and Stage, in tabs.</div>
+    <div><span>6</span><b>Output</b> — exactly what the audience sees right now.</div>
+    <div><span>7</span><b>Clear buttons</b> — take things off screen: everything, or just the slide, media, audio, props, messages, or show your logo.</div>
+    <div><span>8</span><b>Back / Next</b> — move through slides. Same as the arrow keys.</div>
+    <div><span>9</span><b>Next slide</b> — a preview of what comes next, so you're never surprised.</div>
+    <div><span>10</span><b>Audio &amp; timers</b> — what's playing, volume, and your countdowns.</div>
+  </div>
+  <div class="note"><b>Show, Edit, Reflow</b> (top-left) are the three modes. <b>Show</b> is for running the program. <b>Edit</b> lets you change a slide's text, layout and look. <b>Reflow</b> shows all the text of a presentation as one page, for quick typing and fixing.</div>
+</section>
+
+<!-- ============ 3. BUILDING ============ -->
+<section class="chapter">
+  <div class="chead"><div class="num">Chapter 3</div><h1>Building your program</h1><p>Presentations hold slides. Playlists put presentations in order. That's the whole idea.</p></div>
+
+  <div class="two">
+    <div>
+      <h2 style="margin-top:0">Presentations</h2>
+      <ul>
+        <li><b>New:</b> the <b>+</b> next to Library, or <kbd>⌘N</kbd>.</li>
+        <li><b>From files:</b> the import button next to Library — PowerPoint, HTML slides, Photoshop files or pictures.</li>
+        <li><b>Kirtans:</b> <span class="ui">Kirtans</span> in the toolbar (<kbd>⌘K</kbd>) — see Chapter 4.</li>
+        <li><b>Groups:</b> slides can be grouped (Verse, Chorus…). Give a group a letter and press that key during the show to jump straight to it.</li>
+      </ul>
+    </div>
+    <div>
+      <h2 style="margin-top:0">Playlists</h2>
+      <ul>
+        <li><b>New playlist:</b> the <b>+</b> next to Playlists.</li>
+        <li><b>Add things:</b> drag presentations and media into it, or right-click a presentation › <span class="ui">Add to Playlist</span>.</li>
+        <li><b>Headings:</b> right-click a playlist › <span class="ui">Add Header…</span> to split it into parts like “Before the program” and “Kirtans”.</li>
+        <li>When one presentation ends, <kbd>→</kbd> carries on into the next item.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Editing a slide</h2>
+  <p>Switch to <span class="ui">Edit</span> (<kbd>⌘2</kbd>). Click any text or picture to select it, drag to move it, and use the panel on the right for font, size, colour and position. <kbd>⌘D</kbd> duplicates, <kbd>Delete</kbd> removes, arrow keys nudge. <span class="ui">Themes</span> in the toolbar changes the look of a whole presentation at once.</p>
+
+  <h2>Saving and taking it with you</h2>
+  <ul>
+    <li>PragatStage <b>saves by itself</b> as you work, and keeps automatic backups.</li>
+    <li><span class="ui">Project</span> › <b>Export</b> (<kbd>⇧⌘E</kbd>) makes one folder with the whole program <b>and</b> its videos, pictures and audio — copy it to another Mac and open it there with <kbd>⌘O</kbd>.</li>
+  </ul>
+  <div class="tip">Build next week's program the day before, in its own playlist. On the day, everything is in order and you just press Next.</div>
+</section>
+
+<!-- ============ 4. KIRTANS ============ -->
+<section class="chapter">
+  <div class="chead"><div class="num">Chapter 4</div><h1>Kirtans</h1><p>Every kirtan on anirdesh.com, ready as slides in seconds — Gujarati on top, English underneath.</p></div>
+  <figure class="w58"><img src="img/kirtan.png" alt=""><figcaption>Find Kirtan: search on the left, the full lyrics on the right, then Add.</figcaption></figure>
+  <ol class="steps">
+    <li>Click <span class="ui">Kirtans</span> in the toolbar (or press <kbd>⌘K</kbd>).</li>
+    <li><b>Type part of the title or any words</b> from the kirtan — or tap a letter to browse. Choose <span class="ui">Title</span> or <span class="ui">Lyrics</span> to say where to look.</li>
+    <li>Click a kirtan to <b>preview all of its lines</b> on the right.</li>
+    <li>Choose <b>lines per slide</b>, whether you want a <b>title slide</b>, and which <b>playlist</b> to add it to.</li>
+    <li>Click <span class="ui">Add</span> — or <span class="ui">Add &amp; Show</span> to put the first line on screen straight away.</li>
+  </ol>
+  <div class="two" style="grid-template-columns: 1fr 1.25fr; align-items:start">
+    <div>
+    <div class="tip"><b>Works without internet.</b> PragatStage quietly saves all ~2,500 kirtans to your Mac (about 1.5 MB). At a hall with no Wi-Fi, search works exactly the same.</div>
+    <div class="note"><b>A new kirtan on the website?</b> Press <span class="ui">↻ Refresh</span> in the Find Kirtan window to fetch the newest list.</div>
+    </div>
+    <figure style="margin:0"><img src="img/alpha.png" alt=""><figcaption>On the projector: the lyrics sit on a soft dark band, so they're easy to read over any background or video.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ 5. POWERPOINT ============ -->
+<section class="chapter">
+  <div class="chead"><div class="num">Chapter 5</div><h1>PowerPoint &amp; HTML slides</h1><p>Bring in a deck and it plays exactly as it was designed — fonts, pictures, transitions and videos.</p></div>
+  <figure class="w50"><img src="img/ppt.png" alt=""><figcaption>An imported PowerPoint. Click any slide to put it on screen; its notes appear under Slide Notes.</figcaption></figure>
+  <h2>Importing a PowerPoint</h2>
+  <ol class="steps">
+    <li>Click the import button (the arrow) next to <b>Library</b> and choose the <code>.pptx</code> file.</li>
+    <li>PragatStage converts every slide — text, fonts, backgrounds, shapes, tables, pictures, transitions and build animations.</li>
+    <li>If the deck uses a free font this Mac doesn't have, PragatStage <b>downloads it once</b> while importing, then keeps it for offline use.</li>
+  </ol>
+  <div class="warn"><b>Changed the PowerPoint?</b> Import it again. PragatStage takes a copy when it imports, so later changes in PowerPoint don't appear by themselves.</div>
+
+  <div class="two">
+    <div>
+      <h2>Videos inside slides</h2>
+      <p>Videos in a PowerPoint play on the projector with their own play, loop and trim settings. The <b>Slide Video</b> panel appears whenever a slide with a video is live, so you can play, pause or restart it. Slides with a video show a small video badge.</p>
+      <h2>Transitions</h2>
+      <p>Slides change with a smooth cross-dissolve, like Premiere Pro. A PowerPoint's own transitions (including Morph) are kept. Change the default in <span class="ui">Settings</span>, or per slide in Edit mode.</p>
+    </div>
+    <div>
+      <h2>HTML slides</h2>
+      <p>Import any <code>.html</code> deck — it plays live with its own animations. Its own buttons are hidden automatically, and PragatStage and the presenters drive it.</p>
+      <p>Making one? Use the template <code>html-slides-template.html</code> (one <code>section class="slide"</code> per slide, designed at 1920 × 1080). Give it to an AI and ask for a deck “following the PragatStage template rules”.</p>
+    </div>
+  </div>
+
+</section>
+
+<!-- ============ 6. MEDIA ============ -->
+<section class="chapter">
+  <div class="chead"><div class="num">Chapter 6</div><h1>Media, audio &amp; YouTube</h1><p>Backgrounds behind your words, music before the program, and videos from YouTube.</p></div>
+  <h2>The Media bin</h2>
+  <div class="two">
+    <div class="card"><h3>Backgrounds</h3><p>Click any video, picture, colour or gradient to put it <b>behind</b> the slides. Lyrics stay on top. PragatStage comes with a set of colours and moving backgrounds.</p></div>
+    <div class="card"><h3>Overlays</h3><p>Transparent PNGs and alpha videos (ProRes 4444, WebM) play <b>on top of</b> the background video, under the slides — great for lower thirds and frames.</p></div>
+    <div class="card"><h3>Live camera &amp; web source</h3><p>Show a camera, capture card or web page as a background.</p></div>
+    <div class="card"><h3>Folders</h3><p>Click <span class="ui">+ Folder</span> to organise. Drag files from Finder straight onto a folder to import them into it.</p></div>
+  </div>
+  <p style="margin-top:4mm">Right-click any video for its options: <b>Loop</b>, <b>speed</b>, <b>in and out points</b>, <b>Cue To</b> and more.</p>
+
+  <h2>The Audio bin</h2>
+  <p>Music and recordings with fade in and out, in and out points, <b>Loop</b>, and <b>Play next automatically</b> to run a whole set. The volume slider and play/stop are under <b>Audio</b> on the right.</p>
+
+  <h2>Downloading from YouTube</h2>
+  <figure class="w80"><img src="img/youtube.png" alt=""><figcaption>Several links at once: a whole playlist and a single video, downloading together.</figcaption></figure>
+  <ol class="steps">
+    <li>Click <span class="ui">YouTube</span> (<kbd>⇧⌘Y</kbd>) and <b>paste one or many links</b>, one per line. Each appears in the list with its picture.</li>
+    <li>A <b>playlist link</b> downloads every video in it into <b>its own folder</b> in the bin, named after the playlist. Videos already in that folder are skipped — handy when a playlist grows.</li>
+    <li>A video that belongs to a playlist offers <b>“Download the whole playlist this video is in”</b>.</li>
+    <li>Choose <b>Video file</b> or <b>Audio file</b>, pick a quality, and click <span class="ui">Download</span>. You can close the window — downloads carry on.</li>
+  </ol>
+  <div class="tip"><b>A video won't look up or download?</b> Press <span class="ui">↻ Refresh</span>. YouTube changes often, and this updates PragatStage's downloader to the newest version.</div>
+</section>
+
+<!-- ============ 7. RUNNING ============ -->
+<section class="chapter">
+  <div class="chead"><div class="num">Chapter 7</div><h1>Running the show</h1><p>Open the Audience screen, click, and press Next. Here's everything else that helps on the day.</p></div>
+  <h2>Getting the projector going</h2>
+  <ol class="steps">
+    <li>Plug in the projector, then click <span class="ui">Audience</span> in the toolbar. It opens on the projector.</li>
+    <li><b>Double-click</b> the Audience window to make it full screen.</li>
+    <li>Videos start muted on the projector window; press <kbd>M</kbd> on it to hear their sound there.</li>
+  </ol>
+
+  <h2>Moving through the program</h2>
+  <ul>
+    <li><b>Click a slide</b> to put it live. <kbd>→</kbd> <kbd>Space</kbd> next, <kbd>←</kbd> back. A Bluetooth clicker works too.</li>
+    <li><b>Preview first</b> (top of the Output panel): clicking a slide only <i>cues</i> it, and <kbd>Space</kbd> or <kbd>Enter</kbd> takes it live. Good for nervous moments.</li>
+    <li><b>Clear</b> buttons take one layer off: <kbd>F1</kbd> everything, <kbd>F2</kbd> slide, <kbd>F3</kbd> media, <kbd>F4</kbd> props, <kbd>F5</kbd> messages, <kbd>F6</kbd> audio, <kbd>F7</kbd> your logo.</li>
+  </ul>
+
+  <div class="side">
+    <div>
+      <h2>Cue To — what comes next, automatically</h2>
+      <p>Right-click any slide, video, song or playlist item › <span class="ui">Cue To…</span> and choose what should come after it — a slide, a presentation, a video, a song, Clear All or your logo.</p>
+      <ul>
+        <li><b>Videos and songs</b> with a Cue To <b>play once</b>, then PragatStage goes to the cue <b>by itself</b>. Perfect for “intro video, then the welcome slide”.</li>
+        <li><b>Slides</b> with a Cue To go there when you press Next (or when their auto-advance timer runs out).</li>
+      </ul>
+    </div>
+    <figure style="margin-top:6mm"><img src="img/cueto.png" alt=""><figcaption>Choosing a Cue To: search everything in PragatStage.</figcaption></figure>
+  </div>
+
+  <h2>Messages, props, timers &amp; stage</h2>
+  <div class="four">
+    <div class="card"><h3>Messages</h3><p>A banner on the projector, e.g. “Car KA-01 please move your vehicle”. Fill-ins like <code>{clock}</code>, <code>{date}</code> and timers work too.</p></div>
+    <div class="card"><h3>Props</h3><p>Things that stay on top of every slide — a logo in the corner, a hashtag, a “Live” badge.</p></div>
+    <div class="card"><h3>Timers</h3><p>Countdowns, count-ups and “until 7:00 PM”. Show them on slides, messages or the stage screen.</p></div>
+    <div class="card"><h3>Stage screen</h3><p><span class="ui">Stage Out</span> opens a screen for the speaker: current and next slide, notes, or a big clock.</p></div>
+  </div>
+</section>
+
+<!-- ============ 8. PRESENTERS ============ -->
+<section class="chapter">
+  <div class="chead"><div class="num">Chapter 8</div><h1>Presenters &amp; phones</h1><p>Every speaker gets their own private link: their slides, their notes, and a remote in their pocket.</p></div>
+  <figure class="w72"><img src="img/presenters.png" alt=""><figcaption>The Presenters window: one card per speaker, each with a code, a link and a QR code.</figcaption></figure>
+  <ol class="steps">
+    <li>Click <span class="ui">Presenters</span> › <span class="ui">+ Add Presenter</span>. Type their name and pick <b>their presentation</b>.</li>
+    <li>Send them the link (<span class="ui">Copy Link</span>) or let them scan the <span class="ui">QR Code</span> with their phone camera. <span class="ui">Show All QR Codes</span> puts everyone's on one screen.</li>
+    <li>When they open it, their card turns green: <b>● Connected</b>.</li>
+  </ol>
+  <div class="side">
+    <div>
+      <h2 style="margin-top:2mm">What the speaker sees</h2>
+      <ul>
+        <li>The <b>live slide</b> and the <b>next slide</b>, with their notes.</li>
+        <li><b>Next</b> and <b>Back</b> buttons, and <b>All slides</b> to jump anywhere — while their own presentation is on screen. Untick <b>Can change slides</b> to make it view-only.</li>
+        <li><b>Laser</b> — hold a finger on the slide and a red dot follows it on the projector.</li>
+        <li><b>Video controls</b> for videos on their slides.</li>
+        <li><b>Your messages</b> — send to one person, or “To everyone”, e.g. “2 minutes left”.</li>
+      </ul>
+      <div class="note"><b>Links are one-time.</b> Each link works on the first phone that opens it. Lost phone or wrong person? Press <span class="ui">New Code</span> and the old link stops working.</div>
+      <div class="tip">Phones and the Mac must be on the <b>same Wi-Fi</b>. No Wi-Fi at the venue? See the next chapter.</div>
+    </div>
+    <figure class="narrow" style="margin-top:2mm"><img src="img/phone.png" alt=""><figcaption>A speaker's phone.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ 9. NO WIFI ============ -->
+<section class="chapter">
+  <div class="chead"><div class="num">Chapter 9</div><h1>No Wi-Fi at the venue</h1><p>Your Mac can make its own Wi-Fi network for the phones. No internet, venue Wi-Fi or hotspot needed.</p></div>
+  <p class="big">In the Presenters window, <b>Phones connect by</b> has two choices. <b>Same Wi-Fi</b> is the normal one. For halls with no Wi-Fi, choose <b>PragatStage's own Wi-Fi</b>:</p>
+  <figure class="w66"><img src="img/wifi.png" alt=""><figcaption>PragatStage walks you through it and makes a QR code that joins the network.</figcaption></figure>
+  <h2>Set it up once</h2>
+  <ol class="steps">
+    <li>Click <span class="ui">Open Sharing Settings</span>, then the <b>ⓘ</b> next to <b>Internet Sharing</b> (turn it off first if it's on).</li>
+    <li><b>Share your connection from: Thunderbolt Bridge</b> (or Ethernet). It works with nothing plugged in.</li>
+    <li><b>To devices using:</b> turn on <b>Wi-Fi</b> only. Click <span class="ui">Wi-Fi Options…</span>, choose a name and a password (8+ characters).</li>
+    <li>Turn <b>Internet Sharing</b> on. PragatStage turns green and the links switch over by themselves.</li>
+    <li>Type the network name and password into PragatStage to get a <b>Join Wi-Fi QR code</b>. Speakers scan that first, then their own link.</li>
+  </ol>
+  <div class="warn"><b>The most common mistake:</b> sharing <i>from Wi-Fi to Thunderbolt Bridge</i> — the wrong way round. Then no network appears on phones. It must be <b>from Thunderbolt Bridge → to Wi-Fi</b>.</div>
+  <div class="note">While it's on, your Mac isn't on any other Wi-Fi. Turn Internet Sharing off afterwards in the same place.</div>
+</section>
+
+<!-- ============ 10. SHORTCUTS & HELP ============ -->
+<section class="chapter">
+  <div class="chead"><div class="num">Chapter 10</div><h1>Shortcuts, checklist &amp; help</h1><p>Keep this page next to your laptop.</p></div>
+  <div class="two">
+    <div>
+      <h2 style="margin-top:0">During the show</h2>
+      <table>
+        <tr><th>Keys</th><th>Does</th></tr>
+        <tr><td><kbd>→</kbd> <kbd>Space</kbd></td><td>Next slide</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>⇧Space</kbd></td><td>Previous slide</td></tr>
+        <tr><td>Letter keys</td><td>Jump to a group (e.g. <kbd>V</kbd>, <kbd>C</kbd>)</td></tr>
+        <tr><td><kbd>Space</kbd> / <kbd>Enter</kbd></td><td>Take the cued slide (Preview first)</td></tr>
+        <tr><td><kbd>F1</kbd></td><td>Clear everything</td></tr>
+        <tr><td><kbd>F2</kbd> <kbd>F3</kbd></td><td>Clear slide · media</td></tr>
+        <tr><td><kbd>F4</kbd> <kbd>F5</kbd> <kbd>F6</kbd></td><td>Clear props · messages · audio</td></tr>
+        <tr><td><kbd>F7</kbd></td><td>Clear to logo</td></tr>
+        <tr><td><kbd>[</kbd> <kbd>]</kbd> <kbd>\</kbd></td><td>Live video slower · faster · normal</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2 style="margin-top:0">Preparing</h2>
+      <table>
+        <tr><th>Keys</th><th>Does</th></tr>
+        <tr><td><kbd>⌘K</kbd></td><td>Find a kirtan</td></tr>
+        <tr><td><kbd>⇧⌘Y</kbd></td><td>Download from YouTube</td></tr>
+        <tr><td><kbd>⌘N</kbd></td><td>New presentation</td></tr>
+        <tr><td><kbd>⌘1</kbd> <kbd>⌘2</kbd> <kbd>⌘3</kbd></td><td>Show · Edit · Reflow</td></tr>
+        <tr><td><kbd>⌘S</kbd> · <kbd>⌘O</kbd></td><td>Save · Open program</td></tr>
+        <tr><td><kbd>⇧⌘E</kbd></td><td>Export project folder</td></tr>
+        <tr><td><kbd>⌘Z</kbd> · <kbd>⇧⌘Z</kbd></td><td>Undo · Redo</td></tr>
+        <tr><td><kbd>⌘D</kbd> · <kbd>Delete</kbd></td><td>Duplicate · delete</td></tr>
+        <tr><td><kbd>M</kbd> (Audience)</td><td>Unmute video sound</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="two keepall">
+    <div class="card">
+      <h3>Show-day checklist</h3>
+      <ul class="check">
+        <li>Projector plugged in, Audience open and full screen</li>
+        <li>Today's playlist open, in order</li>
+        <li>Kirtans and PowerPoints checked on the Audience screen</li>
+        <li>Videos play — and you can hear them</li>
+        <li>Presenter links sent, cards show ● Connected</li>
+        <li>No Wi-Fi? PragatStage's own Wi-Fi is on and green</li>
+        <li>Logo set, so <kbd>F7</kbd> is your safe screen</li>
+        <li>Mac plugged into power, notifications off</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>If something goes wrong</h3>
+      <p><b>The screen shows the wrong thing:</b> press <kbd>F7</kbd> (logo) or <kbd>F1</kbd>, then carry on calmly.</p>
+      <p><b>Audience opened on the wrong screen:</b> drag it to the projector and double-click it.</p>
+      <p><b>A phone can't connect:</b> check it's on the same Wi-Fi as the Mac, then press <span class="ui">New Code</span> and scan again.</p>
+      <p><b>YouTube won't download:</b> <span class="ui">↻ Refresh</span> in the YouTube window.</p>
+      <p><b>A PowerPoint looks different:</b> import it again — newer PragatStage versions convert it more accurately.</p>
+    </div>
+  </div>
+
+
+</section>
+
+</body>
+</html>

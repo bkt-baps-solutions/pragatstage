@@ -1,0 +1,14 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# A separate project with its own media and commercial fonts — not part of PragatStage
+vhs/
+
+# Editor / tool settings and macOS clutter
+.DS_Store
+*.log
+
+# Working notes (not part of PragatStage)
+NEXT-STEPS.md
+PPTX-FIX-PROGRESS.md

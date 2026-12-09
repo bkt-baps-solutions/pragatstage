@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PragatStage Quick Start</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; width: 210mm; height: 297mm; font: 8.9pt/1.42 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; color: #3b4150; background: #fff; display: flex; flex-direction: column; }
+  b { color: #0b0d12; }
+  .top, .idea, .shot, .steps, .keys, .tip, .foot { flex-shrink: 0; }
+  .top { background: #0b0d12; color: #f5f5f7; padding: 9mm 13mm 7mm; display: flex; gap: 6mm; align-items: center;
+    background-image: radial-gradient(90mm 50mm at 88% 0%, rgba(47,128,255,.55), rgba(47,128,255,0) 70%); }
+  .orb { width: 12mm; height: 12mm; border-radius: 50%; flex: none; background: radial-gradient(circle at 50% 45%, #fff 0 24%, #cfe2ff 38%, #6aa8ff 64%, rgba(47,128,255,0) 100%); box-shadow: 0 0 9mm rgba(47,128,255,.6); }
+  .top h1 { margin: 0 0 1mm; font: 700 21pt -apple-system, "SF Pro Display", sans-serif; letter-spacing: -.5pt; color: #fff; }
+  .top p { margin: 0; color: #b9bfcc; font-size: 10pt; }
+  .idea { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 4mm; margin: 5mm 13mm 0; }
+  .idea div { background: #f4f6fa; border-radius: 2.5mm; padding: 3mm 3.5mm; }
+  .idea div > b:first-child { display: block; font-size: 9.6pt; margin-bottom: .5mm; }
+  .shot { margin: 3.5mm auto 0; width: 136mm; position: relative; }
+  .shot img { width: 100%; display: block; border-radius: 2mm; box-shadow: 0 0 0 1px rgba(11,13,18,.12); }
+  .pin { position: absolute; width: 5.4mm; height: 5.4mm; margin: -2.7mm 0 0 -2.7mm; border-radius: 50%; background: #2f80ff; color: #fff; border: 1.4px solid #fff;
+    font: 700 7.5pt/4.9mm -apple-system, sans-serif; text-align: center; box-shadow: 0 .8mm 2mm rgba(0,0,0,.45); }
+  .steps { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 2.8mm 5mm; margin: 4.5mm 13mm 0; }
+  .step { position: relative; padding-left: 9mm; }
+  .step .n { position: absolute; left: 0; top: 0; width: 6.4mm; height: 6.4mm; border-radius: 50%; background: #0b0d12; color: #6aa8ff; font: 700 9pt/6.4mm -apple-system, sans-serif; text-align: center; }
+  .step h2 { margin: 0 0 .6mm; font: 700 10.3pt -apple-system, "SF Pro Display", sans-serif; color: #0b0d12; }
+  .step p { margin: 0; }
+  .ui { font-weight: 600; color: #0b0d12; background: #f4f6fa; border: 1px solid #e3e6ee; border-radius: 3pt; padding: 0 2.5pt; }
+  kbd { display: inline-block; min-width: 4.4mm; text-align: center; padding: 0 1.3mm; border: 1px solid #cfd4df; border-bottom-width: 2px; border-radius: 1mm; background: #fff; color: #0b0d12; font: 600 7.8pt "SF Mono", Menlo, monospace; }
+  .keys { margin: 3.5mm 13mm 0; background: #0b0d12; color: #cfd4df; border-radius: 3mm; padding: 3.5mm 4.5mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm 4mm; font-size: 8.4pt; }
+  .keys kbd { background: #1a1f2b; color: #fff; border-color: #2a3142; }
+  .keys .t { grid-column: 1 / -1; color: #6aa8ff; font-weight: 700; letter-spacing: 1.5pt; text-transform: uppercase; font-size: 7.6pt; }
+  .tip { margin: 3.5mm 13mm 0; background: #eaf2ff; color: #1d3a66; border-radius: 2.5mm; padding: 2.6mm 3.5mm; font-size: 8.7pt; }
+  .tip b { color: #1d3a66; }
+  .foot { margin: auto 13mm 7mm; display: flex; justify-content: space-between; color: #9aa1b0; font-size: 7.8pt; border-top: 1px solid #e3e6ee; padding-top: 2.5mm; }
+</style>
+</head>
+<body>
+  <div class="top"><div class="orb"></div><div><h1>PragatStage Quick Start</h1><p>Never run a screen for a program before? Start here. One page, everything you need.</p></div></div>
+
+  <div class="idea">
+    <div><b>① Your laptop</b>Where you prepare and choose what goes on screen. Only you see it.</div>
+    <div><b>② The big screen</b>The <b>Audience</b> window on the projector or TV. It shows only what you send.</div>
+    <div><b>③ Speakers' phones</b>Each speaker gets a link: their slides, notes and a Next button.</div>
+  </div>
+
+  <div class="shot">
+    <img src="../img/control.png" alt="">
+    <div class="pin" style="left:50%;top:3.2%">1</div>
+    <div class="pin" style="left:4%;top:7.2%">2</div>
+    <div class="pin" style="left:4%;top:56%">3</div>
+    <div class="pin" style="left:16.5%;top:11.8%">4</div>
+    <div class="pin" style="left:17.5%;top:76.8%">5</div>
+    <div class="pin" style="left:79.5%;top:9.8%">6</div>
+    <div class="pin" style="left:79.5%;top:32.4%">7</div>
+  </div>
+  <div style="margin:2mm 13mm 0;font-size:8pt;color:#6b7282;text-align:center"><b>1</b> Toolbar · <b>2</b> Library (all presentations) · <b>3</b> Playlists (today's running order) · <b>4</b> Slides — click one to put it on screen · <b>5</b> Media &amp; Audio bins · <b>6</b> What the audience sees now · <b>7</b> Clear buttons</div>
+
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h2>Add something to show</h2><p><span class="ui">Kirtans</span> finds any kirtan (Gujarati + English, works offline). The <b>import button</b> by Library brings in a <b>PowerPoint</b> or HTML slides. <span class="ui">+</span> makes a new presentation you type yourself.</p></div>
+    <div class="step"><div class="n">2</div><h2>Put it in order</h2><p>Click <span class="ui">+</span> next to <b>Playlists</b> to make today's program, then drag presentations into it in the order they happen. Right-click a playlist to add headings like “Kirtans”.</p></div>
+    <div class="step"><div class="n">3</div><h2>Open the big screen</h2><p>Plug in the projector, click <span class="ui">Audience</span> and choose the projector — it fills that screen. (On one screen, choose “This screen — in a window” to practise.)</p></div>
+    <div class="step"><div class="n">4</div><h2>Run the program</h2><p><b>Click a slide</b> to show it. Press <kbd>→</kbd> or <kbd>Space</kbd> for the next one, <kbd>←</kbd> to go back. The <b>Next Slide</b> box shows what's coming (or the next animation).</p></div>
+    <div class="step"><div class="n">5</div><h2>Backgrounds, videos &amp; music</h2><p>Click anything in <b>Media</b> to put it behind the words; <b>Audio</b> plays music. <b>Hover across a video</b> to preview it. Right-click a video for <b>Loop</b>, <b>Mute Sound</b> and <b>Cue To</b> (what plays after it).</p></div>
+    <div class="step"><div class="n">6</div><h2>Give speakers their phones</h2><p><span class="ui">Presenters</span> › <span class="ui">+ Add Presenter</span> › pick their presentation › <span class="ui">QR Code</span>. Choose <b>Online</b> so their phone works on any Wi-Fi or mobile data.</p></div>
+  </div>
+
+  <div class="keys">
+    <div class="t">Keys to remember</div>
+    <div><kbd>→</kbd> <kbd>Space</kbd> next</div>
+    <div><kbd>←</kbd> back</div>
+    <div><kbd>F1</kbd> clear everything</div>
+    <div><kbd>F7</kbd> show your logo</div>
+    <div><kbd>F2</kbd> clear slide</div>
+    <div><kbd>F3</kbd> clear media</div>
+    <div><kbd>⌘K</kbd>/<kbd>Ctrl K</kbd> find kirtan</div>
+    <div>Double-click Audience: full screen</div>
+  </div>
+
+  <div class="tip"><b>If anything goes wrong on screen:</b> press <kbd>F7</kbd> for your logo (or <kbd>F1</kbd> for a clean screen), take a breath, then carry on. PragatStage saves everything by itself.</div>
+
+  <div class="foot"><span>Changed a PowerPoint after importing it? Press <b>↻ Refresh from PowerPoint</b> above its slides.</span><span>PragatStage · Quick Start</span></div>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "date": "9 December 2026",
+  "notes": [
+    "sLab is now called PragatStage, with a new icon.",
+    "Your presentations, kirtans, media and settings move across by themselves the first time 2.0 opens; nothing is copied or lost.",
+    "Online presenter links use PragatStage's new web address. Send speakers new links.",
+    "Saved programs are now .pstage files; older .slab and .lumen files still open."
+  ],
+  "downloads": {
+    "mac-arm64": "https://github.com/bkt-baps-solutions/pragatstage/releases/latest/download/PragatStage-Mac-Apple-Silicon.dmg",
+    "mac-x64": "https://github.com/bkt-baps-solutions/pragatstage/releases/latest/download/PragatStage-Mac-Intel.dmg",
+    "win-x64": "https://github.com/bkt-baps-solutions/pragatstage/releases/latest/download/PragatStage-Windows-Setup.exe"
+  },
+  "page": "https://github.com/bkt-baps-solutions/pragatstage/releases/latest",
+  "install": {
+    "mac-arm64": {
+      "url": "https://github.com/bkt-baps-solutions/pragatstage/releases/download/v2.0.0/PragatStage-Mac-Apple-Silicon.zip",
+      "sha256": "3208106c07f025ed86b9e932fe025094f08afe640773caab14d774013e65bbba"
+    },
+    "mac-x64": {
+      "url": "https://github.com/bkt-baps-solutions/pragatstage/releases/download/v2.0.0/PragatStage-Mac-Intel.zip",
+      "sha256": "48372537e9203d6d5a191a5b8e1ec82e588f105f6c2a843c28936e732adf5947"
+    },
+    "win-x64": {
+      "url": "https://github.com/bkt-baps-solutions/pragatstage/releases/download/v2.0.0/PragatStage-Windows-Setup.exe",
+      "sha256": "f894e20b9cbe9ee8cf729741759b449fcf275fdc6555b5c0353da79326500f69"
+    }
+  }
+}

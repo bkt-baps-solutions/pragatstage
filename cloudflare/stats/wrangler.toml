@@ -1,0 +1,13 @@
+name = "stats"
+main = "src/worker.js"
+compatibility_date = "2025-06-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "slab-stats"
+database_id = "a1c3d114-9c48-4145-8b7b-e9ae9324eb9d"

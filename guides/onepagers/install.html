@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Install PragatStage</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; width: 210mm; height: 297mm; font: 9.4pt/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; color: #3b4150; background: #fff; display: flex; flex-direction: column; }
+  b { color: #0b0d12; }
+  .top, .which, .bottom, .foot { flex-shrink: 0; }
+  .top { background: #0b0d12; color: #f5f5f7; padding: 11mm 14mm 9mm; position: relative; overflow: hidden;
+    background-image: radial-gradient(90mm 50mm at 85% 0%, rgba(47,128,255,.55), rgba(47,128,255,0) 70%); }
+  .brand { display: flex; align-items: center; gap: 4mm; }
+  .orb { width: 11mm; height: 11mm; border-radius: 50%; flex: none; background: radial-gradient(circle at 50% 45%, #fff 0 24%, #cfe2ff 38%, #6aa8ff 64%, rgba(47,128,255,0) 100%); box-shadow: 0 0 9mm rgba(47,128,255,.6); }
+  .brand b { color: #fff; font: 700 21pt -apple-system, "SF Pro Display", sans-serif; letter-spacing: -.5pt; }
+  .top h1 { margin: 5mm 0 1.5mm; font: 700 24pt -apple-system, "SF Pro Display", sans-serif; letter-spacing: -.6pt; color: #fff; }
+  .top p { margin: 0; color: #b9bfcc; font-size: 10.5pt; }
+  .which { margin: 6mm 14mm 0; background: #eaf2ff; color: #1d3a66; border-radius: 3mm; padding: 3.5mm 4.5mm; font-size: 9.6pt; }
+  .which b { color: #1d3a66; }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5mm; margin: 6mm 14mm 0; flex: 1; }
+  .col { border: 1px solid #e3e6ee; border-radius: 3.5mm; padding: 5mm 4.5mm 4mm; display: flex; flex-direction: column; }
+  .col h2 { margin: 0; font: 700 13pt -apple-system, "SF Pro Display", sans-serif; color: #0b0d12; }
+  .file { font: 600 8pt "SF Mono", Menlo, monospace; color: #2f80ff; margin: 1.5mm 0 4mm; word-break: break-all; }
+  ol { list-style: none; counter-reset: s; padding: 0; margin: 0; }
+  ol li { counter-increment: s; position: relative; padding-left: 8mm; margin: 0 0 3.2mm; }
+  ol li::before { content: counter(s); position: absolute; left: 0; top: -.2mm; width: 5.6mm; height: 5.6mm; border-radius: 50%; background: #2f80ff; color: #fff; font: 700 8.5pt/5.6mm -apple-system, sans-serif; text-align: center; }
+  .ui { font-weight: 600; color: #0b0d12; background: #f4f6fa; border: 1px solid #e3e6ee; border-radius: 3pt; padding: 0 3pt; }
+  .warn { margin-top: auto; background: #fff6e6; color: #6b4a12; border-radius: 2.5mm; padding: 3mm 3.5mm; font-size: 8.6pt; }
+  .warn b { color: #6b4a12; }
+  .bottom { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 5mm; margin: 5mm 14mm 0; }
+  .card { background: #f4f6fa; border-radius: 3mm; padding: 4mm 4.5mm; }
+  .card h3 { margin: 0 0 1.5mm; font: 700 10.5pt -apple-system, sans-serif; color: #0b0d12; }
+  .card p { margin: 0; }
+  .foot { margin: 5mm 14mm 9mm; display: flex; justify-content: space-between; color: #9aa1b0; font-size: 8pt; border-top: 1px solid #e3e6ee; padding-top: 3mm; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand"><div class="orb"></div><b>PragatStage</b></div>
+    <h1>Install PragatStage</h1>
+    <p>About five minutes, once. PragatStage is free and works without internet once it's installed.</p>
+  </div>
+
+  <div class="which"><b>Which download?</b> On a Mac: Apple menu  › <b>About This Mac</b>. “Chip: Apple M1/M2/M3/M4…” → <b>Apple Silicon</b>. “Processor: Intel…” → <b>Intel</b>. On a Windows PC, use <b>Windows</b>.</div>
+
+  <div class="cols">
+    <div class="col">
+      <h2>Mac · Apple Silicon</h2>
+      <div class="file">PragatStage-Mac-Apple-Silicon.dmg</div>
+      <ol>
+        <li>Download the file and open it.</li>
+        <li>Drag <b>PragatStage</b> onto the <b>Applications</b> folder.</li>
+        <li>Open <b>Applications</b>, <b>right-click PragatStage</b> › <span class="ui">Open</span> › <span class="ui">Open</span>.</li>
+        <li>If macOS says it can't be opened: <span class="ui">System Settings › Privacy &amp; Security</span>, scroll down, <span class="ui">Open Anyway</span>.</li>
+        <li>When asked about <b>incoming network connections</b>, click <span class="ui">Allow</span>.</li>
+      </ol>
+      <div class="warn"><b>Only the first time.</b> After this, open PragatStage like any other app.</div>
+    </div>
+    <div class="col">
+      <h2>Mac · Intel</h2>
+      <div class="file">PragatStage-Mac-Intel.dmg</div>
+      <ol>
+        <li>Download the file and open it.</li>
+        <li>Drag <b>PragatStage</b> onto the <b>Applications</b> folder.</li>
+        <li>Open <b>Applications</b>, <b>right-click PragatStage</b> › <span class="ui">Open</span> › <span class="ui">Open</span>.</li>
+        <li>If macOS says it can't be opened: <span class="ui">System Settings › Privacy &amp; Security</span>, scroll down, <span class="ui">Open Anyway</span>.</li>
+        <li>When asked about <b>incoming network connections</b>, click <span class="ui">Allow</span>.</li>
+      </ol>
+      <div class="warn"><b>Only the first time.</b> After this, open PragatStage like any other app.</div>
+    </div>
+    <div class="col">
+      <h2>Windows</h2>
+      <div class="file">PragatStage-Windows-Setup.exe</div>
+      <ol>
+        <li>Download the file and double-click it.</li>
+        <li>If you see <b>“Windows protected your PC”</b>: click <span class="ui">More info</span> › <span class="ui">Run anyway</span>.</li>
+        <li>Follow the installer (<span class="ui">Next</span> › <span class="ui">Install</span>). It adds PragatStage to the Start menu and desktop.</li>
+        <li>Open <b>PragatStage</b> from the Start menu.</li>
+        <li>If Windows Firewall asks, tick <b>Private networks</b> and click <span class="ui">Allow access</span>.</li>
+      </ol>
+      <div class="warn"><b>Only the first time.</b> The warning appears because PragatStage is new, not because anything is wrong.</div>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <div class="card"><h3>First launch</h3><p>A short setup asks which screen is the projector, how kirtan lyrics look, and your logo. You can change all of it later in <b>Settings</b>.</p></div>
+    <div class="card"><h3>Updates</h3><p>When a new version is ready, PragatStage shows <b>“Update available”</b> with what's new and a <b>Download</b> button. Install it the same way — your presentations and settings stay.</p></div>
+  </div>
+
+  <div class="foot"><span>Next: the one-page <b>Quick Start</b> shows how to run a program.</span><span>PragatStage · Install guide</span></div>
+</body>
+</html>
