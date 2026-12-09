@@ -1,55 +1,55 @@
 # Releasing PragatStage
 
-## 1. Build
+Releases are published in **bkt-baps-solutions/pragatstage**. The website's download buttons and the app's
+“Update available” banner both read the **latest release** there, so a new release is all it takes.
 
-Bump `"version"` in `package.json`, then:
+## 1. Build (on a Mac)
+
+Bump `"version"` in `package.json` (and `package-lock.json`), then:
 
 ```bash
 npm install
-npm run dist:mac      # dist/PragatStage-<version>-mac-arm64.dmg (Apple Silicon) and -mac-x64.dmg (Intel)
-npm run dist:win      # dist/PragatStage-<version>-windows-x64-setup.exe
+scripts/build-release.sh "What's new, in plain words" "Another line"
 ```
 
-`npm run icon` redraws `build/icon.png` from `build/make-icon.py`.
+This makes `dist/release-<version>/` with exactly these files:
 
-## 2. Publish on GitHub
-
-Upload the three installers to a new release **with these exact names**, so the download links in the README always point at the newest one:
-
-| Build output | Upload as |
+| File | Used by |
 |---|---|
-| `PragatStage-<version>-mac-arm64.dmg` | `PragatStage-Mac-Apple-Silicon.dmg` |
-| `PragatStage-<version>-mac-x64.dmg` | `PragatStage-Mac-Intel.dmg` |
-| `PragatStage-<version>-windows-x64-setup.exe` | `PragatStage-Windows-Setup.exe` |
-| `PragatStage-<version>-mac-arm64.zip` | `PragatStage-Mac-Apple-Silicon.zip` (for self-updating) |
-| `PragatStage-<version>-mac-x64.zip` | `PragatStage-Mac-Intel.zip` (for self-updating) |
+| `PragatStage-Mac-Apple-Silicon.dmg` | Download button (Mac with Apple chip) |
+| `PragatStage-Mac-Intel.dmg` | Download button (Mac with Intel chip) |
+| `PragatStage-Windows-Setup.exe` | Download button (Windows) and the Windows self-update |
+| `PragatStage-Mac-Apple-Silicon.zip` | Mac self-update (Apple chip) |
+| `PragatStage-Mac-Intel.zip` | Mac self-update (Intel) |
+| `update.json` | The update banner: version, notes, links, and SHA-256 checksums calculated from the files above |
+| `SHA256SUMS.txt` | Checksums, for anyone who wants to check a download |
+
+Never rename these files. The download links and the update banner look for these exact names.
+
+## 2. Publish
 
 ```bash
-gh release create v<version> --title "PragatStage <version>" --notes-file notes.md \
-  "dist/PragatStage-<version>-mac-arm64.dmg#PragatStage-Mac-Apple-Silicon.dmg" ...
+cd dist/release-<version>
+gh release create v<version> -R bkt-baps-solutions/pragatstage --target main --title "PragatStage <version>" \
+  --notes "PragatStage <version>" --latest \
+  PragatStage-Mac-Apple-Silicon.dmg PragatStage-Mac-Intel.dmg PragatStage-Windows-Setup.exe \
+  PragatStage-Mac-Apple-Silicon.zip PragatStage-Mac-Intel.zip update.json SHA256SUMS.txt
 ```
 
-(Copy or rename the files first if your `gh` doesn't support `#` labels as names.)
+Or on github.com: **Releases › Draft a new release**, tag `v<version>`, then drag in all 7 files and publish it as the latest release.
 
-## 3. Tell everyone (and let PragatStage update itself)
+## 3. How updates reach people
 
-PragatStage checks the PragatStage website when it opens and every few hours, and shows **“Update available”** with what's new. The website serves the `update.json` attached to the **latest GitHub release** (checked every 5 minutes), so attaching it to the release is all it takes — no website deploy. (`LumenSite/src/update.json` is only the fallback if GitHub can't be reached.) **Update Now** downloads the file under `install` for that computer, checks its SHA-256, replaces the installed PragatStage (the old version is deleted) and restarts. Point `install` at this version's files (not `latest`, so the checksum always matches):
-
-```json
-{
-  "version": "1.5.0",
-  "date": "9 December 2026",
-  "notes": ["What's new, in plain words", "…"],
-  "downloads": { "mac-arm64": "…/latest/download/PragatStage-Mac-Apple-Silicon.dmg", "mac-x64": "…/PragatStage-Mac-Intel.dmg", "win-x64": "…/PragatStage-Windows-Setup.exe" },
-  "install": {
-    "mac-arm64": { "url": "https://github.com/bkt-baps-solutions/pragatstage/releases/download/v1.5.0/PragatStage-Mac-Apple-Silicon.zip", "sha256": "…" },
-    "mac-x64":   { "url": "…/v1.5.0/PragatStage-Mac-Intel.zip", "sha256": "…" },
-    "win-x64":   { "url": "…/v1.5.0/PragatStage-Windows-Setup.exe", "sha256": "…" }
-  }
-}
-```
-
-`shasum -a 256 <file>` gives the checksum. Upload it with the release files: `gh release upload v<version> update.json`. The Mac `.app` must stay with its program named `Lumen` (that is `mac.executableName`) so older versions can update themselves.
+- PragatStage reads
+  `https://github.com/bkt-baps-solutions/pragatstage/releases/latest/download/update.json`
+  when it opens and every few hours.
+- If GitHub can't be reached, it falls back to `https://app.pragatstage.workers.dev/update.json`. That Cloudflare worker (`cloudflare/app`) serves the same file.
+- When the version there is newer, the app shows **Update available**. **Update Now** then:
+  1. downloads the file listed under `install` for that computer;
+  2. checks its SHA-256;
+  3. replaces the installed app and restarts.
+- People's presentations, media and settings live in a separate data folder (`Application Support/PragatStage` on a Mac, `AppData\Roaming\PragatStage` on Windows), so they're never touched.
+- The Mac `.app` must keep its program named `Lumen` (`mac.executableName`) and the `appId` must stay `app.lumen.presenter`. That way updates replace the old app instead of installing a second copy.
 
 ## Unsigned builds
 
@@ -57,5 +57,3 @@ These builds aren't signed by a registered developer, so the first time:
 
 - **Mac:** right-click PragatStage › **Open** › **Open** (or System Settings › Privacy & Security › **Open Anyway**).
 - **Windows:** SmartScreen shows “Windows protected your PC” › **More info** › **Run anyway**.
-
-To remove the warnings: an Apple Developer Program membership ($99/year) with a Developer ID certificate and `npm run release:mac` (set `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`), and a Windows code-signing certificate (`CSC_LINK`, `CSC_KEY_PASSWORD`, then `npm run release:win`).

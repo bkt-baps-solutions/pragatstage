@@ -11,6 +11,10 @@
 const netMode = () => (remoteCfg().net === 'online' ? 'online' : 'wifi');
 let relayStatusCache = null;
 // The address phones should use for the chosen way of connecting.
+// The phone remote and stage display only work on the same Wi-Fi (they're PIN-protected, so they never go online).
+function localAddress(st = remoteStatusCache) {
+  return (st?.addresses || []).filter(a => !/^https?:\/\/169\.254\./.test(a))[0] || null;
+}
 function preferredAddress(st = remoteStatusCache) {
   if (netMode() === 'online') return relayStatusCache?.connected ? relayStatusCache.base : null;
   const list = (st?.addresses || []).filter(a => !/^https?:\/\/169\.254\./.test(a));

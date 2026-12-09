@@ -17,7 +17,10 @@ const { spawn, execFile } = require('child_process');
 
 // Testing only: a copy of PragatStage can be pointed at a test server on this same computer (never anywhere else).
 const LOCAL_TEST = /^http:\/\/127\.0\.0\.1:\d+\//.test(process.env.LUMEN_UPDATE_URL || '') ? process.env.LUMEN_UPDATE_URL : null;
-const UPDATE_URL = LOCAL_TEST || 'https://app.pragatstage.workers.dev/update.json';
+// The newest version is the update.json attached to the latest release in the BKT repo. If GitHub can't be reached,
+// PragatStage's own server (which serves the same file) is tried instead.
+const UPDATE_URLS = LOCAL_TEST ? [LOCAL_TEST] : ['https://github.com/bkt-baps-solutions/pragatstage/releases/latest/download/update.json', 'https://app.pragatstage.workers.dev/update.json'];
+const UPDATE_URL = UPDATE_URLS[0];
 const key = () => (process.platform === 'win32' ? 'win-' : 'mac-') + (process.arch === 'arm64' ? 'arm64' : 'x64');
 let ready = null; // { version, kind: 'mac'|'win', file|app } once downloaded and checked
 let fromUs, getWin;
@@ -37,9 +40,17 @@ function macBundle() {
 const canSelfUpdate = () => app.isPackaged && (process.platform === 'win32' || (process.platform === 'darwin' && !!macBundle()));
 
 async function fetchManifest() {
-  const r = await net.fetch(UPDATE_URL + '?v=' + app.getVersion(), { cache: 'no-store' });
-  if (!r.ok) throw new Error('The update server answered ' + r.status);
-  return r.json();
+  let err;
+  for (const url of UPDATE_URLS) {
+    try {
+      const r = await net.fetch(url + '?v=' + app.getVersion(), { cache: 'no-store', redirect: 'follow' });
+      if (!r.ok) throw new Error('The update server answered ' + r.status);
+      const u = await r.json();
+      if (u && u.version) return u;
+      throw new Error('The update file was empty');
+    } catch (e) { err = e; }
+  }
+  throw err;
 }
 async function download(url, dest, onPct) {
   const r = await net.fetch(url, { redirect: 'follow' });
@@ -117,4 +128,4 @@ function init(opts) {
   if (LOCAL_TEST && process.env.LUMEN_UPDATE_AUTOTEST === '1') setTimeout(() => prepare(() => {}).then(install).catch(err => fs.writeFileSync(path.join(os.tmpdir(), 'lumen-update-test.log'), String(err.stack || err))), 6000);
 }
 
-module.exports = { init, canSelfUpdate, get UPDATE_URL() { return UPDATE_URL; } };
+module.exports = { init, canSelfUpdate, fetchManifest, get UPDATE_URL() { return UPDATE_URL; } };

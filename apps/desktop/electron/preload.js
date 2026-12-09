@@ -72,6 +72,7 @@ contextBridge.exposeInMainWorld('lumen', {
   // Phone / tablet remote and network stage display
   remoteSet: (on, port, pin) => call('remote:set', !!on, port ?? null, String(pin ?? '')),
   remoteStatus: () => call('remote:status'),
+  stageKey: renew => call('remote:stageKey', !!renew),
   sharingInfo: () => call('sys:sharingInfo'),
   checkUpdate: () => call('update:check'),
   canSelfUpdate: () => call('update:can'),

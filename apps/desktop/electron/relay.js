@@ -11,8 +11,9 @@ const path = require('path');
 
 const SITE = 'https://app.pragatstage.workers.dev';
 const WS = SITE.replace(/^https/, 'wss');
-// What a phone may ask for through the relay: the speaker page and its files, and the speaker API.
-const ALLOWED = p => /^\/(p|presenter\.html|presenter\.js|core\.js|styles\.css)$/.test(p) || /^\/vendor\/fonts\/[\w.-]+\.(woff2|css)$/.test(p) || /^\/api\/p\//.test(p);
+// What a phone may ask for through the relay: the speaker page and its files, the speaker API, and the read-only stage
+// display (its own long key is checked by the phone server). Never the operator's PIN remote or its commands.
+const ALLOWED = p => /^\/(p|s|presenter\.html|presenter\.js|remote\.js|core\.js|styles\.css)$/.test(p) || /^\/vendor\/fonts\/[\w.-]+\.(woff2|css)$/.test(p) || /^\/api\/(p|s)\//.test(p);
 
 let file, ids = null, ws = null, want = false, connected = false, retry = 0, retryT = null, pingT = null, getPort, secret, onChange;
 const open = new Map(); // request id → local http.ClientRequest

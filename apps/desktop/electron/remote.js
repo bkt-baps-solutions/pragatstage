@@ -11,7 +11,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-let server = null, port = 0, pin = '', getWin, ROOT, tokenFile, mediaFilePath;
+let server = null, port = 0, pin = '', getWin, ROOT, tokenFile, mediaFilePath, stageFile, stageKey = '';
 const tokens = new Set(), clients = new Set(), attempts = new Map();
 let lastState = null, opIndex = {};
 // Presenters: grants (from the control window), device tokens (kept on disk so phones stay connected across restarts).
@@ -20,7 +20,7 @@ const usedCodes = new Set();
 const pClients = new Map(); // presenter id → Set of open event streams
 const COMMANDS = new Set(['next', 'prev', 'take', 'goto', 'open', 'openPres', 'clear', 'logo', 'stageMsg', 'media', 'audio', 'audioStop', 'prop', 'message', 'timer', 'presenterMsg']);
 const FILES = {
-  '/': 'remote.html', '/remote.html': 'remote.html', '/stage': 'remote.html', '/remote.js': 'remote.js',
+  '/': 'remote.html', '/remote.html': 'remote.html', '/stage': 'remote.html', '/s': 'remote.html', '/remote.js': 'remote.js',
   '/p': 'presenter.html', '/presenter.html': 'presenter.html', '/presenter.js': 'presenter.js',
   '/core.js': 'core.js', '/styles.css': 'styles.css',
 };
@@ -205,6 +205,17 @@ async function onRequest(req, res) {
       if (m) return serveMedia(res, m[1], pAllow.get(pid));
       return send(res, 404, { error: 'Not found' });
     }
+    // ----- Online stage display: read-only, with its own long private key (no PIN, no commands) -----
+    if (p.startsWith('/api/s/')) {
+      if (!stageOK(u.searchParams.get('k'))) return send(res, 401, { error: 'This stage display link has been replaced. Ask the operator for the new one.' });
+      if (p === '/api/s/events') return stream(req, res, clients, lastState);
+      if (p === '/api/s/time') return send(res, 200, { now: Date.now() });
+      const sl = /^\/api\/s\/lib\/([^/]{1,200})$/.exec(p);
+      if (sl && (req.method === 'GET' || req.method === 'HEAD')) { let n; try { n = decodeURIComponent(sl[1]); } catch { return send(res, 400, { error: 'Bad name' }); } return serveLibFile(req, res, n); }
+      const sm = /^\/api\/s\/media\/([\w.-]{1,64})$/.exec(p);
+      if (sm) return serveMedia(res, sm[1], opIndex);
+      return send(res, 404, { error: 'Not found' });
+    }
     if (!p.startsWith('/api/')) return send(res, 404, { error: 'Not found' });
     if (!authed(req)) return send(res, 401, { error: 'PIN needed' });
     if (p === '/api/events') return stream(req, res, clients, lastState);
@@ -247,6 +258,12 @@ function start(wantPort, newPin) {
 // macOS Internet Sharing (PragatStage's own Wi-Fi) runs its network on a bridge interface (bridge100…), whatever address range it picks.
 const sharedAddresses = () => Object.entries(os.networkInterfaces()).filter(([n]) => /^bridge1\d\d$/.test(n))
   .flatMap(([, list]) => (list || []).filter(a => a.family === 'IPv4' && !a.internal).map(a => a.address));
+// The online stage display's key: 32 random bytes, kept on disk so the link stays the same until the operator makes a new one.
+function newStageKey() { stageKey = crypto.randomBytes(32).toString('hex'); try { fs.writeFileSync(stageFile, JSON.stringify({ key: stageKey })); } catch {} return stageKey; }
+function stageOK(k) {
+  if (!stageKey || typeof k !== 'string' || k.length !== stageKey.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(k), Buffer.from(stageKey));
+}
 const status = () => ({ on: !!server, port, addresses: lanAddresses().map(a => `http://${a}:${port}`), shared: sharedAddresses().map(a => `http://${a}:${port}`), devices: clients.size });
 
 function init(opts) {
@@ -254,8 +271,16 @@ function init(opts) {
   ROOT = opts.root;
   tokenFile = path.join(opts.userData, 'presenter-devices.json');
   try { pTokens = JSON.parse(fs.readFileSync(tokenFile, 'utf8')) || {}; } catch { pTokens = {}; }
+  stageFile = path.join(opts.userData, 'stage-link.json');
+  try { stageKey = JSON.parse(fs.readFileSync(stageFile, 'utf8')).key || ''; } catch {}
+  if (!/^[a-f0-9]{64}$/.test(stageKey)) newStageKey();
   const { ipcMain } = require('electron');
   const ok = e => opts.fromUs(e) && opts.isLicensed();
+  ipcMain.handle('remote:stageKey', (e, renew) => {
+    if (!ok(e)) return null;
+    if (renew) { newStageKey(); for (const c of [...clients]) close(c, clients); }
+    return stageKey;
+  });
   ipcMain.handle('remote:set', async (e, on, wantPort, newPin) => {
     if (!ok(e)) throw new Error('Not allowed');
     if (!on) { stop(); return status(); }

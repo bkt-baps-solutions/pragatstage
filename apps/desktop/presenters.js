@@ -245,6 +245,24 @@ if (desktop) {
   });
 }
 
+// Online, the stage display gets its own link through the PragatStage website: it only shows the stage display (no
+// controls), works on any network, and stays the same until New Link replaces it.
+function onlineStageRow() {
+  const row = h('div', { class: 'remote-url' });
+  if (!desktop || !lumen.stageKey || netMode() !== 'online' || !relayStatusCache?.connected) return row;
+  const draw = async renew => {
+    const key = await lumen.stageKey(renew).catch(() => null);
+    if (!key) return;
+    const url = `${relayStatusCache.base}/s#${key}`;
+    row.replaceChildren(h('b', {}, 'Stage display, any network: '),
+      h('button', { class: 'small-btn', onclick: () => navigator.clipboard.writeText(url).then(() => toast('Stage display link copied')) }, 'Copy Link'), ' ',
+      h('button', { class: 'small-btn', onclick: () => showQR('Stage display', url, { sub: 'Scan on the device that will be the stage display. It works on any Wi-Fi or mobile data, and only shows the stage display.' }) }, 'QR'), ' ',
+      h('button', { class: 'small-btn', title: 'Make a new link; the old one stops working', onclick: () => draw(true).then(() => toast('New stage display link — the old one no longer works')) }, 'New Link'));
+  };
+  draw(false);
+  return row;
+}
+
 function remoteSettingsRow() {
   const r = remoteCfg();
   const on = h('input', { type: 'checkbox' }); on.checked = !!r.on;
@@ -254,9 +272,10 @@ function remoteSettingsRow() {
     if (!st?.on) { info.append(h('span', { class: 'hint-text' }, 'Off')); return; }
     info.append(h('div', {}, 'PIN ', h('b', { class: 'pin' }, r.pin), h('button', { class: 'small-btn', onclick: async () => { r.pin = newCode(); commit(); drawInfo(await startRemote()); } }, 'New PIN')),
       connectionPanel(async () => drawInfo(await lumen.remoteStatus())),
-      ...[preferredAddress(st)].filter(Boolean).map(a => h('div', { class: 'remote-url' }, h('code', {}, a), ' remote ', h('button', { class: 'small-btn', onclick: () => showQR('Phone remote', a, { sub: 'Scan to open the PragatStage remote, then enter the PIN ' + r.pin + '.' }) }, 'QR'),
+      ...[netMode() === 'online' ? null : localAddress(st)].filter(Boolean).map(a => h('div', { class: 'remote-url' }, h('code', {}, a), ' remote ', h('button', { class: 'small-btn', onclick: () => showQR('Phone remote', a, { sub: 'Scan to open the PragatStage remote, then enter the PIN ' + r.pin + '.' }) }, 'QR'),
         ' · ', h('code', {}, a + '/stage'), ' stage display ', h('button', { class: 'small-btn', onclick: () => showQR('Stage display', a + '/stage', { sub: 'Scan on the device that will be the stage display, then enter the PIN ' + r.pin + '.' }) }, 'QR'))),
-      h('div', { class: 'hint-text' }, `Open it on a phone or iPad on the same network. ${st.devices} device${st.devices === 1 ? '' : 's'} connected. Presenter links are made in the Presenters window. If macOS asks whether PragatStage may accept incoming connections, choose Allow.`));
+      onlineStageRow(),
+      h('div', { class: 'hint-text' }, `${netMode() === 'online' ? 'The stage display link works on any phone, iPad or computer, on any network. (The phone remote, which needs the PIN, is under Same Wi-Fi.)' : 'The remote and stage display open on a phone, iPad or computer on the same Wi-Fi as this computer.'} ${st.devices} device${st.devices === 1 ? '' : 's'} connected. Presenter links are made in the Presenters window. If macOS asks whether PragatStage may accept incoming connections, choose Allow.`));
   };
   on.onchange = async () => { r.on = on.checked; commit(); drawInfo(on.checked ? await startRemote() : await lumen.remoteSet(false)); syncRelay(); };
   if (desktop) lumen.remoteStatus().then(drawInfo); else drawInfo(null);

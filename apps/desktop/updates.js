@@ -2,7 +2,7 @@
 /* "An update is available": PragatStage asks the PragatStage website for the newest version when it opens and every few hours.
    If there's a newer one, everyone sees what's new and a Download button for their kind of Mac (Apple Silicon or
    Intel). They can choose Later (asked again next time PragatStage opens) or Skip This Version. Nothing is sent but the
-   question; offline, it just tries again later. Publishing an update = editing LumenSite/src/update.json. */
+   question; offline, it just tries again later. Publishing an update = a new release in bkt-baps-solutions/pragatstage with update.json attached. */
 
 // 1.10.0 is newer than 1.9.2: compare number by number.
 function newerVersion(a, b) {

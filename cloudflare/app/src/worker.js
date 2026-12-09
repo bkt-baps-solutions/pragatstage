@@ -100,7 +100,7 @@ export class Room extends DurableObject {
       body = b64(buf);
     }
     const headers = {};
-    for (const h of ['cookie', 'content-type', 'user-agent', 'accept', 'accept-language']) { const v = req.headers.get(h); if (v) headers[h] = v; }
+    for (const h of ['cookie', 'content-type', 'user-agent', 'accept', 'accept-language', 'range']) { const v = req.headers.get(h); if (v) headers[h] = v; }
     headers['x-lumen-ip'] = req.headers.get('cf-connecting-ip') || '';
     const id = ++this.n;
     return new Promise(resolve => {

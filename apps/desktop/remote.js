@@ -2,32 +2,38 @@
 /* PragatStage Remote (runs on a phone or tablet): log in with the PIN, then either run the show from a simplified mobile
    PragatStage — live preview, slide thumbnails, library, playlists, media, audio, props, messages, timers, presenters —
    or, at /stage, show the stage display full screen. State arrives as server-sent events; commands are posted back. */
-const STAGE = location.pathname === '/stage';
+// Online stage display (…/s#<key>, through the PragatStage website): read-only, no PIN; every request carries the key.
+const KEY = (location.hash.match(/[a-f0-9]{64}/) || [])[0];
+const ONLINE = !!KEY && /\/s$/.test(location.pathname);
+const STAGE = ONLINE || /\/stage$/.test(location.pathname);
+if (STAGE) document.title = 'PragatStage Stage Display';
+const api = p => (ONLINE ? 'api/s/' : 'api/') + p + (ONLINE ? (p.includes('?') ? '&' : '?') + 'k=' + KEY : '');
 const root = document.body;
 let state = null, es = null;
 
 // Pictures in slides and the media bin come from the server.
-mediaURL = id => Promise.resolve('/api/media/' + encodeURIComponent(id));
-mediaSrc = m => (m?.type === 'image' ? Promise.resolve('/api/media/' + encodeURIComponent(m.id)) : Promise.resolve(null));
+mediaURL = id => Promise.resolve(api('media/' + encodeURIComponent(id)));
+mediaSrc = m => (m?.type === 'image' ? Promise.resolve(api('media/' + encodeURIComponent(m.id))) : Promise.resolve(null));
 if (STAGE) {
   // The stage display plays the audience screen's pictures and videos straight from PragatStage's library.
-  mediaSrc = m => Promise.resolve(m?.file ? '/api/lib/' + encodeURIComponent(m.file) : m?.id && (!m.type || m.type === 'image') ? '/api/media/' + encodeURIComponent(m.id) : null);
+  mediaSrc = m => Promise.resolve(m?.file ? api('lib/' + encodeURIComponent(m.file)) : m?.id && (!m.type || m.type === 'image') ? api('media/' + encodeURIComponent(m.id)) : null);
   // Videos are started at the right moment by the clock, so keep this device's clock in step with PragatStage's computer.
   const realNow = Date.now.bind(Date); let offset = 0;
   Date.now = () => realNow() + offset;
   const sync = async () => {
-    const t0 = realNow(); const r = await fetch('/api/time', { cache: 'no-store' }).then(x => x.json()).catch(() => null); const t1 = realNow();
+    const t0 = realNow(); const r = await fetch(api('time'), { cache: 'no-store' }).then(x => x.json()).catch(() => null); const t1 = realNow();
     if (r?.now && t1 - t0 < 1500) offset = r.now - (t0 + t1) / 2;
   };
   sync(); setInterval(sync, 60000);
 }
 
 const post = (url, body, type = 'application/json') => fetch(url, { method: 'POST', headers: { 'Content-Type': type }, body, credentials: 'same-origin' });
-const cmd = (c, extra = {}) => post('/api/cmd', JSON.stringify({ cmd: c, ...extra })).then(r => { if (r.status === 401) login(); });
+const cmd = (c, extra = {}) => post('api/cmd', JSON.stringify({ cmd: c, ...extra })).then(r => { if (r.status === 401) login(); });
 const clearPage = () => [...root.children].forEach(n => n.id !== 'output-root' && n.tagName !== 'SCRIPT' && n.remove());
 
 async function boot() {
-  const r = await post('/api/cmd', '{}').catch(() => null);
+  if (ONLINE) return connect();
+  const r = await post('api/cmd', '{}').catch(() => null);
   if (!r || r.status === 401) return login();
   connect();
 }
@@ -44,7 +50,7 @@ function login(err = '') {
   const go = async () => {
     if (digits.length < 4) { msg.textContent = 'Enter the PIN'; return; }
     msg.textContent = 'Connecting…';
-    const r = await post('/api/login', 'pin=' + encodeURIComponent(digits), 'application/x-www-form-urlencoded').catch(() => null);
+    const r = await post('api/login', 'pin=' + encodeURIComponent(digits), 'application/x-www-form-urlencoded').catch(() => null);
     if (r?.ok) { document.removeEventListener('keydown', onKey); return connect(); }
     msg.textContent = (await r?.json().catch(() => null))?.error || 'Couldn’t reach PragatStage';
     digits = ''; draw();
@@ -69,9 +75,21 @@ function connect() {
   clearPage();
   if (STAGE) startStage(); else buildShell();
   es?.close();
-  es = new EventSource('/api/events');
+  es = new EventSource(api('events'));
   es.onmessage = e => { state = JSON.parse(e.data); STAGE ? stageUpdate() : update(); dot('ok'); };
-  es.onerror = () => { dot('bad'); post('/api/cmd', '{}').then(r => r.status === 401 && login('PragatStage restarted — enter the PIN again')).catch(() => {}); };
+  es.onerror = () => {
+    dot('bad');
+    if (ONLINE) return fetch(api('time'), { cache: 'no-store' }).then(r => r.status === 401 && gone()).catch(() => {});
+    post('api/cmd', '{}').then(r => r.status === 401 && login('PragatStage restarted — enter the PIN again')).catch(() => {});
+  };
+}
+// The operator made a new online stage link, so this one no longer works.
+function gone() {
+  es?.close();
+  root.className = 'remote';
+  clearPage();
+  root.append(h('div', { class: 'r-wrap' }, h('div', { class: 'r-login' }, h('h1', {}, 'PragatStage Stage Display'),
+    h('div', { class: 'hint-text', style: { textAlign: 'center' } }, 'This stage display link has been replaced. Ask the operator for the new one.'))));
 }
 const dot = c => { const d = document.querySelector('.r-dot'); if (d) d.className = 'r-dot ' + c; };
 
@@ -160,7 +178,7 @@ function mediaFill(m) {
   const d = h('div', { class: 'media-fill' });
   if (m.type === 'color') { d.style.background = m.css; if (m.animate) d.classList.add('animated'); }
   else if (m.thumb) d.append(h('img', { src: m.thumb, alt: '' }));
-  else if (m.type === 'image') d.append(h('img', { src: '/api/media/' + encodeURIComponent(m.id), alt: '', loading: 'lazy' }));
+  else if (m.type === 'image') d.append(h('img', { src: api('media/' + encodeURIComponent(m.id)), alt: '', loading: 'lazy' }));
   else d.append(h('div', { class: 'r-mtype' }, m.type === 'camera' ? 'Camera' : m.type === 'web' ? 'Web' : m.type === 'video' ? 'Video' : ''));
   return d;
 }
