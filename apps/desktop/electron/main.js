@@ -271,9 +271,7 @@ ipcMain.handle('sys:sharingInfo', async e => {
 ipcMain.handle('update:check', async e => {
   if (!fromUs(e)) return null;
   try {
-    const r = await net.fetch(updater.UPDATE_URL + '?v=' + app.getVersion(), { cache: 'no-store' });
-    if (!r.ok) return null;
-    const u = await r.json();
+    const u = await updater.fetchManifest();
     // The right download for this computer: mac-arm64 (Apple Silicon), mac-x64 (Intel Mac) or win-x64 (Windows).
     const arch = process.arch === 'arm64' ? 'arm64' : 'x64', key = (process.platform === 'win32' ? 'win-' : 'mac-') + arch;
     const d = u.downloads || {};

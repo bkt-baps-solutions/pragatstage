@@ -71,7 +71,7 @@ async function writeAtomic(file, text) {
   await fsp.writeFile(tmp, text, 'utf8');
   await fsp.rename(tmp, file);
 }
-// Backups sort by the time in their name (old ones are "Lumen Backup ….lumen", then "sLab Backup ….slab", now "PragatStage Backup ….pstage").
+// Backups sort by the time in their name (older ones end in .slab or .lumen, new ones are "PragatStage Backup ….pstage").
 const byTime = (a, b) => a.replace(/\.\w+$/, '').slice(-19).localeCompare(b.replace(/\.\w+$/, '').slice(-19));
 const stamp = () => new Date().toISOString().replace(/[:T]/g, '-').replace(/\..+/, '');
 async function pruneBackups(keep = 40) {
