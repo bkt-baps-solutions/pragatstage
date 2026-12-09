@@ -19,10 +19,10 @@
   .top p { margin: 0; color: #b9bfcc; font-size: 10.5pt; }
   .which { margin: 6mm 14mm 0; background: #eaf2ff; color: #1d3a66; border-radius: 3mm; padding: 3.5mm 4.5mm; font-size: 9.6pt; }
   .which b { color: #1d3a66; }
-  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5mm; margin: 6mm 14mm 0; flex: 1; }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5mm; margin: 6mm 14mm 0; flex: 1; }
   .col { border: 1px solid #e3e6ee; border-radius: 3.5mm; padding: 5mm 4.5mm 4mm; display: flex; flex-direction: column; }
   .col h2 { margin: 0; font: 700 13pt -apple-system, "SF Pro Display", sans-serif; color: #0b0d12; }
-  .file { font: 600 8pt "SF Mono", Menlo, monospace; color: #2f80ff; margin: 1.5mm 0 4mm; word-break: break-all; }
+  .file { font: 600 7.4pt/1.6 "SF Mono", Menlo, monospace; white-space: nowrap; color: #2f80ff; margin: 1.5mm 0 4mm; word-break: break-all; }
   ol { list-style: none; counter-reset: s; padding: 0; margin: 0; }
   ol li { counter-increment: s; position: relative; padding-left: 8mm; margin: 0 0 3.2mm; }
   ol li::before { content: counter(s); position: absolute; left: 0; top: -.2mm; width: 5.6mm; height: 5.6mm; border-radius: 50%; background: #2f80ff; color: #fff; font: 700 8.5pt/5.6mm -apple-system, sans-serif; text-align: center; }
@@ -38,7 +38,7 @@
 </head>
 <body>
   <div class="top">
-    <div class="brand"><div class="orb"></div><b>PragatStage</b></div>
+    <div class="brand"><img src="../img/icon.png" alt="" style="width:13mm;height:13mm"><b>PragatStage</b></div>
     <h1>Install PragatStage</h1>
     <p>About five minutes, once. PragatStage is free and works without internet once it's installed.</p>
   </div>
@@ -47,22 +47,10 @@
 
   <div class="cols">
     <div class="col">
-      <h2>Mac · Apple Silicon</h2>
-      <div class="file">PragatStage-Mac-Apple-Silicon.dmg</div>
+      <h2>Mac</h2>
+      <div class="file">Apple chip: PragatStage-Mac-Apple-Silicon.dmg<br>Intel chip: PragatStage-Mac-Intel.dmg</div>
       <ol>
-        <li>Download the file and open it.</li>
-        <li>Drag <b>PragatStage</b> onto the <b>Applications</b> folder.</li>
-        <li>Open <b>Applications</b>, <b>right-click PragatStage</b> › <span class="ui">Open</span> › <span class="ui">Open</span>.</li>
-        <li>If macOS says it can't be opened: <span class="ui">System Settings › Privacy &amp; Security</span>, scroll down, <span class="ui">Open Anyway</span>.</li>
-        <li>When asked about <b>incoming network connections</b>, click <span class="ui">Allow</span>.</li>
-      </ol>
-      <div class="warn"><b>Only the first time.</b> After this, open PragatStage like any other app.</div>
-    </div>
-    <div class="col">
-      <h2>Mac · Intel</h2>
-      <div class="file">PragatStage-Mac-Intel.dmg</div>
-      <ol>
-        <li>Download the file and open it.</li>
+        <li>Download the file for your Mac (see <b>Which download?</b> above) and open it.</li>
         <li>Drag <b>PragatStage</b> onto the <b>Applications</b> folder.</li>
         <li>Open <b>Applications</b>, <b>right-click PragatStage</b> › <span class="ui">Open</span> › <span class="ui">Open</span>.</li>
         <li>If macOS says it can't be opened: <span class="ui">System Settings › Privacy &amp; Security</span>, scroll down, <span class="ui">Open Anyway</span>.</li>
@@ -86,7 +74,7 @@
 
   <div class="bottom">
     <div class="card"><h3>First launch</h3><p>A short setup asks which screen is the projector, how kirtan lyrics look, and your logo. You can change all of it later in <b>Settings</b>.</p></div>
-    <div class="card"><h3>Updates</h3><p>When a new version is ready, PragatStage shows <b>“Update available”</b> with what's new and a <b>Download</b> button. Install it the same way — your presentations and settings stay.</p></div>
+    <div class="card"><h3>Updates</h3><p>When a new version is ready, PragatStage shows <b>“Update available”</b> with what's new. Click <b>Update Now</b> and it installs itself — your presentations, media and settings stay.</p></div>
   </div>
 
   <div class="foot"><span>Next: the one-page <b>Quick Start</b> shows how to run a program.</span><span>PragatStage · Install guide</span></div>
