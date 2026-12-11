@@ -201,6 +201,13 @@ details[open] > summary::before, .faq details[open] > summary::after { transform
 .hi-text { outline: 3px solid rgba(245,181,68,.9); outline-offset: 2px; border-radius: 2px; width: fit-content; }
 .mock.smart .d-btn { background: transparent; border: 1px solid #fff; border-radius: 0; }
 .mock.smart .d-btn.hi { background: #fff; color: #0b5fae; }
+.mock.dl { background: #1f1f22; border: 1px solid var(--line-2); color: #e8e8ea; font-family: "Segoe UI", var(--body); }
+.dl-head { font-weight: 600; font-size: .95rem; margin-bottom: .6rem; }
+.dl-row { display: flex; gap: .55rem; align-items: flex-start; }
+.dl-row p { flex: 1; font-size: .78rem; color: #d6d6da; }
+.dl-warn { flex: none; width: 1.05rem; height: 1.05rem; border-radius: 50%; border: 1.5px solid #f5b544; color: #f5b544; display: grid; place-items: center; font-size: .65rem; font-weight: 700; }
+.dl-dots { flex: none; padding: 0 .3rem; font-weight: 700; }
+.dl-menu { display: flex; flex-direction: column; margin: .55rem 0 0 auto; width: 7rem; background: #2c2c30; border: 1px solid var(--line-2); border-radius: 8px; padding: .25rem; }
 
 /* how to use */
 .shot { margin: 0; }
