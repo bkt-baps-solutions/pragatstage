@@ -134,7 +134,7 @@ function tplWords(t, c) {
   return got.list.map(({ el }) => ({ ...el, y: Math.round(el.y + move), h: Math.ceil(el.h) }));
 }
 function tplPhoto(t) {
-  const c = tplSet(t), own = t.photo?.mediaId ? { mediaId: t.photo.mediaId, embedded: true, name: t.photo.name, pos: `${t.photo.x ?? 50}% ${t.photo.y ?? 35}%` } : null;
+  const c = tplSet(t), own = t.photo?.mediaId ? { mediaId: t.photo.mediaId, embedded: true, name: t.photo.name, pan: { x: t.photo.x ?? 50, y: t.photo.y ?? 35 } } : null;
   const el = (x, y, w, hh, asset, pos, fade) => ({ type: 'image', x, y, w, h: hh, fit: 'cover', opacity: 1, fade, ...(own || { asset, pos }), tplEl: 'photo', lock: true });
   if (t.id === 'photo') return el(0, 0, W, H, 'D10.jpg', '50% 60%');
   if (t.id === 'phototext') return el(960, 0, 960, H, c.second, c.second === 'D38.jpg' ? '42% 50%' : '58% 50%');

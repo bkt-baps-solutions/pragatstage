@@ -123,8 +123,8 @@ function draw() {
       const bar = h('input', { type: 'range', class: 'pz-vbar', min: '0', max: String(v.d || 0), step: '0.1' });
       bar.onchange = () => send('video', { action: 'seek', i, pos: +bar.value });
       el.append(h('div', { class: 'pz-video', 'data-i': String(i) },
-        h('div', { class: 'pz-vname' }, '🎬 ', v.name),
-        h('div', { class: 'pz-vrow' }, pp, h('button', { class: 'pz-vbtn', title: 'Restart', onclick: () => send('video', { action: 'restart', i }) }, '⟲'), bar, h('span', { class: 'pz-vtime' }, ''))));
+        h('div', { class: 'pz-vname' }, v.name),
+        h('div', { class: 'pz-vrow' }, pp, h('button', { class: 'pz-vbtn', title: 'Restart', onclick: () => send('video', { action: 'restart', i }) }, icon('reset')), bar, h('span', { class: 'pz-vtime' }, ''))));
     });
   });
   syncVideos();
@@ -135,8 +135,8 @@ function draw() {
     el.append(h('div', { class: 'pz-bar' },
       h('button', { class: 'pz-key all' + (showAll ? ' on' : ''), onclick: () => { showAll = !showAll; draw(); if (showAll) setTimeout(() => parts.all.scrollIntoView({ behavior: 'smooth' }), 50); } }, showAll ? 'Hide slides' : 'All slides'),
       st.canControl ? h('button', { class: 'pz-key laser' + (laserOn ? ' on' : ''), disabled: !st.control, onclick: () => { laserOn = !laserOn; if (!laserOn) send('laser', { on: false }); draw(); if (laserOn) setTimeout(() => $('.pz-screen.live')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50); } }, laserOn ? '● Laser on' : 'Laser') : null,
-      st.canControl ? h('button', { class: 'pz-key', disabled: !st.control || atStart, onclick: () => send('prev') }, '◀ Back') : null,
-      st.canControl ? h('button', { class: 'pz-key next', disabled: !st.control || atEnd, onclick: () => send('next') }, 'Next ▶') : null),
+      st.canControl ? h('button', { class: 'pz-key', disabled: !st.control || atStart, onclick: () => send('prev') }, icon('prev'), 'Back') : null,
+      st.canControl ? h('button', { class: 'pz-key next', disabled: !st.control || atEnd, onclick: () => send('next') }, 'Next', icon('next')) : null),
       );
     if (st.canControl && !st.control) el.append(h('div', { class: 'pz-hint' }, 'You can change slides once your presentation is on screen.'));
     else if (laserOn) el.append(h('div', { class: 'pz-hint' }, 'Drag your finger on the slide above to point'));
@@ -182,7 +182,7 @@ function syncVideos() {
     const row = parts.video?.querySelector(`.pz-video[data-i="${i}"]`); if (!row) return;
     const t = Math.min(v.d || Infinity, v.t + (v.paused ? 0 : (Date.now() - st.at) / 1000));
     const pp = row.querySelector('.pz-vpp'), bar = row.querySelector('.pz-vbar');
-    pp._playing = !v.paused; pp.textContent = v.paused ? '▶ Play' : '❚❚ Pause';
+    if (pp._playing !== !v.paused) { pp._playing = !v.paused; pp.replaceChildren(icon(v.paused ? 'play' : 'pause'), v.paused ? 'Play' : 'Pause'); }
     if (document.activeElement !== bar) bar.value = t;
     row.querySelector('.pz-vtime').textContent = `${fmtT(t)} / ${fmtT(v.d)}`;
   });

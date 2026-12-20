@@ -569,7 +569,7 @@ function init(opts) {
   // Program files
   handle('program:save', async (e, text, suggested) => {
     await fsp.mkdir(DOCS, { recursive: true });
-    const { canceled, filePath } = await askSave({ title: 'Save Program', defaultPath: path.join(DOCS, cleanName(suggested || 'Program') + '.pstage'), filters: [{ name: 'PragatStage Program', extensions: ['pstage'] }] });
+    const { canceled, filePath } = await askSave({ title: 'Save Programme', defaultPath: path.join(DOCS, cleanName(suggested || 'Program') + '.pstage'), filters: [{ name: 'PragatStage Programme', extensions: ['pstage'] }] });
     if (canceled || !filePath) return null;
     await writeAtomic(filePath, text);
     revealable.add(path.dirname(filePath));
@@ -600,7 +600,7 @@ function init(opts) {
       if (from && fs.existsSync(from)) await fsp.cp(from, path.join(folder, 'Decks', id), { recursive: true });
     }
     await writeAtomic(path.join(folder, 'program.pstage'), program);
-    await fsp.writeFile(path.join(folder, 'README.txt'), `This is a PragatStage project.\n\nTo play it: open PragatStage, choose File › Open Program or Project…, and pick this folder (or the .zip).\nEverything the program uses is in the Media folder.\n`, 'utf8');
+    await fsp.writeFile(path.join(folder, 'README.txt'), `This is a PragatStage project.\n\nTo play it: open PragatStage, choose File › Open Programme or Project…, and pick this folder (or the .zip).\nEverything the programme uses is in the Media folder.\n`, 'utf8');
     revealable.add(folder);
     let zipPath = null;
     if (zip) { zipPath = await zipFolder(folder); revealable.add(path.dirname(zipPath)); }
@@ -610,8 +610,8 @@ function init(opts) {
   // Open a .lumen file, a project folder, or a zipped project. Media goes into this computer's library.
   handle('project:open', async () => {
     const { canceled, filePaths } = await askOpen({
-      title: 'Open Program or Project', defaultPath: fs.existsSync(DOCS) ? DOCS : undefined,
-      properties: ['openFile', 'openDirectory'], filters: [{ name: 'PragatStage Program or Project', extensions: ['pstage', 'slab', 'lumen', 'zip'] }],
+      title: 'Open Programme or Project', defaultPath: fs.existsSync(DOCS) ? DOCS : undefined,
+      properties: ['openFile', 'openDirectory'], filters: [{ name: 'PragatStage Programme or Project', extensions: ['pstage', 'slab', 'lumen', 'zip'] }],
     });
     if (canceled || !filePaths?.[0]) return null;
     let src = filePaths[0], tmp = null;
@@ -619,7 +619,7 @@ function init(opts) {
     try {
       const st = await fsp.stat(src);
       const progFile = st.isDirectory() ? await findProgramFile(src) : src;
-      if (!progFile) throw new Error('No PragatStage program found there');
+      if (!progFile) throw new Error('No PragatStage programme found there');
       const program = await fsp.readFile(progFile, 'utf8');
       const mediaDir = path.join(path.dirname(progFile), 'Media'), renamed = {}, blobs = [];
       let copied = 0;

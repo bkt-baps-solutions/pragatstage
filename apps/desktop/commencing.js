@@ -253,7 +253,7 @@ function binCommence(body) {
     const chosen = c.trackId === t.id, playing = chosen && commenceMusicOn();
     const r = h('label', { class: 'cm-track' + (chosen ? ' on' : '') },
       h('input', { type: 'radio', name: 'cm-track', checked: chosen, onchange: () => { c.trackId = t.id; commit(); switchCommenceTrack(); } }),
-      h('span', { class: 'cm-tname' }, t.name), playing ? h('span', { class: 'cm-playing' }, '♪ Playing') : null,
+      h('span', { class: 'cm-tname' }, t.name), playing ? h('span', { class: 'cm-playing' }, 'Playing') : null,
       h('button', { class: 'icon-btn', html: I.trash, title: 'Remove this track', onclick: e => { e.preventDefault(); if (chosen) { stopCommenceMusic(0.5); c.trackId = null; } data.commenceTracks = tracks.filter(x => x !== t); if (!t.file) DB.del(t.id); commit(); refreshCommence(); } }));
     rows.append(r);
   }
@@ -274,11 +274,11 @@ function binCommence(body) {
   const musicCol = h('div', { class: 'cm-col cm-music' },
     h('div', { class: 'cm-row' }, h('label', {}, 'Music'),
       h('button', { class: 'small-btn', onclick: commenceSearch }, icon('youtube'), ' Search YouTube'),
-      h('button', { class: 'small-btn', onclick: addCommenceFile }, '+ Your Own File')),
+      h('button', { class: 'small-btn', onclick: addCommenceFile }, icon('plus'), 'Your Own File')),
     rows,
     tracks.length || COMMENCE_SUGGESTED.length ? null : h('div', { class: 'hint-text' }, 'No music yet. Search YouTube or add your own file.'),
     h('div', { class: 'cm-row' },
-      h('button', { class: 'small-btn' + (playing ? ' on' : ''), disabled: !c.trackId, onclick: () => (playing ? stopCommenceMusic(1.5) : startCommenceMusic()) }, playing ? '■ Stop Music' : '▶ Play Music'),
+      h('button', { class: 'small-btn' + (playing ? ' on' : ''), disabled: !c.trackId, onclick: () => (playing ? stopCommenceMusic(1.5) : startCommenceMusic()) }, icon(playing ? 'stop' : 'play'), playing ? 'Stop Music' : 'Play Music'),
       h('label', { class: 'bar-field cm-vol', title: 'Music volume (starts low so it stays in the background)' }, icon('audio'), vol, volText),
       h('label', { class: 'bar-field chk', title: 'Start the chosen track when the screen is shown' }, h('input', { type: 'checkbox', checked: c.music !== false, onchange: e => setCommence('music', e.target.checked) }), 'Play with the screen')));
 

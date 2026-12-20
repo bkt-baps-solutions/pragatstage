@@ -97,8 +97,8 @@ function defaultData() {
   const presentations = {};
   return {
     version: 1, themes, presentations, media, audio: [],
-    playlists: [{ id: uid(), name: 'Program', items: [
-      { id: uid(), type: 'header', name: 'Before the Program' },
+    playlists: [{ id: uid(), name: 'Programme', items: [
+      { id: uid(), type: 'header', name: 'Before the Programme' },
       { id: uid(), type: 'header', name: 'Kirtans' },
     ] }],
     props: [
@@ -117,7 +117,7 @@ function defaultData() {
     timers: [
       { id: uid(), name: 'Countdown', type: 'countdown', duration: 300, target: '10:00', running: false, startedAt: 0, elapsed: 0, overrun: true },
       { id: uid(), name: 'Talk', type: 'countup', duration: 0, target: '10:00', running: false, startedAt: 0, elapsed: 0 },
-      { id: uid(), name: 'Program Start', type: 'totime', duration: 0, target: '10:00', running: false, startedAt: 0, elapsed: 0 },
+      { id: uid(), name: 'Programme Start', type: 'totime', duration: 0, target: '10:00', running: false, startedAt: 0, elapsed: 0 },
     ],
     settings: { transition: 'dissolve', transDur: 0.7, stageLayout: 'current-next', stageTimer: null, defaultTheme: 'th-white', audioContinue: false, volume: 0.9 },
   };
@@ -128,7 +128,7 @@ const STORE_KEY = 'webpresenter.v1';
 let data;
 let lastJSON = '';
 const undoStack = [], redoStack = [];
-let ui = { mode: 'show', presId: null, plId: null, plIdx: null, plOpen: {}, selSlide: 0, selEl: null, binTab: 'media', zoom: 210, filter: '' };
+let ui = { mode: 'show', presId: null, plId: null, plIdx: null, plOpen: {}, selSlide: 0, selEl: null, binTab: 'media', zoom: innerWidth < 1400 ? 170 : 210, filter: '' };
 let live = { propStarts: {}, presId: null, seq: -1, slideId: null, slideOn: false, build: 0, plId: null, plIdx: null, mediaId: null, mediaStart: 0, props: [], message: null, audioId: null, stageMsg: '', stageMsgOn: false, stamp: 0, logo: false, mediaTake: 0, mediaPaused: false, mediaPausedPos: 0, overlayId: null, overlayStart: 0, overlayTake: 0 };
 let autoTimer = null;
 let preview, nextHost, stagePrev;
@@ -189,13 +189,13 @@ function migrate() {
     gone.forEach(id => delete data.presentations[id]);
     for (const pl of data.playlists) {
       pl.items = pl.items.filter(i => !gone.has(i.presId));
-      if (pl.name === 'Sunday Service') pl.name = 'Program';
-      pl.items.forEach(i => { if (i.type === 'header' && i.name === 'Worship') i.name = 'Kirtans'; if (i.type === 'header' && i.name === 'Pre-Service') i.name = 'Before the Program'; });
+      if (pl.name === 'Sunday Service') pl.name = 'Programme';
+      pl.items.forEach(i => { if (i.type === 'header' && i.name === 'Worship') i.name = 'Kirtans'; if (i.type === 'header' && i.name === 'Pre-Service') i.name = 'Before the Programme'; });
     }
     const fix = { 'GRACE CHURCH': 'YOUR LOGO', 'Speaker Name\nSenior Pastor': 'Speaker Name\nTitle' };
     data.props.forEach(pr => pr.elements.forEach(e => { if (fix[e.text]) e.text = fix[e.text]; }));
     data.messages.forEach(m => { m.text = m.text.replace('come to the nursery', 'come to the front desk').replace('GraceGuest', 'Network Name').replace(/^Service begins in/, 'Starting in'); if (m.name === 'Service Countdown') m.name = 'Countdown'; });
-    data.timers.forEach(t => { if (t.name === 'Sermon') t.name = 'Talk'; if (t.name === 'Service Start') t.name = 'Program Start'; });
+    data.timers.forEach(t => { if (t.name === 'Sermon') t.name = 'Talk'; if (t.name === 'Service Start') t.name = 'Programme Start'; });
     data.noBible = true;
   }
   data.kirtanRecent ||= [];
@@ -314,7 +314,7 @@ function armOrSetMedia(id) {
 }
 function toggleOverlay(id, doBroadcast = true) {
   if (live.overlayId === id) live.overlayId = null;
-  else { live.overlayId = id; live.overlayStart = Date.now(); live.overlayTake++; live.logo = false; endCommence(); live.lastTrigger = { kind: 'media', id }; }
+  else { live.overlayId = id; live.overlayStart = Date.now(); live.overlayTake++; live.logo = false; endCommence(); if (timerMode() === 'full') hideTimer(); live.lastTrigger = { kind: 'media', id }; }
   if (doBroadcast) broadcast();
 }
 function renderCue() {
@@ -329,7 +329,7 @@ function renderCue() {
   const mId = ui.cueMedia || s?.mediaCue || live.mediaId, m = data.media.find(x => x.id === mId);
   cuePreview.update({ slide: s || null, slideKey: s ? s.id + ':' + ui.cue.seq : '', media: m || null, mediaStart: m?.id === live.mediaId ? live.mediaStart : Date.now(), mediaTake: m?.id === live.mediaId ? live.mediaTake : 'cue',
     props: [], timers: data.timers, transition: { type: 'cut', dur: 0 } });
-  $('#cue-label').textContent = s ? `${p.name} · ${ui.cue.seq + 1}/${seqOf(p).length}` : ui.cueMedia ? (m?.name || '') : 'Nothing cued';
+  $('#cue-label').textContent = s ? `${p.name}, ${ui.cue.seq + 1} of ${seqOf(p).length}` : ui.cueMedia ? (m?.name || '') : 'Nothing cued';
 }
 function goLive(presId, seqIdx, { plId = ui.plId, plIdx = ui.plIdx, build = 0 } = {}) {
   const p = data.presentations[presId];
@@ -337,7 +337,7 @@ function goLive(presId, seqIdx, { plId = ui.plId, plIdx = ui.plIdx, build = 0 } 
   const seq = seqOf(p);
   if (seqIdx < 0 || seqIdx >= seq.length) return;
   const s = p.slides[seq[seqIdx]];
-  live.presId = presId; live.seq = seqIdx; live.slideId = s.id; live.slideOn = true; live.stamp++; live.logo = false; endCommence();
+  live.presId = presId; live.seq = seqIdx; live.slideId = s.id; live.slideOn = true; live.stamp++; live.logo = false; endCommence(); if (timerMode() === 'full') hideTimer();
   live.build = build === 'end' ? buildSteps(s) : build;
   if (presId === ui.presId) { live.plId = plId; live.plIdx = plIdx; }
   if (s.mediaCue && s.mediaCue !== live.mediaId) setMedia(s.mediaCue, false);
@@ -408,7 +408,7 @@ function prev() {
   if (p.loop) { const l = nextSeqIndex(p, seqOf(p).length, -1); if (l >= 0) goLive(p.id, l, { build: 'end' }); }
 }
 function setMedia(id, doBroadcast = true) {
-  live.mediaId = id; live.mediaStart = Date.now(); live.mediaTake++; live.mediaPaused = false; live.logo = false; endCommence();
+  live.mediaId = id; live.mediaStart = Date.now(); live.mediaTake++; live.mediaPaused = false; live.logo = false; endCommence(); if (timerMode() === 'full') hideTimer();
   live.lastTrigger = { kind: 'media', id };
   if (doBroadcast) broadcast();
 }
@@ -422,7 +422,8 @@ function clearLayer(l) {
   if (l === 'logo') live.logo = false;
   if (l === 'commence') endCommence();
   if (l === 'announce') hideAnnounce();
-  if (l === 'all') ['slide', 'media', 'props', 'messages', 'audio', 'logo', 'commence', 'announce'].forEach(clearLayer);
+  if (l === 'timer') hideTimer();
+  if (l === 'all') ['slide', 'media', 'props', 'messages', 'audio', 'logo', 'commence', 'announce', 'timer'].forEach(clearLayer);
   broadcast();
 }
 // ---------- Audio: in/out points and fades ----------
@@ -505,7 +506,7 @@ function buildPayload() {
     laser: live.laser || null,
     props: live.props.map(id => data.props.find(x => x.id === id)).filter(Boolean).map(pr => (pr.kind === 'l3' ? { ...pr, startedAt: live.propStarts?.[pr.id] || 0 } : pr)),
     message: live.message,
-    timers: data.timers,
+    timers: data.timers, timer: timerPayload(),
     transition: { type: data.settings.transition, dur: data.settings.transDur },
     output: data.settings.output,
     logo: live.logo && data.settings.logo ? data.settings.logo : null,
@@ -633,12 +634,12 @@ function renderSidebar() {
     row.oncontextmenu = e => { e.preventDefault(); const sel = selFor('lib', p.id, Object.values(data.presentations)); sel.length > 1 ? presMultiMenu(e, sel) : presMenu(e, p); };
     lib.append(row);
   }
-  if (!list.length) lib.append(h('div', { class: 'row', style: { color: 'var(--faint)' } }, ui.filter ? 'No matches' : 'No presentations'));
+  if (!list.length) lib.append(h('div', { class: 'row empty-row' }, ui.filter ? 'No matches' : 'No presentations'));
 
   const pll = $('#pl-list'); pll.innerHTML = '';
   for (const pl of data.playlists) {
     const open = ui.plOpen[pl.id] !== false;
-    const row = h('div', { class: 'row' }, h('span', { class: 'caret' + (open ? ' open' : '') }, '▶'), icon('playlist'), h('span', { class: 'name' }, pl.name), h('span', { style: { color: 'var(--faint)' } }, String(pl.items.filter(i => i.type !== 'header').length)));
+    const row = h('div', { class: 'row' }, h('span', { class: 'caret' + (open ? ' open' : '') }, icon('next')), h('span', { class: 'name' }, pl.name), h('span', { class: 'count' }, String(pl.items.filter(i => i.type !== 'header').length)));
     row.onclick = () => { ui.plOpen[pl.id] = !open; renderSidebar(); };
     row.oncontextmenu = e => { e.preventDefault(); playlistMenu(e, pl); };
     dropTarget(row, e => {
@@ -784,12 +785,12 @@ function renderPresBar() {
   // Refresh from PowerPoint: shown for imported decks; lit up when the file has been saved since.
   const rb = $('#pres-refresh');
   rb.hidden = !(desktop && p.source?.path);
-  rb.classList.remove('changed'); rb.textContent = '↻ Refresh from PowerPoint';
+  rb.classList.remove('changed'); rb.replaceChildren(icon('refresh'), 'Refresh from PowerPoint');
   rb.onclick = () => refreshFromPowerPoint(p);
   if (!rb.hidden) lumen.sourceStat(p.source.path).then(st => {
     if (curPres() !== p) return;
-    if (!st) { rb.textContent = '↻ PowerPoint file not found'; return; }
-    if (st.mtime > (p.source.mtime || 0) + 1000) { rb.classList.add('changed'); rb.textContent = '↻ Changed in PowerPoint – Refresh'; }
+    if (!st) { rb.replaceChildren(icon('refresh'), 'PowerPoint file not found'); return; }
+    if (st.mtime > (p.source.mtime || 0) + 1000) { rb.classList.add('changed'); rb.replaceChildren(icon('refresh'), 'Changed in PowerPoint – Refresh'); }
   }).catch(() => {});
 }
 
@@ -814,15 +815,15 @@ function slideTile(p, si, seqIdx, { compact = false } = {}) {
   const cueM = data.media.find(m => m.id === s.mediaCue);
   if (!vEls.length && cueM?.type === 'video') hoverScrub(th, () => mediaSrc(cueM), { range: d => { const [a, b] = trimOf(cueM); return [a || 0, b ?? d]; }, fit: cueM.fit === 'contain' ? 'contain' : 'cover' });
   const badges = [];
-  if (s.mediaCue) badges.push(h('span', { class: 'badge', title: 'Media cue' }, '▣'));
+  if (s.mediaCue) badges.push(h('span', { class: 'badge', title: 'Media cue' }, icon('media')));
   if (s.autoAdvance) badges.push(h('span', { class: 'badge', title: 'Auto-advance' }, +s.autoAdvance.toFixed(1) + 's'));
-  if (s.elements?.some(e => e.type === 'video' && e.loop)) badges.push(h('span', { class: 'badge', title: 'The video on this slide loops' }, '⟳'));
-  if (s.builds?.length) badges.push(h('span', { class: 'badge', title: `${s.builds.length} animation${s.builds.length > 1 ? 's' : ''} over ${buildSteps(s)} click${buildSteps(s) === 1 ? '' : 's'}` }, '✦' + (buildSteps(s) || '')));
+  if (s.elements?.some(e => e.type === 'video' && e.loop)) badges.push(h('span', { class: 'badge', title: 'The video on this slide loops' }, icon('loop')));
+  if (s.builds?.length) badges.push(h('span', { class: 'badge', title: `${s.builds.length} animation${s.builds.length > 1 ? 's' : ''} over ${buildSteps(s)} click${buildSteps(s) === 1 ? '' : 's'}` }, icon('anim'), buildSteps(s) || ''));
   if (s.cueTo && cueValid(s.cueTo)) badges.push(cueTag(s.cueTo, 22));
-  if (s.transition && s.transition !== 'dissolve') badges.push(h('span', { class: 'badge', title: 'Transition: ' + (TRANSITIONS.find(t => t[0] === s.transition)?.[1] || s.transition) }, '⇄'));
-  tile.append(th, h('span', { class: 'live-tag' }, 'LIVE'), h('div', { class: 'tile-label', style: { background: g ? g.color : '#3a3a3a' } },
-    h('span', { class: 'num' }, String(seqIdx + 1)), slideHasVideo(s) ? h('span', { class: 'vid-tag', title: slideVideoCount(s) > 1 ? `This slide has ${slideVideoCount(s)} videos` : 'This slide has a video' }, h('span', { html: I.video }), slideVideoCount(s) > 1 ? String(slideVideoCount(s)) : null) : null,
-    h('span', { class: 'gname' }, s.label || (g ? g.name : '')), compact ? null : badges));
+  if (s.transition && s.transition !== 'dissolve') badges.push(h('span', { class: 'badge', title: 'Transition: ' + (TRANSITIONS.find(t => t[0] === s.transition)?.[1] || s.transition) }, icon('trans')));
+  tile.append(th, h('div', { class: 'tile-label' },
+    h('span', { class: 'num' }, String(seqIdx + 1)), g ? h('span', { class: 'gdot', title: g.name, style: { background: g.color } }) : null, slideHasVideo(s) ? h('span', { class: 'vid-tag', title: slideVideoCount(s) > 1 ? `This slide has ${slideVideoCount(s)} videos` : 'This slide has a video' }, h('span', { html: I.video }), slideVideoCount(s) > 1 ? String(slideVideoCount(s)) : null) : null,
+    h('span', { class: 'gname' }, s.label || (g ? g.name : '')), compact ? null : badges, h('span', { class: 'live-tag' }, 'Live')));
   return tile;
 }
 function renderShow() {
@@ -832,7 +833,7 @@ function renderShow() {
   const grid = h('div', { class: 'slide-grid' });
   grid.style.setProperty('--tile', ui.zoom + 'px');
   seqOf(p).forEach((si, i) => grid.append(slideTile(p, si, i)));
-  const add = h('div', { class: 'add-tile', title: 'Add slide' }, '+');
+  const add = h('div', { class: 'add-tile', title: 'Add slide' }, icon('plus'));
   add.onclick = () => { const t = themeById(p.themeId); p.slides.push(newSlide('', t)); commit(); ui.selSlide = p.slides.length - 1; ui.mode = 'edit'; renderAll(); };
   const tadd = h('button', { class: 'add-tile tpl-tile', title: 'Add ready-made branded slides' }, h('span', { html: I.templates }), 'Templates');
   tadd.onclick = () => openTemplates();
@@ -887,7 +888,7 @@ function slideMenu(e, p, si) {
       ...p.groups.map(g => ({ label: g.name, color: g.color, checked: s.groupId === g.id, onClick: () => { s.groupId = g.id; commit(); renderCenter(); } })),
       '-',
       { label: 'New Group…', onClick: async () => {
-        const v = await ask('New Group', [{ key: 'n', label: 'Name', value: 'Chorus' }, { key: 'c', label: 'Color', type: 'color', value: '#d6336c' }, { key: 'k', label: 'Hotkey (one letter)', value: 'c' }]);
+        const v = await ask('New Group', [{ key: 'n', label: 'Name', value: 'Chorus' }, { key: 'c', label: 'Colour', type: 'color', value: '#d6336c' }, { key: 'k', label: 'Hotkey (one letter)', value: 'c' }]);
         if (!v?.n) return;
         const g = { id: uid(), name: v.n, color: v.c, hotkey: (v.k || v.n[0]).toLowerCase()[0] }; p.groups.push(g); s.groupId = g.id; commit(); renderCenter();
       } },
@@ -949,7 +950,7 @@ function editGroups(p) {
       const del = h('button', { class: 'icon-btn', title: 'Delete group', html: I.trash, onclick: () => { p.groups.splice(i, 1); p.slides.forEach(s => s.groupId === g.id && (s.groupId = null)); p.arrangements.forEach(a => (a.order = a.order.filter(x => x !== g.id))); draw(); } });
       body.append(h('div', { class: 'irow' }, c, n, k, del));
     });
-    body.append(h('div', { style: { color: 'var(--faint)' } }, 'Color · Name · Hotkey. Press a group’s hotkey in Show mode to jump to it.'));
+    body.append(h('div', { class: 'hint-text' }, 'Colour, name and hotkey. Press a group’s hotkey in Show mode to jump to it.'));
   };
   draw();
   const close = openModal('Groups – ' + p.name, body, [{ label: 'Done', primary: true, onClick: () => { close(); commit(); renderAll(); } }]);
@@ -972,7 +973,7 @@ function renderLiveUI(payload) {
   const p = data.presentations[live.presId];
   const s = liveSlide();
   const lbl = $('#live-label'); lbl.innerHTML = '';
-  if (p && s) lbl.append(h('b', {}, p.name), ` · ${live.seq + 1}/${seqOf(p).length}` + (payload.stage.curLabel ? ' · ' + payload.stage.curLabel : '') + (buildSteps(s) ? ` · build ${live.build}/${buildSteps(s)}` : ''));
+  if (p && s) lbl.append(h('b', { title: p.name }, p.name), ' ', h('span', {}, `${live.seq + 1} of ${seqOf(p).length}` + (payload.stage.curLabel ? ' · ' + payload.stage.curLabel : '') + (buildSteps(s) ? ` · build ${live.build} of ${buildSteps(s)}` : '')));
   else lbl.textContent = 'Nothing live';
   // While the live slide has animations left, this box shows the next one (as PowerPoint's presenter view does).
   const up = comingNext();
@@ -1116,7 +1117,7 @@ function folderBar(kind, body) {
   const list = kind === 'audio' ? data.audio : data.media;
   bar.append(chip(null, 'All', list.length));
   folders.forEach(f => bar.append(chip(f, f, list.filter(m => m.folder === f).length)));
-  bar.append(h('button', { class: 'folder-chip add', title: 'New folder', onclick: async () => { const v = await ask('New Folder', [{ key: 'n', label: 'Folder name', value: '' }]); if (v?.n && !folders.includes(v.n)) { folders.push(v.n); ui[fk] = v.n; commit(); renderBin(); } } }, '+ Folder'));
+  bar.append(h('button', { class: 'folder-chip add', title: 'New folder', onclick: async () => { const v = await ask('New Folder', [{ key: 'n', label: 'Folder name', value: '' }]); if (v?.n && !folders.includes(v.n)) { folders.push(v.n); ui[fk] = v.n; commit(); renderBin(); } } }, icon('plus'), 'Folder'));
   const q = h('input', { type: 'search', class: 'bin-search', placeholder: 'Search ' + (kind === 'audio' ? 'audio' : 'media') });
   q.value = ui[sk] || '';
   q.oninput = () => { ui[sk] = q.value; const pos = q.selectionStart; renderBin(); const n = $('#bin-body .bin-search'); n?.focus(); n?.setSelectionRange(pos, pos); };
@@ -1350,14 +1351,14 @@ async function makeVideoThumb(m) {
 function binMedia(body) {
   binDropZone(body);
   body.append(h('div', { class: 'bin-toolbar' },
-    h('button', { class: 'small-btn', onclick: () => pickFiles('image/*,video/*,.mov,.mxf,.mkv,.webm,.avi,.psd,.pptx', importFiles) }, '+ Import Media'),
-    h('button', { class: 'small-btn', onclick: () => openYouTube() }, icon('youtube'), ' YouTube'),
-    h('button', { class: 'small-btn', onclick: () => addCameraSource() }, icon('camera'), ' Live Camera'),
-    h('button', { class: 'small-btn', onclick: () => addWebSource() }, icon('web'), ' Web Source'),
+    h('button', { class: 'small-btn', onclick: () => pickFiles('image/*,video/*,.mov,.mxf,.mkv,.webm,.avi,.psd,.pptx', importFiles) }, icon('plus'), h('span', {}, 'Import', h('span', { class: 'lbl-more' }, ' Media'))),
+    h('button', { class: 'small-btn', title: 'Download from YouTube', onclick: () => openYouTube() }, icon('youtube'), h('span', { class: 'lbl-extra' }, 'YouTube')),
+    h('button', { class: 'small-btn', title: 'Show a camera live', onclick: () => addCameraSource() }, icon('camera'), h('span', { class: 'lbl-extra' }, h('span', { class: 'lbl-more' }, 'Live '), 'Camera')),
+    h('button', { class: 'small-btn', title: 'Show a web page', onclick: () => addWebSource() }, icon('web'), h('span', { class: 'lbl-extra' }, 'Web', h('span', { class: 'lbl-more' }, ' Source'))),
     h('button', { class: 'small-btn', onclick: async () => {
-      const v = await ask('New Color / Gradient', [{ key: 'n', label: 'Name', value: 'Solid' }, { key: 'c', label: 'Color', type: 'color', value: '#1d3557' }, { key: 'css', label: 'Or CSS background (gradient)', placeholder: 'linear-gradient(135deg,#000,#333)' }]);
-      if (v) { data.media.push({ id: uid(), name: v.n || 'Color', type: 'color', css: v.css.trim() || v.c, folder: ui.mediaFolder || undefined }); commit(); renderBin(); }
-    } }, '+ Color'),
+      const v = await ask('New Colour / Gradient', [{ key: 'n', label: 'Name', value: 'Solid' }, { key: 'c', label: 'Colour', type: 'color', value: '#1d3557' }, { key: 'css', label: 'Or CSS background (gradient)', placeholder: 'linear-gradient(135deg,#000,#333)' }]);
+      if (v) { data.media.push({ id: uid(), name: v.n || 'Colour', type: 'color', css: v.css.trim() || v.c, folder: ui.mediaFolder || undefined }); commit(); renderBin(); }
+    } }, icon('plus'), 'Colour'),
     missingMedia.size ? h('button', { class: 'small-btn danger', onclick: relinkDialog }, `Relink ${missingMedia.size} Missing…`) : null,
     h('span', { class: 'spacer' }), thumbSlider()),
     folderBar('media', body));
@@ -1367,7 +1368,7 @@ function binMedia(body) {
     const miss = missingMedia.has(m.id);
     const [inPt, outPt] = trimOf(m);
     const conv = converting.get(m.id);
-    const kind = conv != null ? `converting ${Math.round(conv)}%` : miss ? 'missing' : m.overlay && m.type === 'video' ? ['alpha', m.dur ? fmtClock((outPt ?? m.dur) - inPt) : ''].filter(Boolean).join(' · ') : m.type === 'color' ? (m.animate ? 'motion' : 'color') : m.type === 'camera' ? 'live camera' : m.type === 'web' ? 'web source'
+    const kind = conv != null ? `converting ${Math.round(conv)}%` : miss ? 'missing' : m.overlay && m.type === 'video' ? ['alpha', m.dur ? fmtClock((outPt ?? m.dur) - inPt) : ''].filter(Boolean).join(' · ') : m.type === 'color' ? (m.animate ? 'motion' : 'colour') : m.type === 'camera' ? 'live camera' : m.type === 'web' ? 'web source'
       : m.type === 'video' ? [inPt || outPt ? 'trimmed' : 'video', m.mute ? 'muted' : '', rateOf(m) !== 1 ? fmtRate(m.rate) : '', m.dur ? fmtClock((outPt ?? m.dur) - inPt) : ''].filter(Boolean).join(' · ') : m.type;
     // Cameras (and VDO.Ninja feeds) show what they're capturing right now; videos show a still frame.
     const liveThumb = ui.mode === 'show' && (m.type === 'camera' || (m.type === 'web' && isNinjaURL(m.url)));
@@ -1375,7 +1376,7 @@ function binMedia(body) {
     const th = h('div', { class: 'mthumb' + (liveThumb ? ' live-thumb' : '') + (miss ? ' missing' : '') + (m.overlay ? ' alpha-thumb' : '') }, visual, h('span', { class: 'kind' + (m.type === 'camera' || m.type === 'web' ? ' live-src' : '') + (miss ? ' miss' : '') + (m.overlay ? ' alpha' : '') + (conv != null ? ' conv' : '') }, kind));
     const it = h('div', { class: 'media-item' + (isSel('media', m.id) ? ' sel' : ''), 'data-id': m.id, draggable: 'true' }, th, h('div', { class: 'mname' }, m.name), m.cueTo ? cueTag(m.cueTo, 24) : null);
     if (m.type === 'video' && !m.thumb && !miss && conv == null) makeVideoThumb(m);
-    if (m.type === 'video' && m.loop !== false && !m.cueTo) th.append(h('span', { class: 'loop-tag', title: 'This video loops (right-click › Loop to turn it off)' }, '⟳ Loop'));
+    if (m.type === 'video' && m.loop !== false && !m.cueTo) th.append(h('span', { class: 'loop-tag', title: 'This video loops (right-click › Loop to turn it off)' }, 'Loop'));
     if (m.type === 'video' && !miss && conv == null) hoverScrub(th, () => mediaSrc(m), { range: d => { const [a, b] = trimOf(m); return [a || 0, b ?? d]; }, fit: m.fit === 'contain' ? 'contain' : 'cover' });
     it.onclick = e => { if (selClick(e, 'media', m.id, binItems('media').map(x => x.id))) return; conv != null ? toast('Still converting ' + m.name + '…') : miss ? relinkDialog() : armOrSetMedia(m.id); };
     it.ondragstart = e => e.dataTransfer.setData('text/media', m.id);
@@ -1463,7 +1464,7 @@ function binAudio(body) {
   fi.onchange = () => { data.settings.audioFadeIn = clamp(+fi.value || 0, 0, 30); commit(); };
   fo.onchange = () => { data.settings.audioFadeOut = clamp(+fo.value || 0, 0, 30); commit(); };
   body.append(h('div', { class: 'bin-toolbar' },
-    h('button', { class: 'small-btn', onclick: () => pickFiles('audio/*', importFiles) }, '+ Import Audio'),
+    h('button', { class: 'small-btn', onclick: () => pickFiles('audio/*', importFiles) }, icon('plus'), 'Import Audio'),
     h('button', { class: 'small-btn', onclick: () => openYouTube('audio') }, icon('youtube'), ' YouTube'),
     h('label', { class: 'bar-field chk' }, cont, 'Play next automatically'),
     h('label', { class: 'bar-field' }, 'Fade in', fi, 's'), h('label', { class: 'bar-field' }, 'out', fo, 's'),
@@ -1599,7 +1600,7 @@ async function editL3(pr) {
   if (live.props.includes(pr.id)) broadcast();
 }
 function binProps(body) {
-  body.append(h('div', { class: 'bin-toolbar' }, h('button', { class: 'small-btn', onclick: newProp }, '+ New Prop'), h('span', { class: 'hint' }, 'Click to toggle a prop on/off · right-click to edit')));
+  body.append(h('div', { class: 'bin-toolbar' }, h('button', { class: 'small-btn', onclick: newProp }, icon('plus'), 'New Prop'), h('span', { class: 'hint' }, 'Click to toggle a prop on/off · right-click to edit')));
   const grid = h('div', { class: 'prop-grid' });
   for (const pr of data.props) {
     const th = h('div', { class: 'mthumb' }); const c = makeScreen(th);
@@ -1648,13 +1649,13 @@ async function showMessage(m) {
   live.message = { id: m.id, text }; broadcast();
 }
 function binMessages(body) {
-  body.append(h('div', { class: 'bin-toolbar' }, h('button', { class: 'small-btn', onclick: () => { data.messages.push({ id: uid(), name: 'New Message', text: 'Message text' }); commit(); renderBin(); } }, '+ New Message'),
+  body.append(h('div', { class: 'bin-toolbar' }, h('button', { class: 'small-btn', onclick: () => { data.messages.push({ id: uid(), name: 'New Message', text: 'Message text' }); commit(); renderBin(); } }, icon('plus'), 'New Message'),
     h('span', { class: 'hint' }, 'Tokens: {clock} {date} {timer1} {timer:Name} · any other {Field} is asked for when shown')));
   const tb = h('table', { class: 'bin-table' }, h('tr', {}, h('th', {}, 'Name'), h('th', { class: 'grow' }, 'Text'), h('th', {}, ''), h('th', {}, '')));
   data.messages.forEach((m, i) => {
     const n = h('input', { type: 'text' }); n.value = m.name; n.onchange = () => { m.name = n.value; commit(); };
     const t = h('input', { type: 'text' }); t.value = m.text; t.onchange = () => { m.text = t.value; commit(); };
-    tb.append(h('tr', {}, h('td', { style: { width: '170px' } }, n), h('td', {}, t),
+    tb.append(h('tr', {}, h('td', {}, h('div', { class: 'm-name' }, n)), h('td', {}, t),
       h('td', {}, h('button', { class: 'small-btn', 'data-msg': m.id, onclick: () => showMessage(m) }, 'Show')),
       h('td', {}, h('button', { class: 'icon-btn', html: I.trash, onclick: () => { if (live.message?.id === m.id) live.message = null; data.messages.splice(i, 1); commit(); renderBin(); broadcast(); } }))));
   });
@@ -1664,26 +1665,49 @@ function binMessages(body) {
 function timerStart(t) { if (t.running) return; t.running = true; t.startedAt = Date.now(); save(); broadcast(); renderTimersUI(); }
 function timerStop(t) { if (!t.running) return; t.elapsed += (Date.now() - t.startedAt) / 1000; t.running = false; save(); broadcast(); renderTimersUI(); }
 function timerReset(t) { t.elapsed = 0; t.startedAt = Date.now(); save(); broadcast(); renderTimersUI(); }
+// ---------- A timer on the Audience screen ----------
+// 'full' fills the screen in the colour and wordmark last chosen for template slides, and goes when a slide goes live;
+// 'corner' sits over whatever is showing until it's hidden.
+const timerMode = () => (data.settings.timerScreen === 'corner' ? 'corner' : 'full');
+function timerPayload() {
+  const t = live.timerId && data.timers.find(x => x.id === live.timerId); if (!t) return null;
+  const pref = tplPrefs();
+  return { id: t.id, name: t.name, mode: timerMode(), tpl: { id: 'timer', set: pref.set, clean: !!pref.clean, centre: commenceSet().centre } };
+}
+function showTimer(id) { live.timerId = live.timerId === id ? null : id; if (live.timerId && timerMode() === 'full') { live.logo = false; endCommence(); hideAnnounce(); } broadcast(); markTimers(); }
+function hideTimer() { if (!live.timerId) return; live.timerId = null; broadcast(); markTimers(); }
+function markTimers() {
+  $$('[data-show-timer]').forEach(b => {
+    const on = live.timerId === b.dataset.showTimer; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    b.title = on ? 'Take this timer off the big screen' : 'Show this timer on the big screen'; if (b.classList.contains('small-btn')) b.textContent = on ? 'Hide' : 'Show';
+  });
+}
+const newTimer = (type, name) => { data.timers.push({ id: uid(), name, type, duration: 600, target: '10:00', running: false, startedAt: 0, elapsed: 0, overrun: true }); commit(); renderBin(); renderQuickTimers(); };
 function binTimers(body) {
-  body.append(h('div', { class: 'bin-toolbar' }, h('button', { class: 'small-btn', onclick: () => { data.timers.push({ id: uid(), name: 'Timer ' + (data.timers.length + 1), type: 'countdown', duration: 600, target: '10:00', running: false, startedAt: 0, elapsed: 0, overrun: true }); commit(); renderBin(); renderQuickTimers(); } }, '+ New Timer'),
-    h('span', { class: 'hint' }, 'Use {timer1}, {timer2}… or {timer:Name} in any slide, prop or message')));
-  const tb = h('table', { class: 'bin-table' }, h('tr', {}, h('th', {}, '#'), h('th', {}, 'Name'), h('th', {}, 'Type'), h('th', {}, 'Setting'), h('th', {}, 'Value'), h('th', {}, ''), h('th', {}, '')));
+  const where = h('div', { class: 'toggle-group', id: 'timer-where', title: 'How a timer looks on the big screen' }, [['full', 'Full screen'], ['corner', 'Corner']].map(([v, l]) => h('button', { class: timerMode() === v ? 'on' : '', 'aria-pressed': String(timerMode() === v), onclick: () => { data.settings.timerScreen = v; commit(); broadcast(); renderBin(); } }, l)));
+  body.append(h('div', { class: 'bin-toolbar' },
+    h('button', { class: 'small-btn', onclick: () => newTimer('countdown', 'Timer ' + (data.timers.length + 1)) }, icon('plus'), 'New Timer'),
+    h('button', { class: 'small-btn', title: 'Counts up from zero, for an activity or a quiz', onclick: () => newTimer('countup', 'Stopwatch') }, icon('plus'), 'New Stopwatch'),
+    h('span', { class: 'spacer' }), h('span', { class: 'hint lbl-more' }, 'On the big screen'), where));
+  const tb = h('table', { class: 'bin-table' }, h('tr', {}, h('th', {}, '#'), h('th', {}, 'Name'), h('th', {}, 'Type'), h('th', {}, 'Setting'), h('th', {}, 'Time'), h('th', {}, ''), h('th', {}, ''), h('th', {}, '')));
   data.timers.forEach((t, i) => {
-    const n = h('input', { type: 'text' }); n.value = t.name; n.onchange = () => { t.name = n.value; commit(); renderQuickTimers(); };
-    const ty = h('select', {}, [['countdown', 'Countdown'], ['countup', 'Elapsed'], ['totime', 'Countdown to time']].map(([v, l]) => h('option', { value: v, selected: t.type === v }, l)));
+    const n = h('input', { type: 'text' }); n.value = t.name; n.onchange = () => { t.name = n.value; commit(); renderQuickTimers(); broadcast(); };
+    const ty = h('select', {}, [['countdown', 'Countdown'], ['countup', 'Stopwatch'], ['totime', 'Countdown to time']].map(([v, l]) => h('option', { value: v, selected: t.type === v }, l)));
     ty.onchange = () => { t.type = ty.value; commit(); renderBin(); };
     let setting;
     if (t.type === 'countdown') { setting = h('input', { type: 'text', title: 'MM:SS or H:MM:SS' }); setting.value = fmtDur(t.duration); setting.onchange = () => { const parts = setting.value.split(':').map(Number).reverse(); t.duration = (parts[0] || 0) + (parts[1] || 0) * 60 + (parts[2] || 0) * 3600; commit(); broadcast(); }; }
     else if (t.type === 'totime') { setting = h('input', { type: 'time' }); setting.value = t.target; setting.onchange = () => { t.target = setting.value; commit(); broadcast(); }; }
-    else setting = h('span', { style: { color: 'var(--faint)' } }, 'None');
+    else setting = h('span', { class: 'empty-note' }, 'None');
     tb.append(h('tr', {}, h('td', {}, String(i + 1)), h('td', {}, n), h('td', {}, ty), h('td', { style: { width: '110px' } }, setting),
       h('td', {}, h('span', { class: 'tval', 'data-timer': t.id }, fmtDur(timerValue(t)))),
       h('td', {}, h('span', { class: 'inline', style: { display: 'flex', gap: '4px' } },
         h('button', { class: 'icon-btn', title: t.running ? 'Stop' : 'Start', html: t.running ? I.pause : I.play, onclick: () => (t.running ? timerStop(t) : timerStart(t)) }),
         h('button', { class: 'icon-btn', title: 'Reset', html: I.reset, onclick: () => timerReset(t) }))),
-      h('td', {}, h('button', { class: 'icon-btn', html: I.trash, onclick: () => { data.timers.splice(i, 1); commit(); renderBin(); renderQuickTimers(); } }))));
+      h('td', {}, h('button', { class: 'small-btn', 'data-show-timer': t.id, onclick: () => showTimer(t.id) }, 'Show')),
+      h('td', {}, h('button', { class: 'icon-btn', title: 'Delete this timer', html: I.trash, onclick: () => { if (live.timerId === t.id) hideTimer(); data.timers.splice(i, 1); commit(); renderBin(); renderQuickTimers(); } }))));
   });
-  body.append(tb);
+  body.append(tb, h('div', { class: 'hint-text tm-hint' }, 'You can also put a timer inside a slide, prop or message: type {timer1}, {timer2} or {timer:Name}.'));
+  markTimers();
 }
 function binStage(body) {
   const lay = h('select', {}, [['current-next', 'Current / Next'], ['current-next-notes', 'Current / Next / Notes'], ['lyrics', 'Current Slide Only'], ['clock', 'Clock']].map(([v, l]) => h('option', { value: v, selected: data.settings.stageLayout === v }, l)));
@@ -1734,9 +1758,11 @@ function renderQuickTimers() {
   const box = $('#quick-timers'); box.innerHTML = '';
   data.timers.forEach(t => box.append(h('div', { class: 'qt-row' }, h('span', { class: 'n' }, t.name),
     h('span', { class: 'v', 'data-timer': t.id }, fmtDur(timerValue(t))),
-    h('button', { class: 'icon-btn', html: t.running ? I.pause : I.play, onclick: () => (t.running ? timerStop(t) : timerStart(t)) }),
-    h('button', { class: 'icon-btn', html: I.reset, onclick: () => timerReset(t) }))));
-  if (!data.timers.length) box.append(h('div', { style: { color: 'var(--faint)' } }, 'No timers'));
+    h('button', { class: 'icon-btn tm-show', html: I.audience, 'data-show-timer': t.id, onclick: () => showTimer(t.id) }),
+    h('button', { class: 'icon-btn', title: t.running ? 'Stop' : 'Start', html: t.running ? I.pause : I.play, onclick: () => (t.running ? timerStop(t) : timerStart(t)) }),
+    h('button', { class: 'icon-btn', title: 'Reset', html: I.reset, onclick: () => timerReset(t) }))));
+  markTimers();
+  if (!data.timers.length) box.append(h('div', { class: 'empty-note' }, 'No timers'));
 }
 function renderTimersUI() { renderQuickTimers(); if (ui.binTab === 'timers' && ui.mode === 'show') renderBin(); }
 function tickTimers() {

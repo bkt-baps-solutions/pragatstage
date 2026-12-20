@@ -159,7 +159,7 @@ function update() {
   section('tabs', tab, el => el.append(h('div', { class: 'r-tabs' }, TABS.map(([k, l]) => h('button', { class: 'r-tab' + (k === tab ? ' on' : ''), onclick: () => { tab = k; localStorage.setItem('lumen.remoteTab', k); update(); } }, l)))));
   const bodyKey = tab + '|' + JSON.stringify(
     tab === 'slides' ? [s.pres?.id, s.pres?.name, (s.pres?.slides || []).map(x => x.slide?.id), s.livePres] : tab === 'library' ? [s.library, s.playlists, s.plId] : tab === 'media' ? [s.media, mediaFolder]
-      : tab === 'audio' ? [s.audio] : [s.props, s.messages, (s.timers || []).map(t => [t.id, t.name, t.running]), s.presenters, s.stage?.stage?.msg]);
+      : tab === 'audio' ? [s.audio] : [s.props, s.messages, (s.timers || []).map(t => [t.id, t.name, t.running, t.on]), s.presenters, s.stage?.stage?.msg]);
   section('body', bodyKey, ({ slides: drawSlides, library: drawLibrary, media: drawMedia, audio: drawAudio, more: drawMore })[tab]);
   if (tab === 'slides') syncSlides();
   // Timer values change every second: update them in place so nothing being typed is lost.
@@ -195,9 +195,9 @@ function drawControls(el) {
   const s = state || {}, L = s.live || {};
   const clearBtn = (label, layer, on) => h('button', { class: 'r-btn' + (on ? ' on' : ''), onclick: () => cmd(layer === 'logo' ? 'logo' : 'clear', { layer }) }, label);
   el.append(...[
-    h('div', { class: 'r-nav' }, h('button', { class: 'r-btn', onclick: () => cmd('prev') }, '◀'),
-      s.preview ? h('button', { class: 'r-btn take', onclick: () => cmd('take') }, 'TAKE') : h('button', { class: 'r-btn primary', onclick: () => cmd('next') }, 'NEXT ▶')),
-    s.preview ? h('button', { class: 'r-btn r-cue', onclick: () => cmd('next') }, 'Cue next ▶') : null,
+    h('div', { class: 'r-nav' }, h('button', { class: 'r-btn', 'aria-label': 'Previous slide', onclick: () => cmd('prev') }, icon('prev')),
+      s.preview ? h('button', { class: 'r-btn take', onclick: () => cmd('take') }, 'Take') : h('button', { class: 'r-btn primary', onclick: () => cmd('next') }, 'Next', icon('next'))),
+    s.preview ? h('button', { class: 'r-btn r-cue', onclick: () => cmd('next') }, 'Cue next', icon('next')) : null,
     h('div', { class: 'r-clear' }, clearBtn('Clear', 'all'), clearBtn('Slide', 'slide', L.slide), clearBtn('Media', 'media', L.media), clearBtn('Audio', 'audio', L.audio), clearBtn('Logo', 'logo', L.logo))].filter(Boolean));
 }
 
@@ -206,7 +206,7 @@ function drawSlides(el) {
   const s = state || {};
   if (!s.pres) { el.append(h('div', { class: 'r-empty' }, 'No presentation open. Pick one in Library.')); return; }
   el.append(h('div', { class: 'r-sec' }, s.pres.name));
-  if (s.livePres) el.append(h('button', { class: 'r-chip', onclick: () => cmd('openPres', { id: s.livePres.id }) }, '● Live: ' + s.livePres.name + ' (open)'));
+  if (s.livePres) el.append(h('button', { class: 'r-chip', onclick: () => cmd('openPres', { id: s.livePres.id }) }, 'Live: ' + s.livePres.name + ' (open)'));
   const grid = h('div', { class: 'r-grid' });
   // Empty tiles; syncSlides draws each picture once and keeps the live/cued outlines current.
   for (const sl of s.pres.slides) grid.append(h('button', { class: 'r-tile', 'data-seq': sl.seq, onclick: () => cmd('goto', { seq: sl.seq }) }));
@@ -225,7 +225,7 @@ function syncSlides() {
     if (t._ck !== ck) {
       $$('.screen', t).forEach(n => RO.unobserve(n));
       t.innerHTML = '';
-      t.append(thumb(sl.slide, null), h('div', { class: 'r-tlabel', style: { background: sl.color } }, h('b', {}, String(sl.seq + 1)), h('span', {}, sl.label)));
+      t.append(thumb(sl.slide, null), h('div', { class: 'r-tlabel' }, h('b', {}, String(sl.seq + 1)), sl.color ? h('span', { class: 'gdot', style: { background: sl.color } }) : null, h('span', {}, sl.label)));
       t._ck = ck;
       fitScreens(t);
     }
@@ -237,11 +237,11 @@ function syncSlides() {
 function drawLibrary(el) {
   const s = state || {};
   for (const pl of s.playlists || []) {
-    el.append(h('div', { class: 'r-sec' }, 'Playlist · ' + pl.name));
+    el.append(h('div', { class: 'r-sec' }, pl.name));
     const list = h('div', { class: 'r-list' });
     pl.items.forEach(it => list.append(it.header ? h('div', { class: 'r-item hdr' }, it.name)
       : h('button', { class: 'r-item' + (it.active ? ' active' : '') + (it.live ? ' live' : ''), onclick: () => { cmd('open', { plId: pl.id, idx: it.idx }); if (it.type === 'pres') { tab = 'slides'; localStorage.setItem('lumen.remoteTab', tab); } } },
-        h('span', {}, (it.type === 'media' ? '▣ ' : '') + it.name))));
+        h('span', {}, it.name))));
     if (!pl.items.length) list.append(h('div', { class: 'r-empty' }, 'Empty playlist'));
     el.append(list);
   }
@@ -267,7 +267,7 @@ function drawAudio(el) {
   const s = state || {};
   const list = h('div', { class: 'r-list' });
   for (const a of s.audio || []) list.append(h('button', { class: 'r-item' + (a.playing ? ' live' : ''), onclick: () => cmd(a.playing ? 'audioStop' : 'audio', { id: a.id }) },
-    h('span', { class: 'n' }, a.playing ? '■' : '▶'), h('span', {}, a.name), a.folder ? h('span', { class: 'g' }, a.folder) : null));
+    h('span', { class: 'n' }, icon(a.playing ? 'stop' : 'play')), h('span', {}, a.name), a.folder ? h('span', { class: 'g' }, a.folder) : null));
   if (!(s.audio || []).length) list.append(h('div', { class: 'r-empty' }, 'No audio yet'));
   el.append(list);
 }
@@ -290,8 +290,8 @@ function drawMore(el) {
   if ((s.timers || []).length) {
     el.append(h('div', { class: 'r-sec' }, 'Timers'));
     const list = h('div', { class: 'r-list' });
-    for (const t of s.timers) list.append(h('div', { class: 'r-item' }, h('span', {}, t.name), h('b', { class: 'r-tval' + (t.neg ? ' neg' : t.running ? ' run' : ''), 'data-tid': t.id }, t.text),
-      h('button', { class: 'r-btn small', onclick: () => cmd('timer', { id: t.id }) }, t.running ? 'Stop' : 'Start'), h('button', { class: 'r-btn small', onclick: () => cmd('timer', { id: t.id, action: 'reset' }) }, 'Reset')));
+    for (const t of s.timers) list.append(h('div', { class: 'r-item r-tmr' }, h('span', {}, t.name), h('b', { class: 'r-tval' + (t.neg ? ' neg' : t.running ? ' run' : ''), 'data-tid': t.id }, t.text),
+      h('button', { class: 'r-btn small', onclick: () => cmd('timer', { id: t.id }) }, t.running ? 'Stop' : 'Start'), h('button', { class: 'r-btn small', onclick: () => cmd('timer', { id: t.id, action: 'reset' }) }, 'Reset'), h('button', { class: 'r-btn small' + (t.on ? ' on' : ''), onclick: () => cmd('timer', { id: t.id, action: 'show' }) }, t.on ? 'Hide' : 'Show')));
     el.append(list);
   }
   el.append(h('div', { class: 'r-sec' }, 'Presenters'));

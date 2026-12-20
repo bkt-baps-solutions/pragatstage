@@ -24,7 +24,7 @@ function renderEditor() {
   const tools = h('div', { class: 'ed-tools' },
     add('text', 'Text'), add('shape', 'Shape'), add('image', 'Picture…'),
     h('span', { class: 'spacer' }),
-    ui.editProp ? h('span', { style: { color: 'var(--live)' } }, 'Editing prop: ' + editTarget()?.name) : null,
+    ui.editProp ? h('span', { class: 'ed-live-text' }, 'Editing prop: ' + editTarget()?.name) : null,
     ui.editProp ? h('button', { class: 'small-btn primary', onclick: () => { ui.editProp = null; ui.selEl = null; setMode('show'); } }, 'Done') : null,
     h('span', { class: 'ed-tip' }, 'Double-click text to edit · drag to move · arrows nudge (⇧ ×10) · drop or paste PNGs onto the slide'));
   const onAir = h('div', { class: 'ed-live', id: 'ed-live', hidden: true }, h('b', {}, ui.editProp ? 'This prop is on screen now.' : 'This slide is on screen now.'), ' Changes show straight away.');
@@ -52,7 +52,7 @@ function renderEdThumbs() {
     data.props.forEach(pr => {
       const t = h('div', { class: 'tile' + (pr.id === ui.editProp ? ' selected' : '') });
       const th = h('div', { class: 'thumb' }); const c = makeScreen(th); renderProp(c, pr, { still: true });
-      t.append(th, h('div', { class: 'tile-label', style: { background: '#7a2e55' } }, h('span', { class: 'gname' }, pr.name)));
+      t.append(th, h('div', { class: 'tile-label' }, h('span', { class: 'gname' }, pr.name)));
       t.onclick = () => { if (pr.kind === 'l3') return editL3(pr); ui.editProp = pr.id; ui.selEl = null; renderEditor(); };
       box.append(t);
     });
@@ -66,7 +66,7 @@ function renderEdThumbs() {
     t.oncontextmenu = e => { e.preventDefault(); slideMenu(e, p, si); };
     box.append(t);
   });
-  const add = h('div', { class: 'add-tile' }, '+');
+  const add = h('div', { class: 'add-tile', title: 'Add slide' }, icon('plus'));
   add.onclick = () => { p.slides.splice(ui.selSlide + 1, 0, newSlide('', themeById(p.themeId), p.slides[ui.selSlide]?.groupId)); ui.selSlide++; commit(); renderEditor(); };
   const tadd = h('button', { class: 'add-tile tpl-tile', title: 'Add ready-made branded slides after this one' }, h('span', { html: I.templates }), 'Templates');
   tadd.onclick = () => openTemplates({ after: ui.selSlide });
@@ -299,19 +299,19 @@ function renderInspector() {
         h('button', { class: 'small-btn', onclick: () => { const i = s.elements.indexOf(el); if (i > 0) { s.elements.splice(i, 1); s.elements.splice(i - 1, 0, el); edChanged(); edCommit(); } } }, 'Back'),
         h('button', { class: 'small-btn danger', onclick: () => editorKey({ key: 'Delete', preventDefault() {} }) }, 'Delete'))),
       h('div', { class: 'irow' }, h('label', {}, 'Align'), h('div', { class: 'inline' },
-        h('button', { class: 'small-btn', onclick: () => { el.x = Math.round((W - el.w) / 2); edChanged(); edCommit(); renderInspector(); } }, 'Center H'),
-        h('button', { class: 'small-btn', onclick: () => { el.y = Math.round((H - el.h) / 2); edChanged(); edCommit(); renderInspector(); } }, 'Center V'),
+        h('button', { class: 'small-btn', onclick: () => { el.x = Math.round((W - el.w) / 2); edChanged(); edCommit(); renderInspector(); } }, 'Centre across'),
+        h('button', { class: 'small-btn', onclick: () => { el.y = Math.round((H - el.h) / 2); edChanged(); edCommit(); renderInspector(); } }, 'Centre down'),
         h('button', { class: 'small-btn', onclick: () => { Object.assign(el, { x: 0, y: 0, w: W, h: H }); edChanged(); edCommit(); renderInspector(); } }, 'Fill')))));
     if (el.type === 'text') {
       const ta = h('textarea', { rows: 4 }); bindInput(ta, () => el.text, v => (el.text = v));
-      box.append(sec('Content', ta, h('div', { style: { color: 'var(--faint)', fontSize: '10.5px' } }, 'Tokens: {clock} {date} {timer1} {timer:Name}')));
+      box.append(sec('Content', ta, h('div', { class: 'hint-text' }, 'Tokens: {clock} {date} {timer1} {timer:Name}')));
       box.append(sec('Font',
         irow('Family', selI(el, 'font', (FONTS.includes(el.font) ? FONTS : [el.font, ...FONTS]).map(f => [f, f]))),
         irow('Weight', selI(el, 'weight', [['', 'From Bold'], ['100', '100 Thin'], ['200', '200 Extra Light'], ['300', '300 Light'], ['400', '400 Regular'], ['500', '500 Medium'], ['600', '600 Semibold'], ['700', '700 Bold'], ['800', '800 Extra Bold'], ['900', '900 Black']])),
         irow('Size', numI(el, 'size', { min: 8, max: 600 }), h('label', { class: 'bar-field chk', title: 'Shrink text to fit box' }, chkI(el, 'autofit'), 'Fit')),
-        irow('Color', colorI(el, 'color')),
+        irow('Colour', colorI(el, 'color')),
         irow('Style', flagToggles(el, [['bold', 'B', { fontWeight: 700 }], ['italic', 'I', { fontStyle: 'italic' }], ['underline', 'U', { textDecoration: 'underline' }], ['uppercase', 'AA']])),
-        irow('Align', toggles(el, 'align', [['left', 'Left'], ['center', 'Center'], ['right', 'Right']])),
+        irow('Align', toggles(el, 'align', [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']])),
         irow('Vertical', toggles(el, 'valign', [['top', 'Top'], ['middle', 'Middle'], ['bottom', 'Bottom']])),
         irow('Line height', numI(el, 'lineHeight', { step: 0.05, min: 0.5, max: 3 })),
         irow('Tracking', numI(el, 'tracking', { step: 1 })),
@@ -323,7 +323,7 @@ function renderInspector() {
         irow('Fill opacity', rangeI(el, 'fillAlpha', 0, 1, 0.01)),
         irow('Corner radius', numI(el, 'radius', { min: 0 }))));
     } else if (el.type === 'shape') {
-      box.append(sec('Fill', irow('Color', colorI(el, 'fill')), irow('Opacity', rangeI(el, 'fillAlpha', 0, 1, 0.01)), irow('Fade up', chkI(el, 'gradient')), irow('Radius', numI(el, 'radius', { min: 0 })),
+      box.append(sec('Fill', irow('Colour', colorI(el, 'fill')), irow('Opacity', rangeI(el, 'fillAlpha', 0, 1, 0.01)), irow('Fade up', chkI(el, 'gradient')), irow('Radius', numI(el, 'radius', { min: 0 })),
         irow('Border', numI(el, 'borderW', { min: 0 }), colorI(el, 'borderC'))));
     } else if (el.type === 'video') {
       box.append(sec('Video', irow('Start', h('label', { class: 'bar-field chk' }, chkI(el, 'auto'), 'Automatically when the slide shows')),
@@ -404,7 +404,7 @@ function animationSection(s, el) {
       h('div', { class: 'b-top' }, name, del),
       h('div', { class: 'b-meta' }, h('label', {}, 'Click', step), h('label', {}, 'Duration', dur), h('label', {}, 'Delay', delay))));
   });
-  if (!builds.length) rows.push(h('div', { style: { color: 'var(--faint)', fontSize: '10.5px' } }, 'Click 0 plays as the slide appears; each higher number waits for another click (→ / Space).'));
+  if (!builds.length) rows.push(h('div', { class: 'hint-text' }, 'Click 0 plays as the slide appears; each higher number waits for another click (→ / Space).'));
   return h('div', { class: 'ins-sec' }, h('h4', {}, 'Animations' + (builds.length ? ` · ${buildSteps(s)} click${buildSteps(s) === 1 ? '' : 's'}` : '')), rows);
 }
 
@@ -429,7 +429,7 @@ function renderReflow() {
   reflowTA.dataset.pres = p.id;
   reflowTA.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); applyReflow(); toast('Reflow applied'); } });
   body.append(h('div', { class: 'reflow' }, h('div', { class: 'ed-tools' },
-    h('span', { style: { color: 'var(--dim)' } }, 'Blank line = new slide · [Group Name] = new group · formatting of existing slides is kept'),
+    h('span', { class: 'ed-tip' }, 'Blank line = new slide · [Group Name] = new group · formatting of existing slides is kept'),
     h('button', { class: 'small-btn primary', onclick: () => { applyReflow(); toast('Reflow applied'); } }, 'Apply (⌘↵)')), reflowTA));
   reflowTA.focus();
 }
@@ -452,7 +452,7 @@ function editArrangement() {
   const draw = () => {
     order.innerHTML = ''; avail.innerHTML = '';
     work.order.forEach((gid, i) => { const g = groupOf(p, gid); if (!g) return; order.append(h('span', { class: 'chip', style: { background: g.color }, title: 'Click to remove', onclick: () => { work.order.splice(i, 1); draw(); } }, g.name)); });
-    if (!work.order.length) order.append(h('span', { style: { color: 'var(--faint)', padding: '3px' } }, 'Click groups below to build the order'));
+    if (!work.order.length) order.append(h('span', { class: 'empty-note', style: { padding: '3px' } }, 'Click groups below to build the order'));
     p.groups.forEach(g => avail.append(h('span', { class: 'chip', style: { background: g.color }, onclick: () => { work.order.push(g.id); draw(); } }, '+ ' + g.name)));
   };
   draw();
@@ -567,8 +567,13 @@ function openSettings() {
       else status.textContent = `You have the newest version (${u.current})`;
     }).catch(() => { status.textContent = 'Couldn’t check. Is this computer online?'; });
   }
+  // Dark, light, or the same as this computer. The Audience and Stage screens don't change.
+  const look = h('div', { class: 'toggle-group', id: 'look' }, [['dark', 'Dark'], ['light', 'Light'], ['auto', 'Same as computer']].map(([v, l]) => h('button', { class: lookSetting() === v ? 'on' : '', 'data-look': v, 'aria-pressed': String(lookSetting() === v), onclick: () => { applyLook(v); $$('button', look).forEach(b => { b.classList.toggle('on', b.dataset.look === v); b.setAttribute('aria-pressed', String(b.dataset.look === v)); }); } }, l)));
   const body = h('div', { class: 'form settings' },
     updRow,
+    sec('Appearance',
+      h('div', { class: 'irow' }, h('label', {}, 'This window'), look),
+      h('div', { class: 'hint-text' }, 'Dark is easier on the eyes in a dim hall. The big screen looks the same either way.')),
     sec('Output',
       h('div', { class: 'irow' }, h('label', {}, 'Resolution'), preset),
       h('div', { class: 'irow' }, h('label', {}, 'Pixels'), h('div', { class: 'inline' }, ow, h('span', {}, '×'), oh, applyOut)),
@@ -583,8 +588,8 @@ function openSettings() {
     sec('Transitions',
       h('div', { class: 'irow' }, h('label', {}, 'Default'), trans),
       h('div', { class: 'irow' }, h('label', {}, 'Duration (s)'), dur)),
-    sec('Program & Projects',
-      h('div', { class: 'irow' }, h('label', {}, 'Program'), h('div', { class: 'inline' }, h('button', { class: 'small-btn', onclick: () => { close(); saveProgramFile(); } }, 'Save to File…'), h('button', { class: 'small-btn', onclick: () => { close(); openProgramOrProject(); } }, 'Open…'))),
+    sec('Programme and Projects',
+      h('div', { class: 'irow' }, h('label', {}, 'Programme'), h('div', { class: 'inline' }, h('button', { class: 'small-btn', onclick: () => { close(); saveProgramFile(); } }, 'Save to File…'), h('button', { class: 'small-btn', onclick: () => { close(); openProgramOrProject(); } }, 'Open…'))),
       h('div', { class: 'irow' }, h('label', {}, 'Project'), h('button', { class: 'small-btn', onclick: () => { close(); exportProjectDialog(); } }, 'Export Project Folder…')),
       h('div', { class: 'irow' }, h('label', {}, 'Backups'), h('button', { class: 'small-btn', onclick: () => { close(); openBackups(); } }, 'Restore from Backup…')),
       h('div', { class: 'irow' }, h('label', {}, 'Media files'), h('div', { class: 'inline' }, h('button', { class: 'small-btn', onclick: () => desktopOnly() && lumen.reveal('media') }, 'Show Folder'), h('button', { class: 'small-btn', onclick: cleanUpMedia }, 'Remove Unused…')))),
@@ -606,7 +611,7 @@ function openSettings() {
 }
 function openHelp() {
   const rows = [['→ ↓ Space PageDown', 'Next slide'], ['← ↑ ⇧Space PageUp', 'Previous slide'], ['Letter keys', 'Jump to group by hotkey (e.g. V, C, B)'], ['F1', 'Clear All'], ['F2', 'Clear Slide'], ['F3', 'Clear Media'], ['F4', 'Clear Props'], ['F5', 'Clear Messages'], ['F6', 'Clear Audio'], ['F7', 'Clear to Logo (shows your logo)'], ['Space / Enter (Preview first)', 'Take the cued slide live'], ['[ / ]', 'Slow down / speed up the live video'], ['\\', 'Live video back to normal speed'],
-    ['⌘1 / ⌘2 / ⌘3', 'Show / Edit / Reflow'], ['⌘N', 'New presentation'], ['⌘K', 'Find a kirtan'], ['⇧⌘Y', 'Download from YouTube'], ['⌘S / ⌘O', 'Save program / Open program or project'], ['⇧⌘E', 'Export project folder'], ['⌘Z / ⇧⌘Z', 'Undo / Redo'], ['⌘D', 'Duplicate slide / element'], ['Delete', 'Delete slide / element'], ['Arrows (Edit)', 'Nudge element (⇧ = 10px)'], ['Enter (Edit)', 'Edit selected text'], ['Double-click (Output)', 'Toggle full screen'], ['M (Output window)', 'Unmute video audio']];
+    ['⌘1 / ⌘2 / ⌘3', 'Show / Edit / Reflow'], ['⌘N', 'New presentation'], ['⌘K', 'Find a kirtan'], ['⇧⌘Y', 'Download from YouTube'], ['⌘S / ⌘O', 'Save programme / Open programme or project'], ['⇧⌘E', 'Export project folder'], ['⌘Z / ⇧⌘Z', 'Undo / Redo'], ['⌘D', 'Duplicate slide / element'], ['Delete', 'Delete slide / element'], ['Arrows (Edit)', 'Nudge element (⇧ = 10px)'], ['Enter (Edit)', 'Edit selected text'], ['Double-click (Output)', 'Toggle full screen'], ['M (Output window)', 'Unmute video audio']];
   const t = h('table', { class: 'kbd-table' }, rows.map(([k, d]) => h('tr', {}, h('td', {}, h('kbd', {}, k)), h('td', {}, d))));
   const close = openModal('Keyboard Shortcuts', t, [{ label: 'Close', primary: true, onClick: () => close() }]);
 }

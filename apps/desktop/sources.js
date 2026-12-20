@@ -114,7 +114,7 @@ function renderMediaTransport() {
   box.innerHTML = '';
   const m = data.media.find(x => x.id === live.mediaId);
   if (!m) { box.append(h('div', { class: 'mt-empty' }, 'No media live')); return; }
-  const kind = { camera: 'Live camera', web: 'Web source', video: 'Video', image: 'Image', color: m.animate ? 'Motion' : 'Color' }[m.type];
+  const kind = { camera: 'Live camera', web: 'Web source', video: 'Video', image: 'Image', color: m.animate ? 'Motion' : 'Colour' }[m.type];
   box.append(h('div', { class: 'a-top' }, icon(m.type === 'camera' ? 'camera' : m.type === 'web' ? 'web' : 'media'), h('span', { class: 'a-name' }, m.name), h('span', { class: 'a-time' }, kind)));
   if (m.type === 'video') {
     const r = h('input', { type: 'range', class: 'rate-range', min: '0.25', max: '2', step: '0.05', title: 'Playback speed ( [ and ] keys )' });

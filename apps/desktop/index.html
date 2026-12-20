@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PragatStage</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='6' width='28' height='18' rx='3' fill='%232f80ed'/%3E%3Cpath d='M10 28h12' stroke='%232f80ed' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="assets/app-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="officefonts.css">
@@ -17,9 +17,9 @@
   <header id="toolbar">
     <div class="tb-left">
       <div class="seg" id="modes">
-        <button data-mode="show" title="Show (⌘1)"><i data-icon="show"></i><span>Show</span></button>
-        <button data-mode="edit" title="Edit (⌘2)"><i data-icon="edit"></i><span>Edit</span></button>
-        <button data-mode="reflow" title="Reflow (⌘3)"><i data-icon="reflow"></i><span>Reflow</span></button>
+        <button data-mode="show" title="Show slides on the big screen (⌘1)"><i data-icon="show"></i><span>Show</span></button>
+        <button data-mode="edit" title="Change the words and pictures on slides (⌘2)"><i data-icon="edit"></i><span>Edit</span></button>
+        <button data-mode="reflow" title="Edit all the words as one page of text, and split it into slides (⌘3)"><i data-icon="reflow"></i><span>Reflow</span></button>
       </div>
       <button class="tb-btn" id="tb-undo" title="Undo (⌘Z)"><i data-icon="undo"></i><span>Undo</span></button>
       <button class="tb-btn" id="tb-redo" title="Redo (⇧⌘Z)"><i data-icon="redo"></i><span>Redo</span></button>
@@ -28,21 +28,21 @@
       <button class="tb-btn" id="tb-kirtan" title="Find a kirtan or dhun on anirdesh.com (⌘K)"><i data-icon="kirtan"></i><span>Kirtans</span></button>
       <button class="tb-btn" id="tb-youtube" title="Download a video or audio from YouTube (⇧⌘Y)"><i data-icon="youtube"></i><span>YouTube</span></button>
       <button class="tb-btn" id="tb-templates" title="Ready-made branded slides: choose, then type"><i data-icon="templates"></i><span>Templates</span></button>
-      <button class="tb-btn" id="tb-themes"><i data-icon="themes"></i><span>Themes</span></button>
-      <button class="tb-btn" id="tb-props"><i data-icon="props"></i><span>Props</span></button>
-      <button class="tb-btn" id="tb-messages"><i data-icon="messages"></i><span>Messages</span></button>
-      <button class="tb-btn" id="tb-timers"><i data-icon="timer"></i><span>Timers</span></button>
-      <button class="tb-btn" id="tb-stage"><i data-icon="stage"></i><span>Stage</span></button>
-      <button class="tb-btn" id="tb-commence" title="Commencing / Concluded screen with music, for before and after a sabha"><i data-icon="commence"></i><span>Commencing</span></button>
+      <button class="tb-btn" id="tb-themes" title="Choose the lettering and background for the open presentation"><i data-icon="themes"></i><span>Themes</span></button>
+      <button class="tb-btn" id="tb-props" title="Things that stay on top of the slides, such as a logo, a name or a clock"><i data-icon="props"></i><span>Props</span></button>
+      <button class="tb-btn" id="tb-messages" title="A line of text along the bottom of the big screen"><i data-icon="messages"></i><span>Messages</span></button>
+      <button class="tb-btn" id="tb-timers" title="Countdowns and clocks"><i data-icon="timer"></i><span>Timers</span></button>
+      <button class="tb-btn" id="tb-stage" title="Choose what the people on stage see on their own screen"><i data-icon="stage"></i><span>Stage</span></button>
+      <button class="tb-btn" id="tb-commence" title="Set up the Commencing and Concluded screens: style, centre and music. To show one, use the buttons on the right"><i data-icon="commence"></i><span>Commencing<span class="more"> setup</span></span></button>
     </div>
     <div class="tb-right">
       <button class="tb-btn" id="tb-presenters" title="Give speakers a link to follow their own slides"><i data-icon="presenter"></i><span>Presenters</span></button>
-      <button class="tb-btn" id="tb-project" title="Save, open, export or restore your program"><i data-icon="folder"></i><span>Project</span></button>
-      <button class="tb-btn" id="tb-audience" title="Audience output – choose which screen it goes on"><i data-icon="audience"></i><span>Audience</span></button>
-      <button class="tb-btn" id="tb-stagewin" title="Stage display – choose which screen it goes on"><i data-icon="stage"></i><span>Stage Out</span></button>
-      <button class="tb-btn" id="tb-settings"><i data-icon="settings"></i><span>Settings</span></button>
+      <button class="tb-btn" id="tb-project" title="Save, open, export or restore your programme"><i data-icon="folder"></i><span>Project</span></button>
+      <button class="tb-btn" id="tb-audience" title="The big screen everyone sees: choose which projector or TV it goes on"><i data-icon="audience"></i><span>Audience</span></button>
+      <button class="tb-btn" id="tb-stagewin" title="The screen for the people on stage, with the next slide and the time: choose which screen it goes on"><i data-icon="stageout"></i><span>Stage Out</span></button>
+      <button class="tb-btn" id="tb-settings" title="Screens, logo, sound, updates and more"><i data-icon="settings"></i><span>Settings</span></button>
       <button class="tb-btn" id="tb-guide" title="See how everything works, any time"><i data-icon="guide"></i><span>Guide</span></button>
-      <button class="tb-btn" id="tb-help"><i data-icon="help"></i><span>Shortcuts</span></button>
+      <button class="tb-btn" id="tb-help" title="Every keyboard shortcut"><i data-icon="help"></i><span>Shortcuts</span></button>
     </div>
   </header>
 
@@ -56,16 +56,18 @@
     </aside>
 
     <section id="center">
+      <div id="deck">
       <div id="pres-bar">
         <div id="pres-title"></div>
-        <button class="small-btn" id="pres-refresh" hidden title="Re-read the PowerPoint file and update these slides">↻ Refresh from PowerPoint</button>
+        <button class="small-btn" id="pres-refresh" hidden title="Re-read the PowerPoint file and update these slides"><i data-icon="refresh"></i>Refresh from PowerPoint</button>
         <div class="spacer"></div>
-        <label class="bar-field">Arrangement <select id="arr-sel"></select></label>
-        <button class="small-btn" id="arr-edit">Edit…</button>
-        <label class="bar-field chk"><input type="checkbox" id="pres-loop"> Loop</label>
-        <label class="bar-field zoom"><i data-icon="slide"></i><input type="range" id="zoom" min="120" max="420" step="10"></label>
+        <label class="bar-field" title="A different order for the same slides, for example verse, chorus, verse. Master is the order they were made in">Arrangement <select id="arr-sel"></select></label>
+        <button class="small-btn" id="arr-edit" title="Make or change an order">Edit…</button>
+        <label class="bar-field chk" title="After the last slide, start again from the first"><input type="checkbox" id="pres-loop"> Loop</label>
+        <label class="bar-field zoom" title="Slide size"><i data-icon="slide"></i><input type="range" id="zoom" min="120" max="420" step="10"></label>
       </div>
       <div id="center-body"></div>
+      </div>
       <div id="bin">
         <div id="bin-resize" title="Drag to make the Media box taller or shorter (double-click for the normal size)"></div>
         <div class="bin-tabs" id="bin-tabs">
@@ -75,7 +77,7 @@
           <button data-tab="messages"><i data-icon="messages"></i>Messages</button>
           <button data-tab="timers"><i data-icon="timer"></i>Timers</button>
           <button data-tab="stage"><i data-icon="stage"></i>Stage</button>
-          <button data-tab="commence"><i data-icon="commence"></i>Commencing</button>
+          <button data-tab="commence"><i data-icon="commence"></i><span>Commencing<span class="more"> setup</span></span></button>
           <button data-tab="announce"><i data-icon="announce"></i>Announcements</button>
         </div>
         <div id="bin-body"></div>
@@ -107,9 +109,9 @@
         </div>
       </div>
       <div class="transport-row">
-        <button class="icon-btn big" id="go-prev" title="Previous (←)"><i data-icon="prev"></i></button>
+        <button class="go-btn" id="go-prev" title="Previous slide (←)" aria-label="Previous slide"><i data-icon="prev"></i></button>
         <div id="live-label">Nothing live</div>
-        <button class="icon-btn big" id="go-next" title="Next (→ / Space)"><i data-icon="next"></i></button>
+        <button class="go-btn" id="go-next" title="Next slide (→ / Space)">Next<i data-icon="next"></i></button>
       </div>
       <div class="section"><div class="sec-title">Media</div><div id="media-transport"></div></div>
       <div class="section" id="sv-section" hidden><div class="sec-title">Slide Video</div><div id="slide-video"></div></div>

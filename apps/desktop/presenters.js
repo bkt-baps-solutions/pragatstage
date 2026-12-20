@@ -30,7 +30,7 @@ function operatorState() {
   const nextS = payload.stage.next;
   const slides = p ? seqOf(p).map((si, seq) => {
     const s = p.slides[si], g = groupOf(p, s.groupId);
-    return { seq, slide: slimSlide(s), label: s.label || g?.name || '', color: g?.color || '#3a3a3a', disabled: !!s.disabled,
+    return { seq, slide: slimSlide(s), label: s.label || g?.name || '', color: g?.color || '', disabled: !!s.disabled,
       live: live.presId === p.id && live.slideId === s.id && live.slideOn, cued: ui.cue?.presId === p.id && ui.cue.seq === seq };
   }) : [];
   const mediaRow = m => ({ id: m.id, name: m.name, type: m.type, folder: m.folder || '', thumb: m.type === 'video' ? m.thumb || null : null, css: m.type === 'color' ? m.css : null,
@@ -50,7 +50,7 @@ function operatorState() {
     audio: data.audio.map(a => ({ id: a.id, name: a.name, folder: a.folder || '', playing: live.audioId === a.id && !audio.paused })),
     props: data.props.map(x => ({ id: x.id, name: x.name, on: live.props.includes(x.id) })),
     messages: data.messages.map(m => ({ id: m.id, name: m.name, text: m.text, on: live.message?.id === m.id, fields: [...m.text.matchAll(/\{([^{}]+)\}/g)].map(x => x[1]).filter(k => !TOKEN_RE.test('{' + k + '}')) })),
-    timers: data.timers.map(t => ({ id: t.id, ...timerText(t) })),
+    timers: data.timers.map(t => ({ id: t.id, on: live.timerId === t.id, ...timerText(t) })),
     presenters: (data.presenters || []).map(x => ({ id: x.id, name: x.name, presName: data.presentations[x.presId]?.name || '', connected: (presenterClients[x.id] || 0) > 0 })),
     // What the stage display needs (text only — no media).
     stage: { slide: ls && live.slideOn ? slimSlide(ls) : null, timers: payload.timers, output: payload.output,
@@ -168,7 +168,7 @@ function sendRemoteState() {
   }, 120);
 }
 // Timers tick, so phones get a fresh state every second while any timer runs.
-setInterval(() => { if (data?.timers?.some(t => t.running) || (typeof liveSlideVideoList === 'function' && liveSlideVideoList().some(v => !v.paused))) sendRemoteState(); }, 1000);
+setInterval(() => { if (data?.timers?.some(t => t.running) || (data && typeof liveSlideVideoList === 'function' && liveSlideVideoList().some(v => !v.paused))) sendRemoteState(); }, 1000);
 
 // ---------- Commands from the operator's phone ----------
 function onRemoteCommand(c) {
@@ -202,7 +202,7 @@ function onRemoteCommand(c) {
     }
     case 'timer': {
       const t = data.timers.find(x => x.id === c.id); if (!t) return;
-      return c.action === 'reset' ? timerReset(t) : t.running ? timerStop(t) : timerStart(t);
+      return c.action === 'show' ? showTimer(t.id) : c.action === 'reset' ? timerReset(t) : t.running ? timerStop(t) : timerStart(t);
     }
     case 'presenterMsg': return sendPresenterMessage(c.id, c.text);
     case 'stageMsg': live.stageMsg = c.text; live.stageMsgOn = c.on; return broadcast();
@@ -361,5 +361,5 @@ function drawPresenters() {
     data.presenters.push({ id: uid(), name: 'Speaker ' + (data.presenters.length + 1), presId: ui.presId || null, code: newCode(), gen: 1 });
     commit(); sendRemoteState(); drawPresenters();
     setTimeout(() => { const ins = $$('.pr-name', body); ins[ins.length - 1]?.select(); }, 30);
-  } }, '+ Add Presenter'));
+  } }, icon('plus'), 'Add Presenter'));
 }

@@ -327,12 +327,12 @@ function openKirtanSearch() {
     const have = (await savedKirtanKeys()).size, total = catalogue?.items?.length || 0;
     const size = await lumen.kirtanCacheSize().catch(() => 0);
     offlineLine.textContent = kirtanSync.running
-      ? `Saving kirtans for use without internet… ${kirtanSync.done.toLocaleString()} / ${kirtanSync.total.toLocaleString()}`
-      : total ? (have - (have > total ? 1 : 0) >= total ? `✓ All ${total.toLocaleString()} kirtans saved for use without internet (${(size / 1e6).toFixed(1)} MB)` : `${Math.min(have, total).toLocaleString()} of ${total.toLocaleString()} kirtans saved for use without internet. The rest save when there’s internet`) : '';
+      ? `Saving kirtans for use without internet… ${kirtanSync.done.toLocaleString()} of ${kirtanSync.total.toLocaleString()}`
+      : total ? (have - (have > total ? 1 : 0) >= total ? `All ${total.toLocaleString()} kirtans saved for use without internet (${(size / 1e6).toFixed(1)} MB)` : `${Math.min(have, total).toLocaleString()} of ${total.toLocaleString()} kirtans saved for use without internet. The rest save when there’s internet`) : '';
   };
   kirtanSync.listeners.add(drawOffline); setTimeout(drawOffline, 50);
   // Refresh: download the list again now, to pick up kirtans added to anirdesh.com since the last time.
-  const refreshBtn = h('button', { class: 'small-btn', title: 'Get the newest kirtans from anirdesh.com' }, '↻ Refresh');
+  const refreshBtn = h('button', { class: 'small-btn', title: 'Get the newest kirtans from anirdesh.com' }, icon('refresh'), 'Refresh');
   refreshBtn.onclick = async () => {
     const before = new Set((catalogue?.items || []).map(x => x.key));
     refreshBtn.disabled = true; refreshBtn.textContent = 'Refreshing…';
@@ -345,7 +345,7 @@ function openKirtanSearch() {
       drawLetters(); run();
       syncKirtans(); // save the new ones for offline use
     } catch (e) { status.textContent = 'Could not refresh (no internet?): ' + e.message; }
-    finally { refreshBtn.disabled = false; refreshBtn.textContent = '↻ Refresh'; }
+    finally { refreshBtn.disabled = false; refreshBtn.replaceChildren(icon('refresh'), 'Refresh'); }
   };
   const per = h('select', {}, h('option', { value: '1' }, '1 line per slide'), h('option', { value: '2' }, '2 lines per slide'));
   per.value = String(data.settings.kirtanPerSlide || 1);
@@ -406,7 +406,7 @@ async function openYouTube(preset) {
   // Several links at once (one per line), videos or whole playlists. A playlist goes into its own bin folder.
   const links = h('textarea', { rows: 3, class: 'yt-links', placeholder: 'Paste one or more YouTube links (one per line). Videos or playlists.' });
   const fetchBtn = h('button', { class: 'small-btn' }, 'Look Up');
-  const refreshBtn = h('button', { class: 'small-btn', title: 'Update the YouTube downloader to the newest version (fixes videos that won’t look up or download), then look the links up again' }, '↻ Refresh');
+  const refreshBtn = h('button', { class: 'small-btn', title: 'Update the YouTube downloader to the newest version (fixes videos that won’t look up or download), then look the links up again' }, icon('refresh'), 'Refresh');
   refreshBtn.onclick = async () => {
     refreshBtn.disabled = true; refreshBtn.textContent = 'Updating…';
     try {
@@ -418,7 +418,7 @@ async function openYouTube(preset) {
       items.filter(it => it.error).forEach(it => { items.splice(items.indexOf(it), 1); it.el.remove(); });
       await lookUp();
     } catch (e) { toast('Could not update (no internet?): ' + e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')); }
-    finally { refreshBtn.disabled = false; refreshBtn.textContent = '↻ Refresh'; }
+    finally { refreshBtn.disabled = false; refreshBtn.replaceChildren(icon('refresh'), 'Refresh'); }
   };
   const listEl = h('div', { class: 'yt-list' });
   const kindSeg = h('div', { class: 'toggle-group yt-kind' });
@@ -521,7 +521,7 @@ async function openYouTube(preset) {
       try {
         it.meta = await lumen.ytInfo(url);
         if (it.meta.live) throw new Error('Live streams can’t be downloaded');
-      } catch (e) { it.meta = null; it.error = cleanErr(e) + '. If it plays on YouTube, press ↻ Refresh to update the downloader.'; }
+      } catch (e) { it.meta = null; it.error = cleanErr(e) + '. If it plays on YouTube, press Refresh to update the downloader.'; }
       drawItem(it); refreshForm();
     }));
   }

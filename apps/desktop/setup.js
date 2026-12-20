@@ -27,7 +27,7 @@ async function runSetup() {
   };
   const pages = [
     () => [h('h2', {}, 'Welcome to PragatStage'),
-      h('p', {}, 'A few quick choices and you’re ready for the program. Everything here can be changed later in Settings.'),
+      h('p', {}, 'A few quick choices and you’re ready for the programme. Everything here can be changed later in Settings.'),
       h('ul', { class: 'setup-list' }, h('li', {}, 'Which screen is the projector'), h('li', {}, 'How kirtan alphas look'), h('li', {}, 'Your logo for Clear to Logo'), h('li', {}, 'YouTube downloads'))],
     () => {
       const res = pick.audience != null ? screens.find(s => s.id === pick.audience) : null;
@@ -72,7 +72,7 @@ async function runSetup() {
       });
       return [h('h2', {}, 'YouTube downloads'), h('p', { class: 'hint-text' }, 'PragatStage can download backgrounds and audio from YouTube. It uses two free tools; install them now or later from the YouTube window.'), box];
     },
-    () => [h('h2', {}, 'All set'), h('p', {}, 'Press ⌘K to find a kirtan, and use the Project button to save or export your program.'),
+    () => [h('h2', {}, 'All set'), h('p', {}, 'Press ⌘K to find a kirtan, and use the Project button to save or export your programme.'),
       h('ul', { class: 'setup-list' },
         h('li', {}, 'Audience: ' + (screens.find(s => s.id === pick.audience)?.label || 'choose later')),
         h('li', {}, 'Stage display: ' + (screens.find(s => s.id === pick.stage)?.label || 'none')),
