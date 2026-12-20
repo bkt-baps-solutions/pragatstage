@@ -180,9 +180,8 @@ function tplPull(s) {
   for (const e of s.elements) if (e.tplEl && e.type === 'text') tplPut(s.tpl.v, e.tplEl, e.text);
   tplBuild(s);
 }
-// The words' font is packed with the app, so it's always waited for. The headings' comes from the internet, so not for long.
-const tplLoad = f => document.fonts.load(f, 'Jay').catch(() => {});
-const tplFonts = () => Promise.all([tplLoad(tplFont(TPL_SANS, 60)), tplLoad(tplFont({ ...TPL_SANS, weight: 600 }, 60)), Promise.race([tplLoad(tplFont(TPL_SERIF, 60)), new Promise(r => setTimeout(r, 2500))])]);
+// Packed with the app (vendor/fonts), so they work with no internet at the venue.
+const tplFonts = () => Promise.all([tplFont(TPL_SERIF, 60), tplFont(TPL_SANS, 60), tplFont({ ...TPL_SANS, weight: 600 }, 60)].map(f => document.fonts.load(f, 'Jay').catch(() => {})));
 addEventListener('load', () => tplFonts(), { once: true }); // once the app is up, so they're ready before anyone opens Templates
 function tplSlide(id, { set = 'teal', centre = 'uk-europe', clean = false, n = null, align = null, label = null } = {}) {
   const def = TEMPLATES[id], v = clone(def.v);

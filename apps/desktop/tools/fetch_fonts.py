@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Download the fonts PragatStage's lyric alphas use (all SIL Open Font License) into vendor/fonts/,
-so alphas render the same with no internet at the venue.
+"""Download the fonts PragatStage's lyric alphas and template slides use (all SIL Open Font License) into vendor/fonts/,
+so they render the same with no internet at the venue.
 
 Usage:  python3 -I tools/fetch_fonts.py
 """
