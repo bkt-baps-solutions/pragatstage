@@ -70,7 +70,7 @@ function binAnnounce(body) {
   if (thumb) mediaSrc(a.image).then(u => { if (u) thumb.src = u; });
   const imageRow = h('div', { class: 'an-image-row' },
     h('button', { class: 'small-btn', onclick: chooseAnnounceImage }, a.image ? 'Change Image…' : '+ Image…'),
-    thumb, a.image ? h('span', { class: 'an-image-name', title: a.image.name }, a.image.name + (a.image.alpha ? ' · transparent' : '')) : h('span', { class: 'hint-text' }, 'Optional — a photo, or a PNG icon or logo'),
+    thumb, a.image ? h('span', { class: 'an-image-name', title: a.image.name }, a.image.name + (a.image.alpha ? ' · transparent' : '')) : h('span', { class: 'hint-text' }, 'Optional: a photo, or a PNG icon or logo'),
     a.image ? h('button', { class: 'icon-btn', html: I.trash, title: 'Remove the image', onclick: () => setAnnounce('image', null) }) : null);
   const left = h('div', { class: 'cm-col an-edit' },
     h('div', { class: 'cm-row' }, h('label', {}, 'Announcement')),

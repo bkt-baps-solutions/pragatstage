@@ -472,7 +472,7 @@ function openThemes() {
       commit(); close(); openThemes();
     });
   };
-  const close = openModal('Themes' + (p ? ' — click to apply to “' + p.name + '”' : ''), grid, [
+  const close = openModal('Themes' + (p ? ': click to apply to “' + p.name + '”' : ''), grid, [
     { label: 'Close', onClick: () => close() },
     { label: 'Save Selected Slide as Theme…', onClick: saveCur },
   ], { wide: true });
@@ -515,7 +515,7 @@ function openSettings() {
     const status = h('div', { class: 'hint-text' });
     quietRow.append(h('div', { class: 'set-sec' }, h('h4', {}, 'Notifications'), h('label', { class: 'bar-field chk' }, c, 'Silence notifications while an Audience screen is open'), status));
     if (/Mac/.test(navigator.platform)) lumen.quietReady().then(ok => status.append(ok
-      ? '✓ Ready — PragatStage turns on Do Not Disturb when an Audience screen opens and turns it off when the last one closes. Only notifications are silenced; the show’s own sound is not.'
+      ? '✓ Ready. PragatStage turns on Do Not Disturb when an Audience screen opens and turns it off when the last one closes. Only notifications are silenced; the show’s own sound is not.'
       : h('span', {}, 'One-time setup: macOS only lets PragatStage do this through two Shortcuts. In the Shortcuts app make a shortcut named “PragatStage Focus On” with the action Set Focus › Do Not Disturb › Turn On, and one named “PragatStage Focus Off” with Turn Off. ',
         h('button', { class: 'small-btn', onclick: () => lumen.quietSetup() }, 'Open Shortcuts'))));
     else status.append('Windows doesn’t let apps switch on Do Not Disturb. Turn it on automatically instead: Settings › System › Notifications › Turn on do not disturb automatically › “When using an app in full-screen mode” (the Audience screen is full screen).');
@@ -525,7 +525,7 @@ function openSettings() {
   const dur = h('input', { type: 'number', min: '0', max: '5', step: '0.1' }); dur.value = st.transDur;
   dur.onchange = () => { st.transDur = clamp(parseFloat(dur.value) || 0, 0, 5); commit(); };
   const o = st.output || { w: 1920, h: 1080 };
-  const preset = h('select', {}, OUTPUT_PRESETS.map(([w, hh, l]) => h('option', { value: `${w}x${hh}`, selected: o.w === w && o.h === hh }, `${l} — ${w} × ${hh}`)),
+  const preset = h('select', {}, OUTPUT_PRESETS.map(([w, hh, l]) => h('option', { value: `${w}x${hh}`, selected: o.w === w && o.h === hh }, `${l} · ${w} × ${hh}`)),
     h('option', { value: 'custom', selected: !OUTPUT_PRESETS.some(([w, hh]) => o.w === w && o.h === hh) }, 'Custom…'));
   const ow = h('input', { type: 'number', min: '320', max: '8192', step: '1' }), oh = h('input', { type: 'number', min: '240', max: '8192', step: '1' });
   ow.value = o.w; oh.value = o.h;
@@ -541,10 +541,10 @@ function openSettings() {
     const btn = h('button', { class: 'small-btn', onclick: () => { close(); checkForUpdate({ manual: true }); } }, 'Check for Updates');
     updRow.append(sec('Updates', h('div', { class: 'irow' }, h('label', {}, 'PragatStage'), h('div', { class: 'inline' }, btn, status))));
     lumen.checkUpdate().then(u => {
-      if (!u) { status.textContent = 'Couldn’t check — is this computer online?'; return; }
+      if (!u) { status.textContent = 'Couldn’t check. Is this computer online?'; return; }
       if (u.latest && newerVersion(u.latest, u.current)) { status.textContent = `You have ${u.current} · PragatStage ${u.latest} is available`; btn.textContent = 'Update Now…'; btn.classList.add('primary'); }
       else status.textContent = `You have the newest version (${u.current})`;
-    }).catch(() => { status.textContent = 'Couldn’t check — is this computer online?'; });
+    }).catch(() => { status.textContent = 'Couldn’t check. Is this computer online?'; });
   }
   const body = h('div', { class: 'form settings' },
     updRow,
@@ -555,7 +555,7 @@ function openSettings() {
     sec('Screen Test',
       h('div', { class: 'irow' }, h('label', {}, 'Test pattern'), h('div', { class: 'inline' },
         h('button', { class: 'small-btn' + (live.testPattern ? ' on' : ''), onclick: e => { testPattern(!live.testPattern); e.target.textContent = live.testPattern ? 'Hide Test Pattern' : 'Show Test Pattern'; e.target.classList.toggle('on', live.testPattern); } }, live.testPattern ? 'Hide Test Pattern' : 'Show Test Pattern'))),
-      h('div', { class: 'hint-text' }, 'Fills every Audience screen with a grid, circle, corner marks and colour bars — for lining up a projector (keystone, focus, edges). The grid squares and circle should look square and round; all four corner marks should be visible.')),
+      h('div', { class: 'hint-text' }, 'Fills every Audience screen with a grid, circle, corner marks and colour bars, for lining up a projector (keystone, focus, edges). The grid squares and circle should look square and round; all four corner marks should be visible.')),
     sec('Logo',
       h('div', { class: 'irow' }, h('label', {}, 'Clear to Logo'), h('div', { class: 'inline' }, h('button', { class: 'small-btn', onclick: () => { close(); logoDialog(); } }, data.settings.logo ? 'Change Logo…' : 'Upload Logo…'),
         h('span', { class: 'hint-text' }, data.settings.logo ? data.settings.logo.name || 'Logo set' : 'No logo yet')))),

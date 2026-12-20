@@ -602,7 +602,7 @@ function mediaNode(m, opts = {}) {
     d.append(v);
     let gone = false;
     LiveInputs.acquire(m).then(s => { if (!gone) { v.srcObject = s; v.play().catch(() => {}); } })
-      .catch(err => d.append(h('div', { class: 'input-err' }, 'Camera unavailable — ' + (err.name === 'NotAllowedError' ? 'allow camera access for this page' : err.name === 'OverconstrainedError' || err.name === 'NotFoundError' ? 'is it plugged in?' : err.message))));
+      .catch(err => d.append(h('div', { class: 'input-err' }, 'Camera unavailable: ' + (err.name === 'NotAllowedError' ? 'allow camera access for this page' : err.name === 'OverconstrainedError' || err.name === 'NotFoundError' ? 'is it plugged in?' : err.message))));
     d._dispose = () => { gone = true; v.srcObject = null; LiveInputs.release(m); };
   } else if (m.type === 'web') {
     if (!play) { d.append(inputPlaceholder(m)); return d; }
@@ -1228,7 +1228,7 @@ class StageView {
 // ---------- Output / Stage window boot ----------
 async function initOutputWindow() {
   document.body.classList.add(VIEW === 'stage' ? 'view-stage' : 'view-output');
-  document.title = VIEW === 'stage' ? 'PragatStage — Stage' : 'PragatStage — Audience';
+  document.title = VIEW === 'stage' ? 'PragatStage Stage' : 'PragatStage Audience';
   await DB.open().catch(() => {});
   loadWebFonts();
   const root = $('#output-root'); root.hidden = false;

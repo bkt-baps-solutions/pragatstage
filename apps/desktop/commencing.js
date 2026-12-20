@@ -116,7 +116,7 @@ function goCommence(msg) {
   clearLayer('all');
   commenceSet().msg = msg; commit();
   showCommence();
-  if (!commenceSet().trackId) toast('Showing the screen — choose a music track in the Commencing tab to play music with it');
+  if (!commenceSet().trackId) toast('Showing the screen. Choose a music track in the Commencing tab to play music with it');
 }
 function setCommence(key, val) {
   commenceSet()[key] = val; commit();
@@ -136,7 +136,7 @@ async function downloadCommenceTrack(url, title) {
   if (!desktopOnly()) return;
   const vid = (/[?&]v=([\w-]{6,20})/.exec(url) || /youtu\.be\/([\w-]{6,20})/.exec(url) || [])[1] || null;
   const have = commenceTracks().find(t => t.source?.youtube && vid && t.source.youtube.includes(vid));
-  if (have) { commenceSet().trackId = have.id; commit(); refreshCommence(); return toast(`“${have.name}” is already downloaded — it’s now the chosen track`); }
+  if (have) { commenceSet().trackId = have.id; commit(); refreshCommence(); return toast(`“${have.name}” is already downloaded, and it’s now the chosen track`); }
   const tools = await lumen.ytCheck().catch(() => null);
   if (!tools?.ytdlp || !tools?.ffmpeg) {
     const close = openModal('YouTube Downloads', toolsInstallBox(() => { close(); downloadCommenceTrack(url, title); }), [{ label: 'Close', onClick: () => close() }]);
@@ -170,7 +170,7 @@ async function addCommenceFile() {
 // Search YouTube by words (or paste a link), then download a result.
 function commenceSearch() {
   if (!desktopOnly()) return;
-  const q = h('input', { type: 'search', class: 'cm-search-q', placeholder: 'Search YouTube, e.g. “BAPS instrumental” — or paste a link' });
+  const q = h('input', { type: 'search', class: 'cm-search-q', placeholder: 'Search YouTube, e.g. “BAPS instrumental”, or paste a link' });
   const go = h('button', { class: 'small-btn primary' }, 'Search');
   const list = h('div', { class: 'cm-results' }, h('div', { class: 'hint-text' }, 'Results appear here.'));
   const run = async () => {
@@ -181,7 +181,7 @@ function commenceSearch() {
     go.disabled = true; go.textContent = 'Searching…'; clearNode(list);
     try {
       const res = await lumen.ytSearch(text);
-      if (!res.length) list.append(h('div', { class: 'hint-text' }, 'Nothing found — try other words.'));
+      if (!res.length) list.append(h('div', { class: 'hint-text' }, 'Nothing found. Try other words.'));
       for (const r of res) list.append(h('div', { class: 'cm-result' },
         h('img', { src: `https://i.ytimg.com/vi/${r.id}/mqdefault.jpg`, alt: '' }),
         h('div', { class: 'cm-rtext' }, h('div', { class: 'cm-rtitle' }, r.title), h('div', { class: 'hint-text' }, [r.uploader, r.duration ? fmtClock(r.duration) : ''].filter(Boolean).join(' · '))),
@@ -240,7 +240,7 @@ function binCommence(body) {
       h('button', { class: 'small-btn', onclick: commenceSearch }, icon('youtube'), ' Search YouTube'),
       h('button', { class: 'small-btn', onclick: addCommenceFile }, '+ Your Own File')),
     rows,
-    tracks.length || COMMENCE_SUGGESTED.length ? null : h('div', { class: 'hint-text' }, 'No music yet — search YouTube or add your own file.'),
+    tracks.length || COMMENCE_SUGGESTED.length ? null : h('div', { class: 'hint-text' }, 'No music yet. Search YouTube or add your own file.'),
     h('div', { class: 'cm-row' },
       h('button', { class: 'small-btn' + (playing ? ' on' : ''), disabled: !c.trackId, onclick: () => (playing ? stopCommenceMusic(1.5) : startCommenceMusic()) }, playing ? '■ Stop Music' : '▶ Play Music'),
       h('label', { class: 'bar-field cm-vol', title: 'Music volume (starts low so it stays in the background)' }, icon('audio'), vol, volText),

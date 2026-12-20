@@ -169,7 +169,7 @@ async function openBackups() {
         } catch (e) { toast('Could not restore: ' + e.message); }
       } }, 'Restore'))));
   }
-  const body = h('div', {}, list.length ? tb : h('div', { class: 'ks-empty' }, 'No backups yet — PragatStage saves one every 10 minutes while you work.'),
+  const body = h('div', {}, list.length ? tb : h('div', { class: 'ks-empty' }, 'No backups yet. PragatStage saves one every 10 minutes while you work.'),
     h('p', { class: 'hint-text' }, 'Restoring replaces the library with that copy. Your current library is backed up first, and Undo works.'));
   const close = openModal('Restore from Backup', body, [{ label: 'Show Folder', onClick: () => lumen.reveal('backups') }, { label: 'Close', primary: true, onClick: () => close() }], { wide: true });
 }

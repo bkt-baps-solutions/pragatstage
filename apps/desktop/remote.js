@@ -46,7 +46,7 @@ function login(err = '') {
   let digits = '';
   const show = h('div', { class: 'r-pin' });
   const msg = h('div', { class: 'r-err' }, err);
-  const draw = () => { show.textContent = digits ? '●'.repeat(digits.length) : '— — — — — —'; show.classList.toggle('is-empty', !digits); };
+  const draw = () => { show.textContent = digits ? '●'.repeat(digits.length) : '○ ○ ○ ○ ○ ○'; show.classList.toggle('is-empty', !digits); };
   const go = async () => {
     if (digits.length < 4) { msg.textContent = 'Enter the PIN'; return; }
     msg.textContent = 'Connecting…';
@@ -80,7 +80,7 @@ function connect() {
   es.onerror = () => {
     dot('bad');
     if (ONLINE) return fetch(api('time'), { cache: 'no-store' }).then(r => r.status === 401 && gone()).catch(() => {});
-    post('api/cmd', '{}').then(r => r.status === 401 && login('PragatStage restarted — enter the PIN again')).catch(() => {});
+    post('api/cmd', '{}').then(r => r.status === 401 && login('PragatStage restarted. Enter the PIN again')).catch(() => {});
   };
 }
 // The operator made a new online stage link, so this one no longer works.
@@ -204,9 +204,9 @@ function drawControls(el) {
 // ---------- Tabs ----------
 function drawSlides(el) {
   const s = state || {};
-  if (!s.pres) { el.append(h('div', { class: 'r-empty' }, 'No presentation open — pick one in Library.')); return; }
+  if (!s.pres) { el.append(h('div', { class: 'r-empty' }, 'No presentation open. Pick one in Library.')); return; }
   el.append(h('div', { class: 'r-sec' }, s.pres.name));
-  if (s.livePres) el.append(h('button', { class: 'r-chip', onclick: () => cmd('openPres', { id: s.livePres.id }) }, '● Live: ' + s.livePres.name + ' — open'));
+  if (s.livePres) el.append(h('button', { class: 'r-chip', onclick: () => cmd('openPres', { id: s.livePres.id }) }, '● Live: ' + s.livePres.name + ' (open)'));
   const grid = h('div', { class: 'r-grid' });
   // Empty tiles; syncSlides draws each picture once and keeps the live/cued outlines current.
   for (const sl of s.pres.slides) grid.append(h('button', { class: 'r-tile', 'data-seq': sl.seq, onclick: () => cmd('goto', { seq: sl.seq }) }));

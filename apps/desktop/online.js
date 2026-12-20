@@ -223,7 +223,7 @@ function kirtanPresentation(k, { perSlide = 1, titleSlide = false } = {}) {
 
 function openKirtanSearch() {
   if (!desktopOnly()) return;
-  const q = h('input', { type: 'search', placeholder: 'Search all kirtans and dhuns — e.g. “Swāmī”, “Ghanshyam”, “Bolo”' });
+  const q = h('input', { type: 'search', placeholder: 'Search all kirtans and dhuns, e.g. “Swāmī”, “Ghanshyam”, “Bolo”' });
   const what = h('select', {}, h('option', { value: 'title' }, 'Title'), h('option', { value: 'lyrics' }, 'Lyrics'));
   const list = h('div', { class: 'ks-results' });
   const letterBar = h('div', { class: 'ks-letters' });
@@ -311,7 +311,7 @@ function openKirtanSearch() {
   }
   let t;
   q.oninput = () => { clearTimeout(t); t = setTimeout(run, what.value === 'lyrics' ? 450 : 120); };
-  what.onchange = () => { q.placeholder = what.value === 'lyrics' ? 'Words from the lyrics (at least 3 letters)' : 'Search all kirtans and dhuns — e.g. “Swāmī”, “Ghanshyam”, “Bolo”'; run(); };
+  what.onchange = () => { q.placeholder = what.value === 'lyrics' ? 'Words from the lyrics (at least 3 letters)' : 'Search all kirtans and dhuns, e.g. “Swāmī”, “Ghanshyam”, “Bolo”'; run(); };
   q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); clearTimeout(t); run(); } };
   dhunList().then(d => { dhuns = d; if (state.mode === 'recent') drawList(); }).catch(() => {});
   if (!catalogueFresh()) status.textContent = 'Loading the list of every kirtan on anirdesh.com…';
@@ -328,7 +328,7 @@ function openKirtanSearch() {
     const size = await lumen.kirtanCacheSize().catch(() => 0);
     offlineLine.textContent = kirtanSync.running
       ? `Saving kirtans for use without internet… ${kirtanSync.done.toLocaleString()} / ${kirtanSync.total.toLocaleString()}`
-      : total ? (have - (have > total ? 1 : 0) >= total ? `✓ All ${total.toLocaleString()} kirtans saved for use without internet (${(size / 1e6).toFixed(1)} MB)` : `${Math.min(have, total).toLocaleString()} of ${total.toLocaleString()} kirtans saved for use without internet — the rest save when there’s internet`) : '';
+      : total ? (have - (have > total ? 1 : 0) >= total ? `✓ All ${total.toLocaleString()} kirtans saved for use without internet (${(size / 1e6).toFixed(1)} MB)` : `${Math.min(have, total).toLocaleString()} of ${total.toLocaleString()} kirtans saved for use without internet. The rest save when there’s internet`) : '';
   };
   kirtanSync.listeners.add(drawOffline); setTimeout(drawOffline, 50);
   // Refresh: download the list again now, to pick up kirtans added to anirdesh.com since the last time.
@@ -341,7 +341,7 @@ function openKirtanSearch() {
       await loadCatalogue((done, total) => { status.textContent = `Getting the newest list from anirdesh.com… ${done.toLocaleString()} / ${total.toLocaleString()}`; }, true);
       dhuns = await dhunList().catch(() => dhuns);
       const fresh = catalogue.items.filter(x => !before.has(x.key));
-      status.textContent = before.size ? (fresh.length ? `${fresh.length} new kirtan${fresh.length === 1 ? '' : 's'} added: ${fresh.slice(0, 5).map(x => x.titleEn).join(', ')}${fresh.length > 5 ? '…' : ''}` : `Up to date — ${catalogue.items.length.toLocaleString()} kirtans`) : '';
+      status.textContent = before.size ? (fresh.length ? `${fresh.length} new kirtan${fresh.length === 1 ? '' : 's'} added: ${fresh.slice(0, 5).map(x => x.titleEn).join(', ')}${fresh.length > 5 ? '…' : ''}` : `Up to date: ${catalogue.items.length.toLocaleString()} kirtans`) : '';
       drawLetters(); run();
       syncKirtans(); // save the new ones for offline use
     } catch (e) { status.textContent = 'Could not refresh (no internet?): ' + e.message; }
@@ -381,12 +381,12 @@ function openKirtanSearch() {
     commit(); close();
     openPres(p.id, pl?.id || null, plIdx);
     if (goLiveNow) goLive(p.id, 0);
-    toast(`Added “${p.name}” — ${p.slides.length} slides`);
+    toast(`Added “${p.name}” (${p.slides.length} slides)`);
   }
   const body = h('div', { class: 'kirtan-search' },
     h('div', { class: 'ks-left' }, h('div', { class: 'ks-bar' }, q, what, refreshBtn), letterBar, status, list, offlineLine),
     h('div', { class: 'ks-right' }, pane, h('div', { class: 'ks-opts' }, per, h('label', { class: 'bar-field chk' }, titleChk, 'Title slide'), plSel)));
-  const close = openModal('Find Kirtan — anirdesh.com', body, [
+  const close = openModal('Find Kirtan from anirdesh.com', body, [
     { label: 'Close', onClick: () => close() },
     { label: 'Add', onClick: () => add(false) },
     { label: 'Add & Show', primary: true, onClick: () => add(true) },
@@ -404,7 +404,7 @@ const fmtBytes = b => b > 1e9 ? (b / 1e9).toFixed(2) + ' GB' : (b / 1e6).toFixed
 async function openYouTube(preset) {
   if (!desktopOnly()) return;
   // Several links at once (one per line), videos or whole playlists. A playlist goes into its own bin folder.
-  const links = h('textarea', { rows: 3, class: 'yt-links', placeholder: 'Paste YouTube links — one or many (one per line). Videos or playlists.' });
+  const links = h('textarea', { rows: 3, class: 'yt-links', placeholder: 'Paste one or more YouTube links (one per line). Videos or playlists.' });
   const fetchBtn = h('button', { class: 'small-btn' }, 'Look Up');
   const refreshBtn = h('button', { class: 'small-btn', title: 'Update the YouTube downloader to the newest version (fixes videos that won’t look up or download), then look the links up again' }, '↻ Refresh');
   refreshBtn.onclick = async () => {
@@ -521,7 +521,7 @@ async function openYouTube(preset) {
       try {
         it.meta = await lumen.ytInfo(url);
         if (it.meta.live) throw new Error('Live streams can’t be downloaded');
-      } catch (e) { it.meta = null; it.error = cleanErr(e) + ' — if it plays on YouTube, press ↻ Refresh to update the downloader.'; }
+      } catch (e) { it.meta = null; it.error = cleanErr(e) + '. If it plays on YouTube, press ↻ Refresh to update the downloader.'; }
       drawItem(it); refreshForm();
     }));
   }
@@ -572,7 +572,7 @@ async function openYouTube(preset) {
         list.forEach(e => tasks.push({ it, url: e.url, id: e.id, title: e.title, folder }));
       } else tasks.push({ it, url: it.url, id: it.meta.id, title: one ? name.value.trim() || it.meta.title : it.meta.title, folder: binKey === 'audio' ? ui.audioFolder : ui.mediaFolder });
     }
-    if (!tasks.length) { running = false; setBusy(false); drawAll(); refreshForm(); toast('Nothing new to download — those videos are already in the bin'); return; }
+    if (!tasks.length) { running = false; setBusy(false); drawAll(); refreshForm(); toast('Nothing new to download. Those videos are already in the bin'); return; }
     let done = 0, failed = 0, bytes = 0, lastRec = null;
     const total = tasks.length;
     const showOverall = () => { overall.textContent = total > 1 ? `${done + failed} of ${total} done${failed ? ` · ${failed} failed` : ''}` : ''; };
@@ -605,7 +605,7 @@ async function openYouTube(preset) {
     running = false; setBusy(false);
     items.forEach(it => { if (it.busy) { it.busy = false; setRow(it, 0, 'Cancelled'); } drawItem(it); });
     refreshForm();
-    if (stop) { toast(`Stopped — ${done} downloaded`); return; }
+    if (stop) { toast(`Stopped. ${done} downloaded`); return; }
     ui.binTab = kind === 'audio' ? 'audio' : 'media';
     if (ui.mode === 'show') renderBin();
     if (one && lastRec && goLiveChk.checked) kind === 'audio' ? playAudio(lastRec.id) : setMedia(lastRec.id);
@@ -630,7 +630,7 @@ async function openYouTube(preset) {
     h('div', { class: 'irow' }, h('label', {}, 'Download as'), kindSeg),
     h('div', { class: 'irow' }, h('label', {}, 'Quality'), quality),
     nameRow, clipRow, liveRow, overall,
-    h('div', { class: 'hint-text' }, 'Paste several links to download them together. A playlist link downloads every video in it into its own folder in the bin (videos already in that folder are skipped). Only download videos you have the rights to use. You can close this window — downloads keep going.'));
+    h('div', { class: 'hint-text' }, 'Paste several links to download them together. A playlist link downloads every video in it into its own folder in the bin (videos already in that folder are skipped). Only download videos you have the rights to use. You can close this window and downloads keep going.'));
   const close = openModal('Download from YouTube', body, [
     { label: 'Close', onClick: () => close() },
     { label: 'Cancel Downloads', danger: true, onClick: () => { stop = true; active.forEach(j => lumen.ytCancel(j)); } },
@@ -681,7 +681,7 @@ async function toolsSettingsRow() {
   if (!t?.ytdlp || !t?.ffmpeg) { status.textContent = ''; row.append(toolsInstallBox(() => { status.textContent = 'Installed'; })); return row; }
   status.textContent = `yt-dlp ${t.version || ''} · ${t.managed ? 'PragatStage’s own copy' : 'installed on this computer'}`;
   row.append(h('button', { class: 'small-btn', onclick: async e => {
-    if (!t.managed) return toast('This yt-dlp was installed outside PragatStage — update it there (e.g. brew upgrade yt-dlp)');
+    if (!t.managed) return toast('This yt-dlp was installed outside PragatStage. Update it there (e.g. brew upgrade yt-dlp)');
     e.target.disabled = true; e.target.textContent = 'Updating…';
     const r = await lumen.updateTools().catch(err => ({ message: err.message }));
     e.target.disabled = false; e.target.textContent = 'Update yt-dlp';

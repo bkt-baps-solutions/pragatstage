@@ -661,7 +661,7 @@ function presMenu(e, p) {
     p.source?.path ? { label: 'Refresh from PowerPoint', onClick: () => refreshFromPowerPoint(p) } : null,
     { label: 'Add to Playlist', sub: data.playlists.length ? data.playlists.map(pl => ({ label: pl.name, onClick: () => { pl.items.push({ id: uid(), type: 'pres', presId: p.id }); commit(); renderSidebar(); } })) : [{ label: 'No playlists', disabled: true }] },
     { label: 'Apply Theme', sub: data.themes.map(t => ({ label: t.name, onClick: () => { applyTheme(p, t); } })) },
-    p.htmlDeck ? { label: 'Reload HTML Slides', onClick: () => importHtmlDeck(p.htmlDeck.src, p).catch(err => toast('Could not reload: ' + err.message + ' — is the file still at ' + p.htmlDeck.src + '?')) } : null,
+    p.htmlDeck ? { label: 'Reload HTML Slides', onClick: () => importHtmlDeck(p.htmlDeck.src, p).catch(err => toast('Could not reload: ' + err.message + '. Is the file still at ' + p.htmlDeck.src + '?')) } : null,
     p.htmlDeck ? { label: 'Reload HTML Slides From…', onClick: async () => { const src = await lumen.pickDeck(); if (src) importHtmlDeck(src, p).catch(err => toast('Could not reload: ' + err.message)); } } : null,
     '-',
     { label: 'Delete', onClick: () => { deletePres(p); commit(); renderAll(); } },
@@ -704,7 +704,7 @@ async function newPresentation() {
   const v = await ask('New Presentation', [
     { key: 'name', label: 'Name', value: 'Untitled' },
     { key: 'theme', label: 'Theme', type: 'select', value: data.settings.defaultTheme, options: data.themes.map(t => ({ value: t.id, label: t.name })) },
-    { key: 'text', label: 'Lyrics / text — blank line = new slide, [Verse 1] = new group', type: 'textarea', rows: 12, placeholder: '[Verse 1]\nFirst line\nSecond line\n\nNext slide…\n\n[Chorus]\n…' },
+    { key: 'text', label: 'Lyrics / text: blank line = new slide, [Verse 1] = new group', type: 'textarea', rows: 12, placeholder: '[Verse 1]\nFirst line\nSecond line\n\nNext slide…\n\n[Chorus]\n…' },
   ], 'Create');
   if (!v) return;
   const p = makePres(v.name || 'Untitled', v.text, themeById(v.theme));
@@ -742,7 +742,7 @@ function renderPresBar() {
   if (!rb.hidden) lumen.sourceStat(p.source.path).then(st => {
     if (curPres() !== p) return;
     if (!st) { rb.textContent = '↻ PowerPoint file not found'; return; }
-    if (st.mtime > (p.source.mtime || 0) + 1000) { rb.classList.add('changed'); rb.textContent = '↻ Changed in PowerPoint — Refresh'; }
+    if (st.mtime > (p.source.mtime || 0) + 1000) { rb.classList.add('changed'); rb.textContent = '↻ Changed in PowerPoint: Refresh'; }
   }).catch(() => {});
 }
 
@@ -892,7 +892,7 @@ function editGroups(p) {
     body.append(h('div', { style: { color: 'var(--faint)' } }, 'Color · Name · Hotkey. Press a group’s hotkey in Show mode to jump to it.'));
   };
   draw();
-  const close = openModal('Groups — ' + p.name, body, [{ label: 'Done', primary: true, onClick: () => { close(); commit(); renderAll(); } }]);
+  const close = openModal('Groups: ' + p.name, body, [{ label: 'Done', primary: true, onClick: () => { close(); commit(); renderAll(); } }]);
 }
 function markLive() {
   $$('.tile').forEach(t => t.classList.toggle('live', ui.presId === live.presId && t.dataset.sid === live.slideId && live.slideOn));
@@ -979,7 +979,7 @@ async function prepareVideo(m) {
   if (info.alpha) { m.alpha = true; m.overlay = true; }
   if (info.duration) m.dur = info.duration;
   commit(); renderBin();
-  if (info.playable) { if (info.alpha) toast(`${m.name} has transparency — it plays over the background video`); return; }
+  if (info.playable) { if (info.alpha) toast(`${m.name} has transparency, so it plays over the background video`); return; }
   const job = uid();
   converting.set(m.id, 0); convertJobs.set(job, m.id); renderBin();
   const what = info.alpha ? 'transparent video' : (info.codec || 'video').toUpperCase();
@@ -987,7 +987,7 @@ async function prepareVideo(m) {
   try {
     const r = await lumen.convertMedia(m.file, info.alpha, job);
     m.file = r.file; delete m.thumb;
-    toast(info.alpha ? `${m.name} is ready — click it to play it over the background` : `${m.name} is ready`);
+    toast(info.alpha ? `${m.name} is ready. Click it to play it over the background` : `${m.name} is ready`);
   } catch (e) { toast('Could not convert ' + m.name + ': ' + e.message); }
   finally { converting.delete(m.id); convertJobs.delete(job); commit(); renderBin(); broadcast(); }
 }
@@ -1129,7 +1129,7 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 function copyItems(kind, items) {
   if (!items.length) return;
   binClip = { kind, items: items.map(clone) };
-  toast(`Copied ${plural(items.length, 'item')} — open another folder and paste (${desktop && navigator.platform.startsWith('Mac') ? '⌘' : 'Ctrl '}V)`);
+  toast(`Copied ${plural(items.length, 'item')}. Open another folder and paste (${desktop && navigator.platform.startsWith('Mac') ? '⌘' : 'Ctrl '}V)`);
 }
 // Pasting makes new bin entries that use the same files on disk, so nothing takes up extra space.
 async function pasteItems(kind) {
@@ -1321,7 +1321,7 @@ function binMedia(body) {
       m.type === 'web' ? { label: 'Edit URL…', onClick: () => addWebSource(m) } : null,
       m.type === 'video' ? speedMenu(m) : null,
       m.type === 'video' ? { label: 'Mute Sound', checked: !!m.mute, onClick: () => { m.mute = !m.mute; commit(); renderBin(); broadcast(); toast(m.mute ? `“${m.name}” will play with no sound` : `“${m.name}” plays with sound again`); } } : null,
-      m.type === 'video' ? { label: m.cueTo ? 'Loop (off — plays once for its Cue To)' : 'Loop', checked: m.loop !== false && !m.cueTo, onClick: () => { m.loop = m.loop === false; commit(); broadcast(); } } : null,
+      m.type === 'video' ? { label: m.cueTo ? 'Loop (off, plays once for its Cue To)' : 'Loop', checked: m.loop !== false && !m.cueTo, onClick: () => { m.loop = m.loop === false; commit(); broadcast(); } } : null,
       m.type !== 'color' && m.type !== 'web' ? { label: 'Fit', sub: FIT_OPTIONS.filter(([v]) => m.type === 'camera' ? v : true).map(([v, l]) => ({ label: l, checked: (m.fit || '') === v, onClick: () => { m.fit = v; commit(); renderBin(); broadcast(); } })) } : null,
       m.type === 'color' ? { label: 'Animate', checked: !!m.animate, onClick: () => { m.animate = !m.animate; commit(); renderBin(); broadcast(); } } : null,
       miss ? { label: 'Relink…', onClick: relinkDialog } : null,
@@ -1339,7 +1339,7 @@ function binMedia(body) {
   grid.addEventListener('click', e => { if (!e.target.closest('.media-item')) setSel('media', []); });
   body.oncontextmenu = e => binBlankMenu(e, 'media');
   body.append(grid);
-  if (!items.length) body.append(h('div', { class: 'empty', style: { position: 'static', padding: '30px' } }, data.media.length ? 'Nothing matches.' : 'No media yet — import, drop files here, or download from YouTube.'));
+  if (!items.length) body.append(h('div', { class: 'empty', style: { position: 'static', padding: '30px' } }, data.media.length ? 'Nothing matches.' : 'No media yet. Import, drop files here, or download from YouTube.'));
   markBinLive();
 }
 
@@ -1367,7 +1367,7 @@ function trimDialog(m) {
     h('div', { class: 'irow' }, h('label', {}, 'Out (s)'), outI),
     isAudio ? h('div', { class: 'irow' }, h('label', {}, 'Fades (s)'), h('div', { class: 'inline' }, h('span', { class: 'hint-text' }, 'In'), fi, h('span', { class: 'hint-text' }, 'Out'), fo)) : null,
     h('div', { class: 'hint-text' }, isAudio ? 'The track plays from In to Out, fading in and out. Leave fades blank to use the Audio bin’s defaults.' : 'The video plays (and loops) between In and Out.'));
-  const close = openModal('Trim — ' + m.name, body, [
+  const close = openModal('Trim: ' + m.name, body, [
     { label: 'Clear Points', onClick: () => { inI.value = '0'; outI.value = ''; } },
     { label: 'Cancel', onClick: () => { el.pause(); close(); } },
     { label: 'Save', primary: true, onClick: () => {
@@ -1429,7 +1429,7 @@ function binAudio(body) {
   tb.addEventListener('click', e => { if (!e.target.closest('tr[data-aid]')) setSel('audio', []); });
   body.oncontextmenu = e => binBlankMenu(e, 'audio');
   body.append(tb);
-  if (!items.length) body.append(h('div', { class: 'empty', style: { position: 'static', padding: '30px' } }, data.audio.length ? 'Nothing matches.' : 'No audio yet — import, drop audio files here, or download from YouTube.'));
+  if (!items.length) body.append(h('div', { class: 'empty', style: { position: 'static', padding: '30px' } }, data.audio.length ? 'Nothing matches.' : 'No audio yet. Import, drop audio files here, or download from YouTube.'));
   markBinLive();
 }
 function toggleProp(id) {
@@ -1553,7 +1553,7 @@ function binProps(body) {
   markBinLive();
 }
 async function newProp() {
-  const v = await ask('New Prop', [{ key: 'n', label: 'Name', value: 'Prop' }, { key: 't', label: 'Text', value: 'Your text' }, { key: 's', label: 'Style', type: 'select', value: 'l3', options: [{ value: 'l3', label: 'Animated lower third — name & title' }, { value: 'lower', label: 'Lower third (box)' }, { value: 'bug', label: 'Corner bug' }, { value: 'banner', label: 'Top banner' }] }]);
+  const v = await ask('New Prop', [{ key: 'n', label: 'Name', value: 'Prop' }, { key: 't', label: 'Text', value: 'Your text' }, { key: 's', label: 'Style', type: 'select', value: 'l3', options: [{ value: 'l3', label: 'Animated lower third (name & title)' }, { value: 'lower', label: 'Lower third (box)' }, { value: 'bug', label: 'Corner bug' }, { value: 'banner', label: 'Top banner' }] }]);
   if (!v) return;
   if (v.s === 'l3') {
     const pr = { id: uid(), name: v.n || 'Lower Third', kind: 'l3', l3: { name: v.t || 'Speaker Name', title: 'Title', hold: 4, w: 820, accent: '#ffffff' }, elements: [] };
@@ -1607,7 +1607,7 @@ function binTimers(body) {
     let setting;
     if (t.type === 'countdown') { setting = h('input', { type: 'text', title: 'MM:SS or H:MM:SS' }); setting.value = fmtDur(t.duration); setting.onchange = () => { const parts = setting.value.split(':').map(Number).reverse(); t.duration = (parts[0] || 0) + (parts[1] || 0) * 60 + (parts[2] || 0) * 3600; commit(); broadcast(); }; }
     else if (t.type === 'totime') { setting = h('input', { type: 'time' }); setting.value = t.target; setting.onchange = () => { t.target = setting.value; commit(); broadcast(); }; }
-    else setting = h('span', { style: { color: 'var(--faint)' } }, '—');
+    else setting = h('span', { style: { color: 'var(--faint)' } }, 'None');
     tb.append(h('tr', {}, h('td', {}, String(i + 1)), h('td', {}, n), h('td', {}, ty), h('td', { style: { width: '110px' } }, setting),
       h('td', {}, h('span', { class: 'tval', 'data-timer': t.id }, fmtDur(timerValue(t)))),
       h('td', {}, h('span', { class: 'inline', style: { display: 'flex', gap: '4px' } },
@@ -1691,10 +1691,10 @@ async function screenMenu(kind, btn) {
   const here = screens.find(s => s.control), others = screens.filter(s => !s.control);
   const toggle = (id, isOn) => (isOn ? lumen.closeWindow(kind, id) : lumen.openWindow(kind, id));
   const items = [
-    ...others.map((s, i) => { const isOn = on.includes(s.id); return { label: `${s.label || 'Screen ' + (i + 2)} — ${s.width} × ${s.height} · full screen`, checked: isOn, onClick: () => toggle(s.id, isOn) }; }),
-    others.length ? null : { label: 'No other screen — plug in the projector or TV', disabled: true },
+    ...others.map((s, i) => { const isOn = on.includes(s.id); return { label: `${s.label || 'Screen ' + (i + 2)} · ${s.width} × ${s.height} · full screen`, checked: isOn, onClick: () => toggle(s.id, isOn) }; }),
+    others.length ? null : { label: 'No other screen. Plug in the projector or TV', disabled: true },
     '-',
-    here ? (() => { const isOn = on.includes(here.id) || on.includes(null); return { label: 'This screen — in a window', checked: isOn, onClick: () => toggle(on.includes(null) ? null : here.id, isOn) }; })() : null,
+    here ? (() => { const isOn = on.includes(here.id) || on.includes(null); return { label: 'This screen, in a window', checked: isOn, onClick: () => toggle(on.includes(null) ? null : here.id, isOn) }; })() : null,
     on.length ? '-' : null,
     on.length ? { label: on.length > 1 ? `Close All ${what} Screens` : `Close ${what}`, onClick: () => lumen.closeWindow(kind) } : null,
   ];
@@ -1704,7 +1704,7 @@ async function screenMenu(kind, btn) {
 function openWin(kind) {
   if (desktop) return lumen.openWindow(kind === 'stage' ? 'stage' : 'output', null);
   const w = window.open(location.pathname + '?view=' + (kind === 'stage' ? 'stage' : 'output'), 'wp-' + kind, 'width=960,height=560');
-  if (!w) toast('Pop-up blocked — allow pop-ups for this page');
+  if (!w) toast('Pop-up blocked. Allow pop-ups for this page');
 }
 bc.onmessage = e => {
   if (e.data?.type === 'hello') { bcPending = false; broadcast(); }

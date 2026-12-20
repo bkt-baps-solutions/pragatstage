@@ -15,7 +15,7 @@ let updateShownFor = null; // once per launch per version, so it doesn't nag dur
 async function checkForUpdate({ manual = false } = {}) {
   if (!desktop || !lumen.checkUpdate) return;
   const u = await lumen.checkUpdate().catch(() => null);
-  if (!u) { if (manual) toast('Couldn’t check for updates — is this computer online?'); return; }
+  if (!u) { if (manual) toast('Couldn’t check for updates. Is this computer online?'); return; }
   if (!u.latest || !newerVersion(u.latest, u.current)) { if (manual) toast(`You have the newest PragatStage (${u.current})`); return; }
   if (!manual && (data.settings.skipVersion === u.latest || updateShownFor === u.latest)) return;
   updateShownFor = u.latest;
@@ -25,7 +25,7 @@ async function checkForUpdate({ manual = false } = {}) {
       h('div', { class: 'upd-title' }, `PragatStage ${u.latest} is available`),
       h('div', { class: 'hint-text' }, `You have ${u.current}${u.date ? ' · released ' + u.date : ''}`))),
     h('div', { class: 'upd-what' }, 'What’s new'), what,
-    h('div', { class: 'hint-text' }, 'Update Now downloads it, replaces this version and restarts PragatStage — about a minute. Your presentations, playlists and settings stay as they are.'));
+    h('div', { class: 'hint-text' }, 'Update Now downloads it, replaces this version and restarts PragatStage. It takes about a minute. Your presentations, playlists and settings stay as they are.'));
   // PragatStage updates itself where it can (installed in Applications / Program Files); otherwise it opens the download.
   const can = await lumen.canSelfUpdate?.().catch(() => false);
   const prog = h('div', { class: 'yt-progress', hidden: true }, h('div', { class: 'yt-bar' }, h('i')), h('div', { class: 'yt-ptext' }));
@@ -47,7 +47,7 @@ async function checkForUpdate({ manual = false } = {}) {
       setTimeout(() => lumen.installUpdate(), 600);
     } catch (e) {
       busy = false; $$('.modal-foot button', back).forEach(b => (b.disabled = false));
-      txt.textContent = 'Couldn’t update: ' + String(e.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '') + ' — you can try again, or download it.';
+      txt.textContent = 'Couldn’t update: ' + String(e.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '') + '. You can try again, or download it.';
       bar.style.width = '0%';
     }
   };

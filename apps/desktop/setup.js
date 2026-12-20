@@ -38,7 +38,7 @@ async function runSetup() {
       };
       const match = h('input', { type: 'checkbox' }); match.checked = pick.matchRes; match.onchange = () => (pick.matchRes = match.checked);
       return [h('h2', {}, 'Screens'),
-        h('p', { class: 'hint-text' }, screens.length < 2 ? 'Only one screen is connected right now. Plug in the projector and press Refresh, or carry on — the Audience window can be dragged to it later.' : 'Pick the projector for the Audience output. A stage monitor is optional.'),
+        h('p', { class: 'hint-text' }, screens.length < 2 ? 'Only one screen is connected right now. Plug in the projector and press Refresh, or carry on. The Audience window can be dragged to it later.' : 'Pick the projector for the Audience output. A stage monitor is optional.'),
         h('div', { class: 'setup-sub' }, 'Audience (projector)'), h('div', { class: 'screen-row' }, screens.map(s => screenCard(s, 'audience'))),
         h('div', { class: 'setup-sub' }, 'Stage display (optional)'), h('div', { class: 'screen-row' }, screens.map(s => screenCard(s, 'stage'))),
         h('div', { class: 'inline setup-actions' }, tp, h('button', { class: 'small-btn', onclick: async () => { screens = await lumen.screens(); draw(); } }, 'Refresh')),
@@ -55,20 +55,20 @@ async function runSetup() {
         card.onclick = () => { pick.theme = t.id; draw(); };
         grid.append(card);
       }
-      const bg = h('select', {}, h('option', { value: '' }, 'None — keep whatever background is live'),
+      const bg = h('select', {}, h('option', { value: '' }, 'None: keep whatever background is live'),
         data.media.filter(m => ['color', 'video', 'image'].includes(m.type)).map(m => h('option', { value: m.id, selected: m.id === pick.bg }, m.name)));
       bg.onchange = () => { pick.bg = bg.value || null; draw(); };
       return [h('h2', {}, 'Kirtan look'), h('p', { class: 'hint-text' }, 'New kirtans use this style. “Kirtan Alpha” shows the Gujarati line over the English one.'),
         grid, h('div', { class: 'irow' }, h('label', {}, 'Background'), bg)];
     },
-    () => [h('h2', {}, 'Logo'), h('p', {}, 'Clear to Logo (F7) clears the lyrics and shows your logo — handy between kirtans.'),
+    () => [h('h2', {}, 'Logo'), h('p', {}, 'Clear to Logo (F7) clears the lyrics and shows your logo, which is handy between kirtans.'),
       h('div', { class: 'inline' }, h('button', { class: 'small-btn primary', onclick: () => logoDialog() }, data.settings.logo ? 'Change Logo…' : 'Upload Logo…'),
         h('span', { class: 'hint-text' }, data.settings.logo ? data.settings.logo.name || 'Logo set' : 'You can skip this'))],
     () => {
       const box = h('div', {}, h('div', { class: 'hint-text' }, 'Checking…'));
       lumen.ytCheck().then(t => {
         box.innerHTML = '';
-        box.append(t?.ytdlp && t?.ffmpeg ? h('p', {}, `✓ Ready — yt-dlp ${t.version || ''}${t.managed ? ' (PragatStage keeps it up to date)' : ''}`) : toolsInstallBox(() => draw()));
+        box.append(t?.ytdlp && t?.ffmpeg ? h('p', {}, `✓ Ready: yt-dlp ${t.version || ''}${t.managed ? ' (PragatStage keeps it up to date)' : ''}`) : toolsInstallBox(() => draw()));
       });
       return [h('h2', {}, 'YouTube downloads'), h('p', { class: 'hint-text' }, 'PragatStage can download backgrounds and audio from YouTube. It uses two free tools; install them now or later from the YouTube window.'), box];
     },

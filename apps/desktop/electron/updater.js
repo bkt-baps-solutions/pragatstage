@@ -80,7 +80,7 @@ async function prepare(send) {
   const file = path.join(dir, process.platform === 'win32' ? 'Lumen-Setup.exe' : 'Lumen.zip');
   send({ stage: 'download', pct: 0 });
   const sum = await download(item.url, file, pct => send({ stage: 'download', pct }));
-  if (sum !== item.sha256) throw new Error('The download was damaged — please try again');
+  if (sum !== item.sha256) throw new Error('The download was damaged. Please try again');
   if (process.platform === 'win32') { ready = { version: u.version, kind: 'win', file }; return { ready: true, version: u.version }; }
   send({ stage: 'unpack' });
   await run('/usr/bin/ditto', ['-x', '-k', file, dir]);

@@ -45,7 +45,7 @@ async function refreshFromPowerPoint(p) {
   const b = busy('Refreshing ' + p.name + ' from PowerPoint…');
   try {
     const r = await lumen.sourceRead(p.source.path).catch(() => null);
-    if (!r) return toast(`Can’t find “${p.source.path.split('/').pop()}” — has it been moved, renamed or deleted? Import it again.`);
+    if (!r) return toast(`Can’t find “${p.source.path.split('/').pop()}”. Has it been moved, renamed or deleted? Import it again.`);
     b.done();
     await importPptx(new File([r.data], r.name), { into: p, source: p.source.path, mtime: r.mtime });
   } finally { b.done(); }
@@ -195,10 +195,10 @@ function psdTextEl(l, box, s, opacity) {
 async function importPsd(file, defMode = 'layers') {
   const v = await ask(`Import “${file.name}”`, [
     { key: 'mode', label: 'Import as', type: 'select', value: defMode, options: [
-      { value: 'layers', label: 'New presentation — each layer can be moved and edited' },
-      { value: 'flat', label: 'New presentation — one flattened picture' },
-      { value: 'prop', label: 'Prop (overlay such as a lower third) — layers kept' },
-      { value: 'media', label: 'Media bin — flattened background' },
+      { value: 'layers', label: 'New presentation: each layer can be moved and edited' },
+      { value: 'flat', label: 'New presentation: one flattened picture' },
+      { value: 'prop', label: 'Prop (overlay such as a lower third), layers kept' },
+      { value: 'media', label: 'Media bin: flattened background' },
     ] },
     { key: 'text', label: 'Photoshop text layers', type: 'select', value: 'text', options: [
       { value: 'text', label: 'Make them editable text' },
@@ -254,7 +254,7 @@ async function importPsd(file, defMode = 'layers') {
       addImportedPres(name, [blankSlide(els, { bg: '#000000' })], 'Photoshop');
       toast(`Imported ${els.length} layers from ${file.name}`);
     }
-    if (styled) setTimeout(() => toast(`${styled} layer${styled > 1 ? 's use' : ' uses'} Photoshop layer styles (shadow, glow, overlay), shown without them — import “flattened” for the exact look`), 2300);
+    if (styled) setTimeout(() => toast(`${styled} layer${styled > 1 ? 's use' : ' uses'} Photoshop layer styles (shadow, glow, overlay), shown without them. Import “flattened” for the exact look`), 2300);
   } finally { b.done(); }
 }
 

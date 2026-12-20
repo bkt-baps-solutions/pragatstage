@@ -2,7 +2,7 @@
   "name": "lumen",
   "productName": "PragatStage",
   "version": "1.6.1",
-  "description": "PragatStage — free live presentation software for kirtans and events.",
+  "description": "PragatStage: free live presentation software for kirtans and events.",
   "author": "PragatStage",
   "private": true,
   "main": "electron/main.js",

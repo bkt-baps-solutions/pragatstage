@@ -59,9 +59,9 @@ const dot = ok => { const d = document.querySelector('.pz-dot'); if (d) d.classN
 function onScreenCard(os) {
   const thumb = h('div', { class: 'pz-screen pz-now-thumb' });
   if (os?.slide) { const c = makeScreen(thumb); c.append(slideNode(os.slide)); }
-  else thumb.append(h('div', { class: 'pz-empty' }, os ? '' : '—'));
+  else thumb.append(h('div', { class: 'pz-empty' }, ''));
   if (os?.bg) thumb.style.background = os.bg;
-  return h('div', { class: 'pz-now' }, thumb, h('div', { class: 'pz-now-text' }, h('small', {}, 'On screen now'), h('b', {}, os?.label || '—')));
+  return h('div', { class: 'pz-now' }, thumb, h('div', { class: 'pz-now-text' }, h('small', {}, 'On screen now'), h('b', {}, os?.label || 'Nothing')));
 }
 function screen(slide, live) {
   const host = h('div', { class: 'pz-screen' + (live ? ' live' : '') });

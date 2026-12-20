@@ -149,7 +149,7 @@ async function onRequest(req, res) {
     // ----- Operator (PIN) -----
     if (p === '/api/login' && req.method === 'POST') {
       const lim = tooMany(req);
-      if (lim.blocked) return send(res, 429, { ok: false, error: 'Too many tries — wait a minute' });
+      if (lim.blocked) return send(res, 429, { ok: false, error: 'Too many tries. Wait a minute' });
       const given = (/pin=(\d{4,8})/.exec(await readBody(req)) || [])[1] || '';
       const ok = given.length === pin.length && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(pin));
       if (!ok) { lim.fail(); return send(res, 401, { ok: false, error: 'Wrong PIN' }); }
@@ -160,7 +160,7 @@ async function onRequest(req, res) {
     // ----- Presenters (one-time code) -----
     if (p === '/api/p/redeem' && req.method === 'POST') {
       const lim = tooMany(req);
-      if (lim.blocked) return send(res, 429, { ok: false, error: 'Too many tries — wait a minute' });
+      if (lim.blocked) return send(res, 429, { ok: false, error: 'Too many tries. Wait a minute' });
       const given = (/code=(\d{6})/.exec(await readBody(req)) || [])[1] || '';
       const already = presenterOf(req);
       const entry = [...grants].find(([, g]) => g.code && g.code === given);
