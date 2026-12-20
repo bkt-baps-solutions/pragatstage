@@ -356,7 +356,8 @@ i[data-icon] svg, .icon-btn svg, .vid-tag svg { stroke-width: 1.75; }
 #bin { container-type: inline-size; }
 #bin-body { flex: 1; overflow: auto; min-height: 0; border-radius: 0 0 23px 23px; }
 .bin-toolbar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; color: var(--soft); position: sticky; top: 0; background: var(--panel); z-index: 2; }
-.bin-toolbar .hint { font-size: 13px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+/* A hint wraps onto a second line on a small window rather than ending in "…", so its instructions can always be read. */
+.bin-toolbar .hint { font-size: 13px; line-height: 1.35; color: var(--dim); min-width: 0; text-wrap: pretty; }
 .bin-folders { display: flex; align-items: center; gap: 6px; padding: 0 16px 10px; flex-wrap: wrap; position: sticky; top: calc(var(--bin-bar-h, 52px) - 1px); background: var(--panel); z-index: 2; }
 .folder-chip { height: 30px; padding: 0 13px; border-radius: 99px; border: 1px solid var(--line); color: var(--soft); font-size: 13px; font-weight: 500; display: inline-flex; gap: 7px; align-items: center; transition: background-color .15s; }
 .folder-chip span { color: var(--dim); font-weight: 400; }

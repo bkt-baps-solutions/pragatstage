@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.png" alt="PragatStage — Every word, right on cue." width="100%">
+  <img src="docs/banner.png" alt="PragatStage: every word, right on cue." width="100%">
 </p>
 
 <p align="center">
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b>PragatStage</b> is free presentation software for live programs — kirtans and lyrics, PowerPoint and HTML slides,<br>
+  <b>PragatStage</b> is free presentation software for live programs – kirtans and lyrics, PowerPoint and HTML slides,<br>
   videos and backgrounds, and a phone link for every speaker. One app, one operator, everything on cue.
 </p>
 
@@ -19,7 +19,7 @@
 <table align="center">
 <tr>
 <td align="center" width="33%">
-<b> Mac · Apple Silicon</b><br><sub>M1, M2, M3, M4 — most Macs from 2021</sub><br><br>
+<b> Mac · Apple Silicon</b><br><sub>M1, M2, M3, M4 – most Macs from 2021</sub><br><br>
 <a href="https://github.com/bkt-baps-solutions/pragatstage/releases/latest/download/PragatStage-Mac-Apple-Silicon.dmg"><img alt="Download for Apple Silicon" src="https://img.shields.io/badge/Download-.dmg-2f80ff?style=for-the-badge&labelColor=040405"></a>
 </td>
 <td align="center" width="33%">
@@ -33,7 +33,7 @@
 </tr>
 </table>
 
-<p align="center"><sub>Not sure which Mac you have? Apple menu  › <b>About This Mac</b> — “Chip: Apple M…” is Apple Silicon, “Processor: Intel” is Intel.</sub></p>
+<p align="center"><sub>Not sure which Mac you have? Apple menu  › <b>About This Mac</b> – “Chip: Apple M…” is Apple Silicon, “Processor: Intel” is Intel.</sub></p>
 
 <br>
 
@@ -50,12 +50,12 @@
 <td width="50%" align="center" valign="top">
 <a href="docs/PragatStage-Install-Guide.pdf"><img src="docs/install-preview.png" alt="Install guide" width="300"></a><br>
 <b><a href="docs/PragatStage-Install-Guide.pdf">Install guide (PDF)</a></b><br>
-<sub>Mac and Windows, step by step — one page.</sub>
+<sub>Mac and Windows, step by step – one page.</sub>
 </td>
 <td width="50%" align="center" valign="top">
 <a href="docs/PragatStage-Quick-Start.pdf"><img src="docs/quickstart-preview.png" alt="Quick start" width="300"></a><br>
 <b><a href="docs/PragatStage-Quick-Start.pdf">Quick start (PDF)</a></b><br>
-<sub>Never run a screen before? Everything you need — one page.</sub>
+<sub>Never run a screen before? Everything you need – one page.</sub>
 </td>
 </tr>
 </table>
@@ -69,18 +69,18 @@
 <td width="50%" valign="top">
 
 ### 🎵 Kirtans & lyrics
-- **Every kirtan on anirdesh.com** — search by title or words; Gujarati on top and English underneath, or the other way round (Settings › Kirtans).
-- **Works without internet** — all ~2,500 kirtans are saved on your computer.
+- **Every kirtan on anirdesh.com** – search by title or words; Gujarati on top and English underneath, or the other way round (Settings › Kirtans).
+- **Works without internet** – all ~2,500 kirtans are saved on your computer.
 - Lyrics sit on a soft dark band, readable over any background or video.
 
 ### 📊 PowerPoint, exactly
 - Imports `.pptx` with its fonts, formatting, backgrounds, shapes, tables and pictures.
 - **PowerPoint transitions** (Morph included), **animations**, and **videos inside slides**.
-- **↻ Refresh from PowerPoint** — changed the file? One click brings the changes in.
+- **↻ Refresh from PowerPoint** – changed the file? One click brings the changes in.
 - The **Next** preview shows the next *animation*, just like PowerPoint's presenter view.
 
 ### 🌐 HTML slides
-- Import any `.html` deck — it plays live with its own animations.
+- Import any `.html` deck – it plays live with its own animations.
 - Rules and a starter file: [`docs/html-slides-template.html`](docs/html-slides-template.html).
 
 </td>
@@ -91,21 +91,21 @@
 - **Hover across a video to scrub through it**; a **⟳ Loop** tag shows what loops.
 - Transparent overlays (PNG, ProRes 4444, WebM) over a background video.
 - Sound fades out smoothly; mute any video with one click.
-- **YouTube downloader** — single videos or whole playlists, into their own folder. Or just a clip: enter From and To, and only that part downloads, faded in and out.
+- **YouTube downloader** – single videos or whole playlists, into their own folder. Or just a clip: enter From and To, and only that part downloads, faded in and out.
 
 ### 📱 Speakers' phones
 - Every speaker gets a **one-time link or QR code**: their live and next slide, notes, timer and your messages.
-- **Next / Back**, all slides, a **laser pointer**, and **video controls** — from their phone.
+- **Next / Back**, all slides, a **laser pointer**, and **video controls** – from their phone.
 - **Online links** work on any Wi-Fi or mobile data.
 
 ### 🎛 Show control
-- **Cue To** — choose what comes after anything (a video can end and go to a slide by itself).
-- **Several Audience and Stage screens at once** — tick each screen it should go on.
+- **Cue To** – choose what comes after anything (a video can end and go to a slide by itself).
+- **Several Audience and Stage screens at once** – tick each screen it should go on.
 - An **animated lower third** for speakers (name and title; your colours) that plays in and out by itself.
-- A **stage display** with the current and next slide (PowerPoints as pictures, kirtans as big text) and a **live picture of the Audience screen** — on a cabled screen or any computer on the Wi-Fi.
+- A **stage display** with the current and next slide (PowerPoints as pictures, kirtans as big text) and a **live picture of the Audience screen** – on a cabled screen or any computer on the Wi-Fi.
 - Preview-then-Take, Clear to Logo, messages, props, timers, and a **test pattern** for lining up projectors.
 - Notifications are silenced while the Audience screen is up (Mac: a one-time Shortcuts setup in Settings › Notifications).
-- **Updates itself** — when a new version is out, one click installs it.
+- **Updates itself** – when a new version is out, one click installs it.
 
 </td>
 </tr>
@@ -143,12 +143,12 @@ Both warnings appear only once, because PragatStage is new and independently mad
 
 ## ▶ Your first program in six steps
 
-1. **Add something to show** — **Kirtans** (⌘K / Ctrl K) for a kirtan, the **import** button for a PowerPoint, or **+** for a new presentation.
-2. **Put it in order** — make a **playlist** and drag presentations into it.
-3. **Open the big screen** — **Audience** › choose the projector. It fills that screen.
-4. **Run it** — click a slide, then **→** / **Space** for next and **←** for back.
-5. **Add backgrounds and music** — click anything in **Media** or **Audio**.
-6. **Bring in speakers** — **Presenters** › **+ Add Presenter** › send the link or show the **QR code**.
+1. **Make the slides** – **Templates** for ready sabha slides with your centre's wordmark, **Kirtans** (⌘K / Ctrl K) for a kirtan, or the **import** button for a PowerPoint.
+2. **Put it in order** – make a **playlist** and drag presentations into it.
+3. **Turn on the big screen** – **Audience** › choose the projector. It fills that screen.
+4. **Before you start** – **Commencing** on the right shows "The Sabha will Commence Soon", with music if you like. **Concluded** at the end.
+5. **Go** – click a slide, then **→** or **Next** for the next one and **←** or **Back** to go back.
+6. **Bring in speakers** – **Presenters** › **Add Presenter** › send the link or show the **QR code**.
 
 More in the **[Quick start (PDF)](docs/PragatStage-Quick-Start.pdf)**.
 

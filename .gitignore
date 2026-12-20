@@ -2,6 +2,10 @@
 node_modules/
 dist/
 
+# Test results (npm test)
+test-results/
+playwright-report/
+
 # A separate project with its own media and commercial fonts — not part of PragatStage
 vhs/
 

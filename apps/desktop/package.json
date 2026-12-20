@@ -8,6 +8,8 @@
   "main": "electron/main.js",
   "scripts": {
     "start": "electron .",
+    "test": "playwright test",
+    "test:report": "playwright show-report",
     "dist:mac": "electron-builder --mac -c.mac.identity=- -c.mac.hardenedRuntime=false",
     "dist:win": "electron-builder --win",
     "dist": "npm run dist:mac && npm run dist:win",
@@ -15,6 +17,7 @@
     "release:win": "electron-builder --win"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "electron": "44.5.1",
     "electron-builder": "26.16.1"
   },
