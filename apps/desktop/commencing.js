@@ -8,9 +8,9 @@
 const COMMENCE_SUGGESTED = [
   { name: 'Purvana Punya Falya', url: 'https://www.youtube.com/watch?v=9vXh4X1exFA' },
 ];
-// Wordmarks in assets/commencing/wordmarks/<id>-black.png and <id>-white.png: the UK ones and Antwerp, Lisboa and
-// Deutschland from the BAPS UK & Europe brand site; the other Europe ones made to match them (same letters, spacing
-// and gold lines), as the site doesn't have them yet. Listed in the Centre menu under National, Europe and UK.
+// Wordmarks in assets/commencing/wordmarks/<id>-black.png and <id>-white.png: all from the BAPS UK & Europe brand
+// guidelines' master files (3-colour black and 3-colour white), never redrawn here. Paris isn't listed because it has
+// its own branding. Listed in the Centre menu under National, Europe and UK.
 const COMMENCE_CENTRES = [
   ['uk-europe', 'UK & Europe', 'national', 'national'], ['deutschland', 'Deutschland', 'national', 'national'],
   // Europe
@@ -19,7 +19,7 @@ const COMMENCE_CENTRES = [
   ['dublin-centre', 'Dublin', 'centre', 'europe'], ['essen-centre', 'Essen', 'centre', 'europe'], ['frankfurt-centre', 'Frankfurt', 'centre', 'europe'],
   ['gothenburg-centre', 'Gothenburg', 'centre', 'europe'], ['hamburg-centre', 'Hamburg', 'centre', 'europe'], ['lisboa-mandir', 'Lisbon', 'mandir', 'europe'],
   ['milan-centre', 'Milan', 'centre', 'europe'], ['munich-centre', 'Munich', 'centre', 'europe'], ['oslo-centre', 'Oslo', 'centre', 'europe'],
-  ['paris-mandir', 'Paris', 'mandir', 'europe'], ['prague-centre', 'Prague', 'centre', 'europe'], ['stuttgart-centre', 'Stuttgart', 'centre', 'europe'],
+  ['prague-centre', 'Prague', 'centre', 'europe'], ['stuttgart-centre', 'Stuttgart', 'centre', 'europe'],
   ['turku-centre', 'Turku', 'centre', 'europe'], ['ufa-centre', 'Ufa', 'centre', 'europe'], ['valencia-centre', 'Valencia', 'centre', 'europe'],
   ['valletta-centre', 'Valletta', 'centre', 'europe'], ['vienna-centre', 'Vienna', 'centre', 'europe'], ['warsaw-centre', 'Warsaw', 'centre', 'europe'],
   // UK
@@ -36,7 +36,7 @@ const COMMENCE_CENTRES = [
   ['north-london-barnet-centre', 'North London Barnet', 'centre', 'uk'], ['norwich-centre', 'Norwich', 'centre', 'uk'],
   ['nottingham-centre', 'Nottingham', 'centre', 'uk'], ['nottingham-mandir', 'Nottingham', 'mandir', 'uk'], ['preston-mandir', 'Preston', 'mandir', 'uk'],
   ['reading-centre', 'Reading', 'centre', 'uk'], ['ruislip-mandir', 'Ruislip', 'mandir', 'uk'], ['south-east-london-centre', 'South East London', 'centre', 'uk'],
-  ['south-london-centre', 'South London', 'centre', 'uk'], ['south-end-on-sea-mandir', 'Southend-on-Sea', 'mandir', 'uk'], ['swindon-centre', 'Swindon', 'centre', 'uk'],
+  ['south-london-centre', 'South London', 'centre', 'uk'], ['south-oxhey-centre', 'South Oxhey', 'centre', 'uk'], ['south-end-on-sea-mandir', 'Southend-on-Sea', 'mandir', 'uk'], ['swindon-centre', 'Swindon', 'centre', 'uk'],
   ['watford-centre', 'Watford', 'centre', 'uk'], ['wel-hat-centre', 'WelHat', 'centre', 'uk'], ['wellingborough-mandir', 'Wellingborough', 'mandir', 'uk'],
   ['west-london-centre', 'West London', 'centre', 'uk'],
 ].map(([id, name, kind, region]) => ({ id, name, kind, region }));
@@ -51,7 +51,12 @@ function centreSelect(value, onchange, title) {
 }
 const COMMENCE_BG_LABEL = { white: 'White', cream: 'Cream', navy: 'Navy', black: 'Black' };
 
-const commenceSet = () => (data.settings.commence ||= { msg: 'commence', bg: 'white', centre: 'uk-europe', volume: 0.15, trackId: null, music: true });
+function commenceSet() {
+  const c = (data.settings.commence ||= { msg: 'commence', bg: 'white', centre: 'uk-europe', volume: 0.15, trackId: null, music: true });
+  // A saved centre that's no longer listed shows as UK & Europe, in the menu as well as on screen.
+  if (!COMMENCE_CENTRES.some(x => x.id === c.centre)) c.centre = 'uk-europe';
+  return c;
+}
 const commenceTracks = () => (data.commenceTracks ||= []);
 function commencePayload() { const c = commenceSet(); return { msg: c.msg, bg: c.bg, centre: c.centre }; }
 
