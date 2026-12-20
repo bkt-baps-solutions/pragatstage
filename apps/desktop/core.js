@@ -631,15 +631,17 @@ const commenceDark = bg => bg === 'navy' || bg === 'black';
 // across from left to right at 45°, once every 16 s. It starts and ends fully off screen, so the loop has no visible jump.
 // Only transform is animated, so it stays smooth on the output.
 const COMMENCE_GLOW = {
-  white: { light: '#ffffff', deep: '#efe7da' },
-  cream: { light: '#fdecdd', deep: '#f2cca9' },
-  navy: { light: '#2f4576', deep: '#162240' },
-  black: { light: '#2a2925', deep: '#0b0b0a' },
+  // light: the ray's bright core; gold: its warm edge, which changes the colour and not only the brightness, so the
+  // ray still shows on monitors that flatten near-white or crush dark greys (common over HDMI).
+  white: { light: '#ffffff', gold: '#eedbb6', deep: '#ebe2d2' },
+  cream: { light: '#fff6ee', gold: '#e4b47e', deep: '#f0c8a2' },
+  navy: { light: '#3a5289', gold: '#4a5272', deep: '#162240' },
+  black: { light: '#3b3933', gold: '#3a3224', deep: '#0b0b0a' },
 };
 function commenceBg(bg) {
   const base = COMMENCE_BG[bg] || COMMENCE_BG.white, g = COMMENCE_GLOW[bg] || COMMENCE_GLOW.white;
   return h('div', { class: 'commence-bg', style: { background: `linear-gradient(115deg, ${g.deep} 0%, ${base} 35%, ${base} 65%, ${g.deep} 100%)` } },
-    h('div', { class: 'commence-ray', style: { background: `linear-gradient(90deg, ${g.light}00 0%, ${g.light}99 28%, ${g.light} 50%, ${g.light}99 72%, ${g.light}00 100%)` } }));
+    h('div', { class: 'commence-ray', style: { background: `linear-gradient(90deg, ${g.gold}00 0%, ${g.gold}cc 24%, ${g.light} 50%, ${g.gold}cc 76%, ${g.gold}00 100%)` } }));
 }
 function commenceNode(c) {
   const dark = commenceDark(c.bg), centre = c.centre || 'uk-europe';
