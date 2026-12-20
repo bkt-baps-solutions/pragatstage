@@ -386,7 +386,7 @@ function openKirtanSearch() {
   const body = h('div', { class: 'kirtan-search' },
     h('div', { class: 'ks-left' }, h('div', { class: 'ks-bar' }, q, what, refreshBtn), letterBar, status, list, offlineLine),
     h('div', { class: 'ks-right' }, pane, h('div', { class: 'ks-opts' }, per, h('label', { class: 'bar-field chk' }, titleChk, 'Title slide'), plSel)));
-  const close = openModal('Find Kirtan from anirdesh.com', body, [
+  const close = openModal('Find Kirtan – anirdesh.com', body, [
     { label: 'Close', onClick: () => close() },
     { label: 'Add', onClick: () => add(false) },
     { label: 'Add & Show', primary: true, onClick: () => add(true) },

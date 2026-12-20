@@ -55,7 +55,7 @@ async function runSetup() {
         card.onclick = () => { pick.theme = t.id; draw(); };
         grid.append(card);
       }
-      const bg = h('select', {}, h('option', { value: '' }, 'None: keep whatever background is live'),
+      const bg = h('select', {}, h('option', { value: '' }, 'None – keep whatever background is live'),
         data.media.filter(m => ['color', 'video', 'image'].includes(m.type)).map(m => h('option', { value: m.id, selected: m.id === pick.bg }, m.name)));
       bg.onchange = () => { pick.bg = bg.value || null; draw(); };
       return [h('h2', {}, 'Kirtan look'), h('p', { class: 'hint-text' }, 'New kirtans use this style. “Kirtan Alpha” shows the Gujarati line over the English one.'),

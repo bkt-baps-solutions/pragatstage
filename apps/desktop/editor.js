@@ -491,7 +491,7 @@ function openThemes() {
       commit(); close(); openThemes();
     });
   };
-  const close = openModal('Themes' + (p ? ': click to apply to “' + p.name + '”' : ''), grid, [
+  const close = openModal('Themes' + (p ? ' – click to apply to “' + p.name + '”' : ''), grid, [
     { label: 'Close', onClick: () => close() },
     { label: 'Save Selected Slide as Theme…', onClick: saveCur },
   ], { wide: true });
@@ -544,7 +544,7 @@ function openSettings() {
   const dur = h('input', { type: 'number', min: '0', max: '5', step: '0.1' }); dur.value = st.transDur;
   dur.onchange = () => { st.transDur = clamp(parseFloat(dur.value) || 0, 0, 5); commit(); };
   const o = st.output || { w: 1920, h: 1080 };
-  const preset = h('select', {}, OUTPUT_PRESETS.map(([w, hh, l]) => h('option', { value: `${w}x${hh}`, selected: o.w === w && o.h === hh }, `${l} · ${w} × ${hh}`)),
+  const preset = h('select', {}, OUTPUT_PRESETS.map(([w, hh, l]) => h('option', { value: `${w}x${hh}`, selected: o.w === w && o.h === hh }, `${l} – ${w} × ${hh}`)),
     h('option', { value: 'custom', selected: !OUTPUT_PRESETS.some(([w, hh]) => o.w === w && o.h === hh) }, 'Custom…'));
   const ow = h('input', { type: 'number', min: '320', max: '8192', step: '1' }), oh = h('input', { type: 'number', min: '240', max: '8192', step: '1' });
   ow.value = o.w; oh.value = o.h;

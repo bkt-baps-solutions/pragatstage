@@ -195,10 +195,10 @@ function psdTextEl(l, box, s, opacity) {
 async function importPsd(file, defMode = 'layers') {
   const v = await ask(`Import “${file.name}”`, [
     { key: 'mode', label: 'Import as', type: 'select', value: defMode, options: [
-      { value: 'layers', label: 'New presentation: each layer can be moved and edited' },
-      { value: 'flat', label: 'New presentation: one flattened picture' },
-      { value: 'prop', label: 'Prop (overlay such as a lower third), layers kept' },
-      { value: 'media', label: 'Media bin: flattened background' },
+      { value: 'layers', label: 'New presentation – each layer can be moved and edited' },
+      { value: 'flat', label: 'New presentation – one flattened picture' },
+      { value: 'prop', label: 'Prop (overlay such as a lower third) – layers kept' },
+      { value: 'media', label: 'Media bin – flattened background' },
     ] },
     { key: 'text', label: 'Photoshop text layers', type: 'select', value: 'text', options: [
       { value: 'text', label: 'Make them editable text' },

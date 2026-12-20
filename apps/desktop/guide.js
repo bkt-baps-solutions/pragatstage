@@ -16,7 +16,7 @@ const TOUR = [
   { at: '#sidebar', title: 'Your presentations', text: 'Everything you show lives here. The Library holds every presentation; a Playlist is today’s running order. Use + to make a new one, or the arrow beside it to bring in a PowerPoint.' },
   { at: '#tb-templates', title: 'Ready-made slides', text: 'Templates gives you finished slides with the header, wordmark and footer already in place. Pick one slide or a full sabha, then just type your words.' },
   { at: '#tb-kirtan', title: 'Kirtans', text: 'Search by title or by any words in the kirtan. The slides are made for you, and it works without internet.' },
-  { at: '#tb-audience', title: 'Choose the big screen', text: 'Plug in the projector or TV, then pick it here. No projector yet? Choose “This screen, in a window” to practise.' },
+  { at: '#tb-audience', title: 'Choose the big screen', text: 'Plug in the projector or TV, then pick it here. No projector yet? Choose “This screen – in a window” to practise.' },
   { at: '#center-body', title: 'Show a slide', text: 'Click a slide to put it on the big screen. Press → or Space for the next one and ← to go back. A presentation clicker works too.' },
   { at: '.preview-wrap:not(.cue-wrap)', title: 'What everyone can see', text: 'This picture is exactly what’s on the big screen right now. Keep an eye on it while you work.' },
   { at: '.commence-quick', title: 'Before and after the sabha', text: 'One click shows “The Sabha will commence soon” or “has concluded”. Click again to take it off. To change the style, background or centre, open Commencing in the toolbar.' },

@@ -116,7 +116,7 @@ function cueMenuItem(obj, what = 'this') {
   const plays = obj.type === 'video' || data.audio.includes(obj);
   const set = t => { obj.cueTo = t; commit(); renderAll(); broadcast(); toast(plays ? `${what[0].toUpperCase() + what.slice(1)} plays once, then goes to ${cueLabel(t)} by itself` : `After ${what}: ${cueLabel(t)}`); };
   return { label: obj.cueTo ? `Cue To: ${cueLabel(obj.cueTo)}` : 'Cue To…', sub: [
-    { label: 'Choose…', onClick: () => pickCue(`Cue To: what comes after ${what}`, obj.cueTo, set) },
+    { label: 'Choose…', onClick: () => pickCue(`Cue To – what comes after ${what}`, obj.cueTo, set) },
     obj.cueTo ? { label: 'Remove Cue (back to normal)', onClick: () => { delete obj.cueTo; commit(); renderAll(); broadcast(); } } : null,
   ] };
 }

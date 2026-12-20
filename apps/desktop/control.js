@@ -704,7 +704,7 @@ async function newPresentation() {
   const v = await ask('New Presentation', [
     { key: 'name', label: 'Name', value: 'Untitled' },
     { key: 'theme', label: 'Theme', type: 'select', value: data.settings.defaultTheme, options: data.themes.map(t => ({ value: t.id, label: t.name })) },
-    { key: 'text', label: 'Lyrics / text: blank line = new slide, [Verse 1] = new group', type: 'textarea', rows: 12, placeholder: '[Verse 1]\nFirst line\nSecond line\n\nNext slide…\n\n[Chorus]\n…' },
+    { key: 'text', label: 'Lyrics / text – blank line = new slide, [Verse 1] = new group', type: 'textarea', rows: 12, placeholder: '[Verse 1]\nFirst line\nSecond line\n\nNext slide…\n\n[Chorus]\n…' },
   ], 'Create');
   if (!v) return;
   const p = makePres(v.name || 'Untitled', v.text, themeById(v.theme));
@@ -743,7 +743,7 @@ function renderPresBar() {
   if (!rb.hidden) lumen.sourceStat(p.source.path).then(st => {
     if (curPres() !== p) return;
     if (!st) { rb.textContent = '↻ PowerPoint file not found'; return; }
-    if (st.mtime > (p.source.mtime || 0) + 1000) { rb.classList.add('changed'); rb.textContent = '↻ Changed in PowerPoint: Refresh'; }
+    if (st.mtime > (p.source.mtime || 0) + 1000) { rb.classList.add('changed'); rb.textContent = '↻ Changed in PowerPoint – Refresh'; }
   }).catch(() => {});
 }
 
@@ -896,7 +896,7 @@ function editGroups(p) {
     body.append(h('div', { style: { color: 'var(--faint)' } }, 'Color · Name · Hotkey. Press a group’s hotkey in Show mode to jump to it.'));
   };
   draw();
-  const close = openModal('Groups: ' + p.name, body, [{ label: 'Done', primary: true, onClick: () => { close(); commit(); renderAll(); } }]);
+  const close = openModal('Groups – ' + p.name, body, [{ label: 'Done', primary: true, onClick: () => { close(); commit(); renderAll(); } }]);
 }
 function markLive() {
   $$('.tile').forEach(t => t.classList.toggle('live', ui.presId === live.presId && t.dataset.sid === live.slideId && live.slideOn));
@@ -1371,7 +1371,7 @@ function trimDialog(m) {
     h('div', { class: 'irow' }, h('label', {}, 'Out (s)'), outI),
     isAudio ? h('div', { class: 'irow' }, h('label', {}, 'Fades (s)'), h('div', { class: 'inline' }, h('span', { class: 'hint-text' }, 'In'), fi, h('span', { class: 'hint-text' }, 'Out'), fo)) : null,
     h('div', { class: 'hint-text' }, isAudio ? 'The track plays from In to Out, fading in and out. Leave fades blank to use the Audio bin’s defaults.' : 'The video plays (and loops) between In and Out.'));
-  const close = openModal('Trim: ' + m.name, body, [
+  const close = openModal('Trim – ' + m.name, body, [
     { label: 'Clear Points', onClick: () => { inI.value = '0'; outI.value = ''; } },
     { label: 'Cancel', onClick: () => { el.pause(); close(); } },
     { label: 'Save', primary: true, onClick: () => {
@@ -1557,7 +1557,7 @@ function binProps(body) {
   markBinLive();
 }
 async function newProp() {
-  const v = await ask('New Prop', [{ key: 'n', label: 'Name', value: 'Prop' }, { key: 't', label: 'Text', value: 'Your text' }, { key: 's', label: 'Style', type: 'select', value: 'l3', options: [{ value: 'l3', label: 'Animated lower third (name & title)' }, { value: 'lower', label: 'Lower third (box)' }, { value: 'bug', label: 'Corner bug' }, { value: 'banner', label: 'Top banner' }] }]);
+  const v = await ask('New Prop', [{ key: 'n', label: 'Name', value: 'Prop' }, { key: 't', label: 'Text', value: 'Your text' }, { key: 's', label: 'Style', type: 'select', value: 'l3', options: [{ value: 'l3', label: 'Animated lower third – name & title' }, { value: 'lower', label: 'Lower third (box)' }, { value: 'bug', label: 'Corner bug' }, { value: 'banner', label: 'Top banner' }] }]);
   if (!v) return;
   if (v.s === 'l3') {
     const pr = { id: uid(), name: v.n || 'Lower Third', kind: 'l3', l3: { name: v.t || 'Speaker Name', title: 'Title', hold: 4, w: 820, accent: '#ffffff' }, elements: [] };
@@ -1695,10 +1695,10 @@ async function screenMenu(kind, btn) {
   const here = screens.find(s => s.control), others = screens.filter(s => !s.control);
   const toggle = (id, isOn) => (isOn ? lumen.closeWindow(kind, id) : lumen.openWindow(kind, id));
   const items = [
-    ...others.map((s, i) => { const isOn = on.includes(s.id); return { label: `${s.label || 'Screen ' + (i + 2)} · ${s.width} × ${s.height} · full screen`, checked: isOn, onClick: () => toggle(s.id, isOn) }; }),
+    ...others.map((s, i) => { const isOn = on.includes(s.id); return { label: `${s.label || 'Screen ' + (i + 2)} – ${s.width} × ${s.height} · full screen`, checked: isOn, onClick: () => toggle(s.id, isOn) }; }),
     others.length ? null : { label: 'No other screen. Plug in the projector or TV', disabled: true },
     '-',
-    here ? (() => { const isOn = on.includes(here.id) || on.includes(null); return { label: 'This screen, in a window', checked: isOn, onClick: () => toggle(on.includes(null) ? null : here.id, isOn) }; })() : null,
+    here ? (() => { const isOn = on.includes(here.id) || on.includes(null); return { label: 'This screen – in a window', checked: isOn, onClick: () => toggle(on.includes(null) ? null : here.id, isOn) }; })() : null,
     on.length ? '-' : null,
     on.length ? { label: on.length > 1 ? `Close All ${what} Screens` : `Close ${what}`, onClick: () => lumen.closeWindow(kind) } : null,
   ];

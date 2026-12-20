@@ -122,7 +122,7 @@ const onScreen = b => b && screen.getAllDisplays().some(d => b.x < d.bounds.x + 
 // Audience and Stage windows: as many of each as there are screens — one per screen. Another screen (a projector,
 // a TV, a stage monitor) is always filled completely; the laptop's own screen gets a normal window.
 const children = new Map(); // "output@<displayId>" → window
-const childTitle = kind => (kind === 'output' ? 'PragatStage Audience' : 'PragatStage Stage');
+const childTitle = kind => (kind === 'output' ? 'PragatStage – Audience' : 'PragatStage – Stage');
 const childKey = (kind, displayId) => `${kind}@${displayId ?? 'here'}`;
 function openChild(kind, { displayId = null, restore = null } = {}) {
   if (kind !== 'output' && kind !== 'stage') return;

@@ -1293,7 +1293,7 @@ class StageView {
 // ---------- Output / Stage window boot ----------
 async function initOutputWindow() {
   document.body.classList.add(VIEW === 'stage' ? 'view-stage' : 'view-output');
-  document.title = VIEW === 'stage' ? 'PragatStage Stage' : 'PragatStage Audience';
+  document.title = VIEW === 'stage' ? 'PragatStage – Stage' : 'PragatStage – Audience';
   await DB.open().catch(() => {});
   loadWebFonts();
   const root = $('#output-root'); root.hidden = false;

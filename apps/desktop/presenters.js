@@ -346,7 +346,7 @@ function drawPresenters() {
       pr.code ? h('div', { class: 'pr-link' }, h('span', { class: 'hint-text' }, 'Code'), h('b', { class: 'pin' }, pr.code),
         link ? h('code', {}, link) : h('span', { class: 'hint-text' }, netMode() === 'online' ? 'connecting to the PragatStage website… (needs internet)' : 'join a Wi-Fi network to get the link'),
         link ? h('button', { class: 'small-btn', onclick: () => { navigator.clipboard?.writeText(link); toast('Link copied. Send it to ' + pr.name); } }, 'Copy Link') : null,
-        link ? h('button', { class: 'small-btn', onclick: () => showQR(pr.name + '’s presenter link', link, { sub: `${pr.name} scans this with their phone camera${netMode() === 'online' ? ' (any Wi-Fi or mobile data)' : ' (on the same Wi-Fi as this computer)'}. It works once.` }) }, 'QR Code') : null)
+        link ? h('button', { class: 'small-btn', onclick: () => showQR(pr.name + ' – presenter link', link, { sub: `${pr.name} scans this with their phone camera${netMode() === 'online' ? ' (any Wi-Fi or mobile data)' : ' (on the same Wi-Fi as this computer)'}. It works once.` }) }, 'QR Code') : null)
         : h('div', { class: 'pr-link' }, h('span', { class: 'hint-text' }, 'Their link has been used. Need it on another device?'),
           h('button', { class: 'small-btn', onclick: () => { pr.code = newCode(); pr.gen = (pr.gen || 0) + 1; pr.device = null; commit(); sendRemoteState(); drawPresenters(); } }, 'New Link')),
       h('div', { class: 'pr-msg' }, msg, h('button', { class: 'small-btn', onclick: sendMsg }, 'Send'), pr.msg?.text ? h('button', { class: 'small-btn', onclick: () => { msg.value = ''; sendPresenterMessage(pr.id, ''); } }, 'Clear') : null,
