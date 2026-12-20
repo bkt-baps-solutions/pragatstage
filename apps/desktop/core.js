@@ -652,6 +652,14 @@ function commenceNode(c) {
   // A centre with only one version (e.g. only white) falls back to the UK & Europe wordmark rather than vanishing.
   const img = h('img', { alt: '', class: 'commence-wm', src: `assets/commencing/wordmarks/${centre}-${dark ? 'white' : 'black'}.png` });
   img.onerror = () => { img.onerror = null; img.src = `assets/commencing/wordmarks/uk-europe-${dark ? 'white' : 'black'}.png`; };
+  // Wordmark files are shown 1120 wide including their blank margin, which makes the lettering about 100 tall in a box 167
+  // tall. A file with hardly any margin (Deutschland) would come out far bigger, so it's scaled to match the others.
+  const fit = () => {
+    const k = WM_INK?.[`${centre}-${dark ? 'white' : 'black'}`]; if (!k) return;
+    const [w, hgt, , top, , bottom] = k, s = 100 / (bottom - top);
+    if ((bottom - top) * 1120 / w > 110) Object.assign(img.style, { width: w * s + 'px', margin: (167 - hgt * s) / 2 + 'px 0' });
+  };
+  if (WM_INK) fit(); else WM_READY.then(fit);
   d.append(commenceBg(c.bg), h('div', { class: 'commence-inner' }, img, h('div', { class: 'commence-text' }, COMMENCE_TEXT[c.msg] || COMMENCE_TEXT.commence)));
   return d;
 }
@@ -663,7 +671,7 @@ function commenceNode(c) {
 // Commencing screen; on navy and black every piece switches to its white version.
 const ANN = { top: 36, head: 90, gap: 25, wm: 51, clear: 36, foot: 76, bottom: 36 };
 let WM_INK = null;
-fetch('assets/commencing/wordmarks/ink.json').then(r => r.json()).then(j => { WM_INK = j; }).catch(() => {});
+const WM_READY = fetch('assets/commencing/wordmarks/ink.json').then(r => r.json()).then(j => { WM_INK = j; }).catch(() => {});
 function inkWordmark(file, height) {
   // Unknown file (ink.json not loaded yet): assume the usual margins of the brand-site wordmarks.
   const [w, hgt, l, t, r, b] = WM_INK?.[file] || [100, 15, 11.5, 3, 88.5, 12];
