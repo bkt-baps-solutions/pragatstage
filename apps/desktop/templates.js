@@ -144,20 +144,35 @@ function tplPhoto(t) {
   const [x, y, w, hh] = c.box;
   return el(x, y, w, Math.max(hh, H - y), c.photo, '50% 0%', [c.fade[0] - x, c.fade[1] - x]);
 }
+// Slides measured before one of their fonts had loaded. The stand-in font can be wide enough to turn one line into two,
+// which leaves a gap under it, so each slide is placed again as soon as its fonts arrive.
+const tplLate = new Set();
+let tplWindow = null; // redraws the Templates window while it's open
 // Rebuild a template slide's elements from its words and settings. Anything the operator added by hand stays on top.
-let tplWaiting = false;
 function tplBuild(s) {
   const t = s.tpl; if (!TEMPLATES[t?.id]) return;
   const ids = new Map(s.elements.filter(e => e.tplEl).map(e => [e.tplEl, e.id]));
   s.elements = [tplPhoto(t), ...tplWords(t, tplSet(t))].filter(Boolean).map(e => ({ id: ids.get(e.tplEl) || uid(), ...e })).concat(s.elements.filter(e => !e.tplEl));
-  // A script whose font hasn't been fetched yet (e.g. the first Gujarati heading) is measured again once it has.
+  // Fonts are loaded when first needed, e.g. for the first Gujarati heading.
   const fontOf = e => `${e.weight} 40px "${e.font2 || e.font}"`, late = s.elements.filter(e => e.tplEl && e.type === 'text' && !document.fonts.check(fontOf(e), e.text));
-  if (!late.length || tplWaiting) return;
-  tplWaiting = true;
+  if (!late.length || tplLate.has(s)) return;
+  tplLate.add(s);
   Promise.all(late.map(e => document.fonts.load(fontOf(e), e.text).catch(() => {}))).then(() => {
-    tplBuild(s); tplWaiting = false;
-    if (ui.mode === 'edit' && editTarget() === s && !$('[contenteditable=true]')) { edChanged(); save(); }
+    const places = () => JSON.stringify(s.elements.map(e => [e.y, e.h, e.size])), was = places();
+    tplBuild(s); tplLate.delete(s);
+    if (places() !== was) tplRedraw();
   });
+}
+// Slides moved after they were drawn: draw them again wherever they're showing, once for however many moved.
+let tplRedrawing = 0;
+function tplRedraw() {
+  clearTimeout(tplRedrawing);
+  tplRedrawing = setTimeout(() => {
+    tplWindow?.();
+    if (ui.mode === 'show') renderShow();
+    else if (ui.mode === 'edit' && !$('[contenteditable=true]')) { renderEdCanvas(); renderEdThumbs(); }
+    refreshCommence(); broadcast(); save();
+  }, 30);
 }
 // Words edited straight on the slide go back into the template, which then places everything again.
 function tplPull(s) {
@@ -165,7 +180,10 @@ function tplPull(s) {
   for (const e of s.elements) if (e.tplEl && e.type === 'text') tplPut(s.tpl.v, e.tplEl, e.text);
   tplBuild(s);
 }
-const tplFonts = () => Promise.race([Promise.all([tplFont(TPL_SERIF, 60), tplFont(TPL_SANS, 60), tplFont({ ...TPL_SANS, weight: 600 }, 60)].map(f => document.fonts.load(f, 'Jay').catch(() => {}))), new Promise(r => setTimeout(r, 2500))]);
+// The words' font is packed with the app, so it's always waited for. The headings' comes from the internet, so not for long.
+const tplLoad = f => document.fonts.load(f, 'Jay').catch(() => {});
+const tplFonts = () => Promise.all([tplLoad(tplFont(TPL_SANS, 60)), tplLoad(tplFont({ ...TPL_SANS, weight: 600 }, 60)), Promise.race([tplLoad(tplFont(TPL_SERIF, 60)), new Promise(r => setTimeout(r, 2500))])]);
+addEventListener('load', () => tplFonts(), { once: true }); // once the app is up, so they're ready before anyone opens Templates
 function tplSlide(id, { set = 'teal', centre = 'uk-europe', clean = false, n = null, align = null, label = null } = {}) {
   const def = TEMPLATES[id], v = clone(def.v);
   if (n) v.items = v.items.slice(0, n);
@@ -219,6 +237,7 @@ async function openTemplates({ after = null } = {}) {
     });
     grid.scrollTop = top; paint();
   };
+  tplWindow = () => { if (body.isConnected) draw(); else tplWindow = null; };
   draw();
 }
 
