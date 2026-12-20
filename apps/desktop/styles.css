@@ -199,6 +199,10 @@ i[data-icon] { display: inline-flex; }
 .section.grow { flex: 1; }
 .sec-title { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin-bottom: 6px; }
 .mini-wrap { width: 55%; }
+#next-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; color: var(--live); }
+#next-note[hidden], #aud-off[hidden], .ed-live[hidden] { display: none; }
+#aud-off { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; background: var(--bg2); border-bottom: 1px solid var(--line); color: var(--live); }
+.ed-live { flex: none; padding: 7px 12px; text-align: center; background: var(--live); color: #111; }
 #next-preview { width: 100%; aspect-ratio: 16/9; border: 1px solid #2e2e2e; }
 .notes { white-space: pre-wrap; color: #bbb; line-height: 1.45; min-height: 30px; }
 .notes:empty::before { content: "No notes"; color: var(--faint); }

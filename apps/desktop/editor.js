@@ -27,7 +27,8 @@ function renderEditor() {
     ui.editProp ? h('span', { style: { color: 'var(--live)' } }, 'Editing prop: ' + editTarget()?.name) : null,
     ui.editProp ? h('button', { class: 'small-btn primary', onclick: () => { ui.editProp = null; ui.selEl = null; setMode('show'); } }, 'Done') : null,
     h('span', { class: 'ed-tip' }, 'Double-click text to edit · drag to move · arrows nudge (⇧ ×10) · drop or paste PNGs onto the slide'));
-  const main = h('div', { class: 'ed-main' }, tools, stage);
+  const onAir = h('div', { class: 'ed-live', id: 'ed-live', hidden: true }, h('b', {}, ui.editProp ? 'This prop is on screen now.' : 'This slide is on screen now.'), ' Changes show straight away.');
+  const main = h('div', { class: 'ed-main' }, tools, onAir, stage);
   const insp = h('div', { class: 'inspector' });
   body.append(h('div', { class: 'editor' }, thumbs, main, insp));
   ed = { thumbs, screen, stage, insp, canvas: makeScreen(screen) };
@@ -70,6 +71,7 @@ function renderEdThumbs() {
   const tadd = h('button', { class: 'add-tile tpl-tile', title: 'Add ready-made branded slides after this one' }, h('span', { html: I.templates }), 'Templates');
   tadd.onclick = () => openTemplates({ after: ui.selSlide });
   box.append(add, tadd);
+  markLive();
   box.querySelector('.tile.selected')?.scrollIntoView({ block: 'nearest' });
 }
 function renderEdCanvas() {
@@ -655,10 +657,13 @@ async function bootControl() {
   $('.layers [data-layer=logo]').oncontextmenu = e => { e.preventDefault(); logoDialog(); };
   $('#go-next').onclick = () => next(); $('#go-prev').onclick = prev;
   $('#take-btn').onclick = take;
+  $('#aud-open').onclick = e => screenMenu('output', e.currentTarget);
+  if (desktop) { lumen.onWindowsChanged(showAudienceState); lumen.windowsState().then(showAudienceState).catch(() => {}); }
   initSlideVideoPanel();
   $('#pv-mode').onchange = e => { data.settings.previewMode = e.target.checked; if (!e.target.checked) { ui.cue = null; ui.cueMedia = null; } commit(); renderCue(); };
   window.addEventListener('beforeunload', () => { applyReflow(); saveNow(); saveSession(true); });
 
+  clearDeckTrash();
   renderAll();
   setInterval(tick, 250);
   // A dated backup every 10 minutes while the library is changing (kept: the latest 40).

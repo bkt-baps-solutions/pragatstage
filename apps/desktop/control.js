@@ -228,6 +228,7 @@ function saveNow() {
 }
 function commit() {
   const now = JSON.stringify(data);
+  syncLive();
   if (now !== lastJSON) { undoStack.push(lastJSON); if (undoStack.length > 150) undoStack.shift(); redoStack.length = 0; lastJSON = now; }
   save();
   if (typeof sendRemoteState === 'function') sendRemoteState(); // phones and presenter links show the change too
@@ -236,7 +237,7 @@ function undo() { if (!undoStack.length) return toast('Nothing to undo'); redoSt
 function redo() { if (!redoStack.length) return toast('Nothing to redo'); undoStack.push(lastJSON); lastJSON = redoStack.pop(); data = JSON.parse(lastJSON); afterHistory(); }
 function afterHistory() {
   if (ui.presId && !data.presentations[ui.presId]) ui.presId = null;
-  save(); renderAll(); broadcast();
+  syncLive(); save(); renderAll(); broadcast();
 }
 
 // ---------- Helpers ----------
@@ -268,7 +269,18 @@ function nextSeqIndex(p, from, dir) {
   for (let i = from + dir; i >= 0 && i < seq.length; i += dir) if (!p.slides[seq[i]].disabled) return i;
   return -1;
 }
-function armAuto(s) { clearTimeout(autoTimer); if (s?.autoAdvance > 0) autoTimer = setTimeout(() => next({ direct: true }), s.autoAdvance * 1000); }
+// Slides were added, removed or moved: find the live slide's new place, so Next carries on from it and never skips one.
+function syncLive() {
+  const p = data.presentations[live.presId]; if (!p) return;
+  const seq = seqOf(p), isLive = i => p.slides[seq[i]]?.id === live.slideId;
+  if (isLive(live.seq)) return;
+  let best = -1;
+  seq.forEach((_, i) => { if (isLive(i) && (best < 0 || Math.abs(i - live.seq) < Math.abs(best - live.seq))) best = i; });
+  if (best >= 0) live.seq = best;
+}
+// A different presentation is open in Show, so Next starts that one.
+const browsing = () => ui.mode === 'show' && !!ui.presId && ui.presId !== live.presId && !!curPres();
+function armAuto(s) { clearTimeout(autoTimer); if (s?.autoAdvance > 0) autoTimer = setTimeout(() => next({ direct: true, stay: true }), s.autoAdvance * 1000); }
 
 // ---------- Preview, then Take ----------
 // With "Preview first" on, clicks and arrow keys only cue a slide (or media) in the Preview monitor;
@@ -333,15 +345,16 @@ function goLive(presId, seqIdx, { plId = ui.plId, plIdx = ui.plIdx, build = 0 } 
   armAuto(s);
   broadcast();
 }
-function next({ direct = false } = {}) {
+// `stay`: keep to the live presentation even if another one is open. In Edit and Reflow it always does.
+function next({ direct = false, stay = false } = {}) {
   if (previewOn() && !direct) return moveCue(1);
   // Cue To: the live item says what comes next (a slide's builds play first).
   const ls0 = liveSlide();
   if (!(ls0 && live.slideOn && live.build < buildSteps(ls0) && (!live.lastTrigger || live.lastTrigger.kind === 'slide'))) { const cue = activeCue(); if (cue) return runCue(cue); }
   const p = data.presentations[live.presId];
   if (!p) { const cp = curPres(); if (cp) { const i = nextSeqIndex(cp, -1, 1); if (i >= 0) goLive(cp.id, i); } return; }
-  // If the operator selected a different presentation, start it.
-  if (ui.presId && ui.presId !== live.presId && curPres()) { const i = nextSeqIndex(curPres(), -1, 1); if (i >= 0) return goLive(ui.presId, i); }
+  // If the operator opened a different presentation, start it.
+  if (!stay && browsing()) { const i = nextSeqIndex(curPres(), -1, 1); if (i >= 0) return goLive(ui.presId, i); }
   // Play the live slide's remaining builds before moving on, one click at a time.
   const ls = liveSlide();
   if (ls && live.slideOn && live.build < buildSteps(ls)) { live.build++; armAuto(ls); broadcast(); return; }
@@ -363,12 +376,34 @@ function next({ direct = false } = {}) {
     }
   }
 }
+// What the next press will put on screen, worked out in the same order as next().
+function comingNext() {
+  const first = (p, more) => { const i = p ? nextSeqIndex(p, -1, 1) : -1; return i < 0 ? null : { slide: slideAtStep(p.slides[seqOf(p)[i]], 0), label: 'Starts ' + p.name, starts: p.name, ...more }; };
+  const p = data.presentations[live.presId], s = liveSlide(), none = { slide: null, label: '' };
+  const steps = s ? buildSteps(s) : 0, building = !!s && live.slideOn && live.build < steps;
+  const cue = building && (!live.lastTrigger || live.lastTrigger.kind === 'slide') ? null : activeCue();
+  const viaCue = c => {
+    const cp = data.presentations[c.presId], k = c.kind === 'slide' ? c.seq : c.kind === 'pres' && cp ? nextSeqIndex(cp, -1, 1) : -1;
+    return { slide: cp && k >= 0 ? slideAtStep(cp.slides[seqOf(cp)[k]], 0) : null, label: 'Cue: ' + cueLabel(c), cue: cueLabel(c) };
+  };
+  if (cue) return viaCue(cue);
+  if (!p) return first(curPres(), { starts: null, idle: true }) || none;
+  const other = !previewOn() && browsing() && first(curPres()); if (other) return other;
+  // Animations still to come on this slide: Next plays the next one, so that's what the preview shows.
+  if (building && !s.html) return { slide: slideAtStep(s, live.build + 1), label: `Animation ${live.build + 1} of ${steps}`, anim: true };
+  let i = nextSeqIndex(p, live.seq, 1); if (i < 0 && p.loop) i = nextSeqIndex(p, -1, 1);
+  if (i >= 0) { const n = p.slides[seqOf(p)[i]]; return { slide: slideAtStep(n, 0), label: groupOf(p, n.groupId)?.name || '' }; }
+  const pc = playlistItemCue(); if (pc) return viaCue(pc);
+  const pl = data.playlists.find(x => x.id === live.plId);
+  const it = pl && live.plIdx != null && pl.items.find((x, k) => k > live.plIdx && x.type === 'pres' && data.presentations[x.presId]);
+  return (it && first(data.presentations[it.presId])) || none;
+}
 function prev() {
   if (previewOn()) return moveCue(-1);
   const p = data.presentations[live.presId];
   if (!p) return;
   if (live.slideOn && live.build > 0) { live.build--; armAuto(liveSlide()); broadcast(); return; }
-  const i = nextSeqIndex(p, live.seq, -1);
+  const i = nextSeqIndex(p, liveSlide() ? live.seq : live.seq + 1, -1); // the live slide was deleted: the one before the gap
   if (i >= 0) return goLive(p.id, i, { build: 'end' });
   if (p.loop) { const l = nextSeqIndex(p, seqOf(p).length, -1); if (l >= 0) goLive(p.id, l, { build: 'end' }); }
 }
@@ -455,22 +490,8 @@ audio.addEventListener('timeupdate', () => updateTransportTime());
 function buildPayload() {
   const s = liveSlide();
   const p = data.presentations[live.presId];
-  let nextS = null, nextLabel = '', curLabel = '';
-  if (p && s) {
-    let ni = nextSeqIndex(p, live.seq, 1);
-    if (ni < 0 && p.loop) ni = nextSeqIndex(p, -1, 1);
-    if (ni >= 0) { nextS = slideAtStep(p.slides[seqOf(p)[ni]], 0); nextLabel = groupOf(p, nextS.groupId)?.name || ''; }
-    curLabel = groupOf(p, s.groupId)?.name || '';
-    const cue = s.cueTo && cueValid(s.cueTo) ? s.cueTo : null;
-    if (cue?.kind === 'slide' || cue?.kind === 'pres') {
-      const cp = data.presentations[cue.presId];
-      const k = cue.kind === 'slide' ? cue.seq : nextSeqIndex(cp, -1, 1);
-      if (cp && k >= 0) { nextS = slideAtStep(cp.slides[seqOf(cp)[k]], 0); nextLabel = 'Cue: ' + cueLabel(cue); }
-    } else if (cue) { nextS = null; nextLabel = 'Cue: ' + cueLabel(cue); }
-    // Animations still to come on this slide: Next plays the next one, so that's what the preview shows.
-    const steps = buildSteps(s);
-    if (!s.html && live.slideOn && live.build < steps) { nextS = slideAtStep(s, live.build + 1); nextLabel = `Animation ${live.build + 1} of ${steps}`; }
-  }
+  const up = comingNext(), nextS = up.idle ? null : up.slide, nextLabel = up.idle ? '' : up.label;
+  const curLabel = (p && s && groupOf(p, s.groupId)?.name) || '';
   return {
     slide: s && live.slideOn ? s : null,
     slideKey: live.slideId + ':' + live.stamp,
@@ -512,17 +533,28 @@ function broadcast() {
 
 // ---------- Generic UI: modal & context menu ----------
 let modalStack = [];
+// Escape, and a click outside the window, do what its Cancel, Close or Done button does.
+const dismiss = m => (m.buttons.find(b => /^(Cancel|Close|Done|Not now|Later|Skip Setup)$/.test(b.label))?.onClick || m.close)();
 function openModal(title, body, buttons = [], { wide = false, cls = '' } = {}) {
   const back = h('div', { class: 'modal-back' });
   const foot = h('div', { class: 'modal-foot' });
   const close = () => { back.remove(); modalStack = modalStack.filter(m => m !== entry); };
   buttons.forEach(b => foot.append(h('button', { class: 'small-btn' + (b.primary ? ' primary' : '') + (b.danger ? ' danger' : ''), onclick: b.onClick }, b.label)));
   back.append(h('div', { class: 'modal' + (wide ? ' wide' : '') + (cls ? ' ' + cls : '') }, h('div', { class: 'modal-head' }, title), h('div', { class: 'modal-body' }, body), buttons.length ? foot : null));
-  back.addEventListener('mousedown', e => { if (e.target === back) (buttons[0]?.onClick || close)(); });
+  back.addEventListener('mousedown', e => { if (e.target === back) dismiss(entry); });
   document.body.append(back);
   const entry = { close, buttons };
   modalStack.push(entry);
   return close;
+}
+// "Are you sure?", for things that would change what people can see. Enter doesn't say yes.
+function confirmBox(title, text, okLabel) {
+  return new Promise(res => {
+    const close = openModal(title, h('p', {}, text), [
+      { label: 'Cancel', onClick: () => { close(); res(false); } },
+      { label: okLabel, danger: true, onClick: () => { close(); res(true); } },
+    ]);
+  });
 }
 function ask(title, fields, okLabel = 'OK') {
   return new Promise(res => {
@@ -587,6 +619,7 @@ function openPres(id, plId = null, plIdx = null) {
   if (ui.mode === 'reflow') applyReflow();
   ui.presId = id; ui.plId = plId; ui.plIdx = plIdx; ui.selSlide = 0; ui.selEl = null;
   renderSidebar(); renderPresBar(); renderCenter();
+  broadcast(); // Next Slide may now be this one's first
 }
 
 // ---------- Sidebar ----------
@@ -664,7 +697,7 @@ function presMenu(e, p) {
     p.htmlDeck ? { label: 'Reload HTML Slides', onClick: () => importHtmlDeck(p.htmlDeck.src, p).catch(err => toast('Could not reload: ' + err.message + '. Is the file still at ' + p.htmlDeck.src + '?')) } : null,
     p.htmlDeck ? { label: 'Reload HTML Slides From…', onClick: async () => { const src = await lumen.pickDeck(); if (src) importHtmlDeck(src, p).catch(err => toast('Could not reload: ' + err.message)); } } : null,
     '-',
-    { label: 'Delete', onClick: () => { deletePres(p); commit(); renderAll(); } },
+    { label: 'Delete', onClick: () => deletePresAsking([p]) },
   ]);
 }
 // The Library's presentations, in the order shown (search applied).
@@ -672,14 +705,27 @@ function libList() {
   const f = ui.filter.toLowerCase();
   return Object.values(data.presentations).filter(p => !f || p.name.toLowerCase().includes(f) || p.slides.some(s => slideText(s).toLowerCase().includes(f))).sort((a, b) => a.name.localeCompare(b.name));
 }
+async function deletePresAsking(list) {
+  const on = live.slideOn && list.find(p => p.id === live.presId);
+  if (on && !(await confirmBox('Delete the presentation on screen?', `A slide from “${on.name}” is on screen now. Deleting the presentation takes it off the screen.`, 'Delete'))) return;
+  list.forEach(deletePres); commit(); renderAll();
+  toast(list.length === 1 ? `Deleted “${list[0].name}”` : `Deleted ${plural(list.length, 'presentation')}`, { action: 'Undo', onClick: undo });
+}
 function deletePres(p) {
   delete data.presentations[p.id];
-  // An HTML deck's files go too, unless another presentation (a duplicate) still uses them.
-  if (p.htmlDeck && desktop && !Object.values(data.presentations).some(x => x.htmlDeck?.id === p.htmlDeck.id)) lumen.deleteDeck(p.htmlDeck.id);
+  // An HTML deck's files go the next time PragatStage opens (clearDeckTrash), so Undo can still bring it back.
+  if (p.htmlDeck) (data.deckTrash ||= []).push(p.htmlDeck.id);
   data.playlists.forEach(pl => (pl.items = pl.items.filter(i => i.presId !== p.id)));
   if (ui.presId === p.id) ui.presId = null;
   if (live.presId === p.id) { live.presId = null; live.slideId = null; }
   ui.sel.ids = ui.sel.ids.filter(x => x !== p.id);
+}
+// Files of HTML decks deleted last time, unless another presentation (a duplicate) still uses them.
+function clearDeckTrash() {
+  if (!desktop || !data.deckTrash?.length) return;
+  const used = new Set(Object.values(data.presentations).map(p => p.htmlDeck?.id));
+  new Set(data.deckTrash).forEach(id => { if (!used.has(id)) lumen.deleteDeck(id); });
+  delete data.deckTrash; lastJSON = JSON.stringify(data); save();
 }
 function presMultiMenu(e, list) {
   showMenu(e.clientX, e.clientY, [
@@ -688,7 +734,7 @@ function presMultiMenu(e, list) {
     { label: 'Add to Playlist', sub: data.playlists.length ? data.playlists.map(pl => ({ label: pl.name, onClick: () => { list.forEach(p => pl.items.push({ id: uid(), type: 'pres', presId: p.id })); commit(); renderSidebar(); } })) : [{ label: 'No playlists', disabled: true }] },
     { label: 'Apply Theme', sub: data.themes.map(t => ({ label: t.name, onClick: () => list.forEach(p => applyTheme(p, t)) })) },
     '-',
-    { label: `Delete ${plural(list.length, 'Presentation')}`, onClick: () => { list.forEach(deletePres); commit(); renderAll(); toast(`Deleted ${plural(list.length, 'presentation')}`, { action: 'Undo', onClick: undo }); } },
+    { label: `Delete ${plural(list.length, 'Presentation')}`, onClick: () => deletePresAsking(list) },
   ]);
 }
 function playlistMenu(e, pl) {
@@ -876,11 +922,21 @@ function duplicateSlide(p, si) {
   const c = clone(p.slides[si]); c.id = uid(); reidSlide(c);
   p.slides.splice(si + 1, 0, c); ui.selSlide = si + 1; commit(); renderCenter();
 }
-function deleteSlide(p, si) {
+async function deleteSlide(p, si) {
+  const s = p.slides[si]; if (!s) return;
   if (p.slides.length <= 1) return toast('A presentation needs at least one slide');
-  const [s] = p.slides.splice(si, 1);
-  if (live.slideId === s.id) { live.slideOn = false; }
+  if (live.slideOn && live.slideId === s.id) {
+    if (!(await confirmBox('Delete the slide on screen?', `“${slideTitle(s)}” is on screen now. Deleting it leaves the screen with no slide.`, 'Delete Slide'))) return;
+    if (data.presentations[p.id] !== p) return;
+    si = p.slides.indexOf(s); if (si < 0 || p.slides.length <= 1) return;
+  }
+  if (live.presId === p.id && live.slideId === s.id) {
+    // Nothing is live now: Next goes to the slide that came after it, wherever that has moved to.
+    live.slideOn = false; live.seq = seqOf(p).slice(0, live.seq).filter(i => i !== si).length - 1;
+  }
+  p.slides.splice(si, 1);
   ui.selSlide = Math.min(si, p.slides.length - 1); commit(); renderCenter(); broadcast();
+  toast(`Deleted slide ${si + 1}, “${slideTitle(s)}”`, { action: 'Undo', onClick: undo });
 }
 function editGroups(p) {
   const body = h('div', { class: 'form' });
@@ -900,6 +956,7 @@ function editGroups(p) {
 }
 function markLive() {
   $$('.tile').forEach(t => t.classList.toggle('live', ui.presId === live.presId && t.dataset.sid === live.slideId && live.slideOn));
+  const n = $('#ed-live'); if (n) n.hidden = ui.editProp ? !live.props.includes(ui.editProp) : !live.slideOn || editTarget()?.id !== live.slideId;
 }
 
 // ---------- Right panel live UI ----------
@@ -918,14 +975,21 @@ function renderLiveUI(payload) {
   if (p && s) lbl.append(h('b', {}, p.name), ` · ${live.seq + 1}/${seqOf(p).length}` + (payload.stage.curLabel ? ' · ' + payload.stage.curLabel : '') + (buildSteps(s) ? ` · build ${live.build}/${buildSteps(s)}` : ''));
   else lbl.textContent = 'Nothing live';
   // While the live slide has animations left, this box shows the next one (as PowerPoint's presenter view does).
-  const anim = /^Animation \d/.test(payload.stage.nextLabel || '');
-  $('#next-title').textContent = anim ? 'Next Animation · ' + payload.stage.nextLabel.replace('Animation ', '') : 'Next Slide';
+  const up = comingNext();
+  $('#next-title').textContent = up.anim ? 'Next Animation · ' + up.label.replace('Animation ', '') : 'Next Slide';
+  const note = $('#next-note'); note.innerHTML = ''; note.hidden = !(up.starts || up.cue);
+  if (up.starts) note.append(h('span', {}, 'The next press starts ', h('b', {}, up.starts)));
+  if (up.starts && p && browsing()) note.append(h('button', { class: 'small-btn', id: 'next-back', title: 'Open the presentation that is on screen again', onclick: () => openPres(live.presId, live.plId, live.plIdx) }, 'Back to ' + p.name));
+  if (up.cue) note.append(h('span', {}, 'Goes to ', h('b', {}, up.cue)));
   nextHost.innerHTML = '';
   const c = makeScreen(nextHost);
-  if (payload.stage.next) c.append(slideNode(payload.stage.next));
+  if (up.slide) c.append(slideNode(up.slide));
   $('#live-notes').textContent = s?.notes || '';
   if (ui.binTab === 'media' || ui.binTab === 'props' || ui.binTab === 'messages' || ui.binTab === 'audio') markBinLive();
 }
+
+// Slides can be live while nobody sees them: say so whenever no Audience screen is open.
+function showAudienceState(st) { $('#aud-off').hidden = !st || !!st.output; }
 
 // ---------- Bin ----------
 function renderBin() {
@@ -1716,11 +1780,26 @@ bc.onmessage = e => {
 };
 
 // ---------- Keyboard ----------
+// A slider, tick box or the Arrangement list gives the keys back to the slides as soon as the mouse lets go of it.
+document.addEventListener('pointerup', e => {
+  if (!e.target.closest?.('#pres-bar, #bin, #right')) return;
+  setTimeout(() => { const a = document.activeElement; if (a?.matches?.('input[type=range], input[type=checkbox]') && a.closest('#pres-bar, #bin, #right')) a.blur(); });
+});
+document.addEventListener('change', e => { if (e.target.id === 'arr-sel') e.target.blur(); });
 function handleKey(e) {
   const mod = e.metaKey || e.ctrlKey;
+  // Clear keys work everywhere, whatever is open.
+  if (e.key === 'F7') { e.preventDefault(); toggleLogo(); return; }
+  const fk = { F1: 'all', F2: 'slide', F3: 'media', F4: 'props', F5: 'messages', F6: 'audio' }[e.key];
+  if (fk) { e.preventDefault(); clearLayer(fk); return; }
+  // So do a clicker's two keys, in Edit, in Reflow and with a window open, once a slide is live. Long text boxes keep them.
+  if ((e.key === 'PageDown' || e.key === 'PageUp') && !mod && !e.target.closest?.('textarea, [contenteditable=true]')) {
+    const plain = ui.mode === 'show' && !modalStack.length;
+    if (plain || (live.slideOn && liveSlide())) { e.preventDefault(); e.key === 'PageDown' ? next() : prev(); return; }
+  }
   if (modalStack.length) {
     const top = modalStack[modalStack.length - 1];
-    if (e.key === 'Escape') { e.preventDefault(); (top.buttons[0]?.onClick || top.close)(); }
+    if (e.key === 'Escape') { e.preventDefault(); dismiss(top); }
     else if (e.key === 'Enter' && !e.target.closest?.('textarea')) { const p = top.buttons.find(b => b.primary); if (p) { e.preventDefault(); p.onClick(); } }
     return;
   }
@@ -1733,19 +1812,16 @@ function handleKey(e) {
     const k = e.key.toLowerCase(), cmd = e.shiftKey ? { e: exportProjectDialog, y: openYouTube }[k] : { k: openKirtanSearch, s: saveProgramFile, o: openProgramOrProject }[k];
     if (cmd) { e.preventDefault(); cmd(); return; }
   }
-  if (e.key === 'F7') { e.preventDefault(); toggleLogo(); return; }
-  const fk = { F1: 'all', F2: 'slide', F3: 'media', F4: 'props', F5: 'messages', F6: 'audio' }[e.key];
-  if (fk) { e.preventDefault(); clearLayer(fk); return; }
   if (inField(e)) return;
   if (ui.mode === 'show' && selectionKey(e, mod)) return;
   if (!mod && (e.key === '[' || e.key === ']' || e.key === '\\')) { e.preventDefault(); nudgeLiveRate(e.key === '[' ? -0.25 : e.key === ']' ? 0.25 : 0); return; }
   if (ui.mode === 'edit') return editorKey(e);
   if (ui.mode !== 'show') return;
   if (previewOn() && (e.key === ' ' || e.key === 'Enter') && !e.shiftKey) { e.preventDefault(); take(); return; }
-  if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey)) { e.preventDefault(); next(); return; }
-  if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey)) { e.preventDefault(); prev(); return; }
+  if (['ArrowRight', 'ArrowDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey)) { e.preventDefault(); next(); return; }
+  if (['ArrowLeft', 'ArrowUp'].includes(e.key) || (e.key === ' ' && e.shiftKey)) { e.preventDefault(); prev(); return; }
   if (mod && e.key.toLowerCase() === 'd') { const p = curPres(); if (p) { e.preventDefault(); duplicateSlide(p, ui.selSlide); } return; }
-  if ((e.key === 'Delete' || e.key === 'Backspace') && curPres()) { e.preventDefault(); deleteSlide(curPres(), ui.selSlide); return; }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && curPres()) { e.preventDefault(); if (!e.repeat) deleteSlide(curPres(), ui.selSlide); return; }
   if (!mod && /^[a-z]$/i.test(e.key)) {
     const p = curPres();
     if (!p) return;
