@@ -37,6 +37,15 @@ jobs:
           cache: npm
           cache-dependency-path: apps/desktop/package-lock.json
 
+      # GitHub's Windows machine has a 1024 x 768 screen, narrower than PragatStage's smallest window (1100 wide),
+      # so Windows would squeeze the window below what any real screen allows. Give it a normal laptop screen.
+      - name: Use a 1920 x 1080 screen (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          Get-CimInstance Win32_VideoController | Select-Object CurrentHorizontalResolution, CurrentVerticalResolution
+
       - name: Install
         run: npm ci
 
