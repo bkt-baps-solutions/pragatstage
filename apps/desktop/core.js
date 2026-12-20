@@ -627,21 +627,24 @@ function logoNode(L) {
 const COMMENCE_BG = { white: '#f9f8f6', cream: '#f9dfc8', navy: '#1f2e51', black: '#151514' };
 const COMMENCE_TEXT = { commence: 'The Sabha will Commence Soon', concluded: 'The Sabha has Concluded' };
 const commenceDark = bg => bg === 'navy' || bg === 'black';
-// The moving background: the colour darkens a little towards the edges, and a soft diagonal ray of light sweeps
-// across from left to right at 45°, once every 16 s. It starts and ends fully off screen, so the loop has no visible jump.
-// Only transform is animated, so it stays smooth on the output.
+// The moving background: the colour darkens a little towards the edges, and one wide, soft glow drifts across on a 45°
+// diagonal, once every 18 s. It starts and ends fully off screen, so the loop has no visible jump, and only transform is
+// animated, so it stays smooth on the output.
+// The glow is a single tint that fades to nothing along a smooth curve in every direction: straight gradient stops, or a
+// second colour along its edge, show up as hard bands moving across. The tint differs from the background in colour and
+// not only in brightness, so it still shows on monitors that flatten near-white or crush dark greys (common over HDMI).
+const GLOW_FADE = Array.from({ length: 17 }, (_, i) => [(1 + Math.cos(Math.PI * i / 16)) / 2, i / 16 * 100]);
+const softGlow = (rgb, strength) => `radial-gradient(closest-side, ${GLOW_FADE.map(([a, at]) => `rgba(${rgb},${(a * strength).toFixed(4)}) ${at}%`).join(', ')})`;
 const COMMENCE_GLOW = {
-  // light: the ray's bright core; gold: its warm edge, which changes the colour and not only the brightness, so the
-  // ray still shows on monitors that flatten near-white or crush dark greys (common over HDMI).
-  white: { light: '#ffffff', gold: '#eedbb6', deep: '#ebe2d2' },
-  cream: { light: '#fff6ee', gold: '#e4b47e', deep: '#f0c8a2' },
-  navy: { light: '#3a5289', gold: '#4a5272', deep: '#162240' },
-  black: { light: '#3b3933', gold: '#3a3224', deep: '#0b0b0a' },
+  white: { glow: ['248,206,146', .42], deep: '#f0e9dc' },
+  cream: { glow: ['255,247,232', .85], deep: '#f2cfae' },
+  navy: { glow: ['104,124,186', .4], deep: '#162240' },
+  black: { glow: ['122,104,74', .38], deep: '#0b0b0a' },
 };
 function commenceBg(bg) {
   const base = COMMENCE_BG[bg] || COMMENCE_BG.white, g = COMMENCE_GLOW[bg] || COMMENCE_GLOW.white;
   return h('div', { class: 'commence-bg', style: { background: `linear-gradient(115deg, ${g.deep} 0%, ${base} 35%, ${base} 65%, ${g.deep} 100%)` } },
-    h('div', { class: 'commence-ray', style: { background: `linear-gradient(90deg, ${g.gold}00 0%, ${g.gold}cc 24%, ${g.light} 50%, ${g.gold}cc 76%, ${g.gold}00 100%)` } }));
+    h('div', { class: 'commence-ray', style: { background: softGlow(...g.glow) } }));
 }
 function commenceNode(c) {
   const dark = commenceDark(c.bg), centre = c.centre || 'uk-europe';
