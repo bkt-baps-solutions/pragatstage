@@ -32,6 +32,7 @@
       <button class="tb-btn" id="tb-messages"><i data-icon="messages"></i><span>Messages</span></button>
       <button class="tb-btn" id="tb-timers"><i data-icon="timer"></i><span>Timers</span></button>
       <button class="tb-btn" id="tb-stage"><i data-icon="stage"></i><span>Stage</span></button>
+      <button class="tb-btn" id="tb-commence" title="Commencing / Concluded screen with music, for before and after a sabha"><i data-icon="commence"></i><span>Commencing</span></button>
     </div>
     <div class="tb-right">
       <button class="tb-btn" id="tb-presenters" title="Give speakers a link to follow their own slides"><i data-icon="presenter"></i><span>Presenters</span></button>
@@ -64,6 +65,7 @@
       </div>
       <div id="center-body"></div>
       <div id="bin">
+        <div id="bin-resize" title="Drag to make the Media box taller or shorter (double-click for the normal size)"></div>
         <div class="bin-tabs" id="bin-tabs">
           <button data-tab="media"><i data-icon="media"></i>Media</button>
           <button data-tab="audio"><i data-icon="audio"></i>Audio</button>
@@ -71,6 +73,8 @@
           <button data-tab="messages"><i data-icon="messages"></i>Messages</button>
           <button data-tab="timers"><i data-icon="timer"></i>Timers</button>
           <button data-tab="stage"><i data-icon="stage"></i>Stage</button>
+          <button data-tab="commence"><i data-icon="commence"></i>Commencing</button>
+          <button data-tab="announce"><i data-icon="announce"></i>Announcements</button>
         </div>
         <div id="bin-body"></div>
       </div>
@@ -86,6 +90,10 @@
       <div class="preview-wrap"><div id="preview"></div></div>
       <div id="clear-row">
         <button id="clear-all" class="clear-all" title="Clear All (F1)">Clear All</button>
+        <div class="commence-quick">
+          <button id="go-commence" title="Clear everything and show “The Sabha will Commence Soon” with its music (press again to take it down)"><i data-icon="commence"></i>Commencing</button>
+          <button id="go-concluded" title="Clear everything and show “The Sabha has Concluded” with its music (press again to take it down)"><i data-icon="commence"></i>Concluded</button>
+        </div>
         <div class="layers">
           <button data-layer="logo" title="Clear to Logo (F7) · right-click to change the logo"><i data-icon="logo"></i><span>Logo</span></button>
           <button data-layer="audio" title="Clear Audio (F6)"><i data-icon="audio"></i><span>Audio</span></button>
@@ -119,6 +127,8 @@
 <script src="importers.js"></script>
 <script src="pptx.js"></script>
 <script src="online.js"></script>
+<script src="commencing.js"></script>
+<script src="announce.js"></script>
 <script src="projects.js"></script>
 <script src="session.js"></script>
 <script src="setup.js"></script>

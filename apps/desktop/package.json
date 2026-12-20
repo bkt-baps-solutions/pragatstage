@@ -1,7 +1,7 @@
 {
   "name": "lumen",
   "productName": "PragatStage",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "PragatStage — free live presentation software for kirtans and events.",
   "author": "PragatStage",
   "private": true,
@@ -41,6 +41,9 @@
       "connect.js",
       "updates.js",
       "online.js",
+      "commencing.js",
+      "announce.js",
+      "assets/**",
       "projects.js",
       "session.js",
       "setup.js",

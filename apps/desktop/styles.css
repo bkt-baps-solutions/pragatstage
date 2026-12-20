@@ -211,7 +211,7 @@ i[data-icon] { display: inline-flex; }
 #bin-body { flex: 1; overflow: auto; min-height: 0; }
 .bin-toolbar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid #262626; color: var(--dim); position: sticky; top: 0; background: var(--bg1); z-index: 2; }
 .bin-toolbar .hint { font-size: 11px; color: var(--faint); }
-.media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; padding: 10px; }
+.media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--thumb, 130px), 1fr)); gap: 10px; padding: 10px; }
 .media-item { cursor: pointer; user-select: none; }
 .media-item .mthumb { aspect-ratio: 16/9; border-radius: 4px; overflow: hidden; position: relative; background: #000; outline: 2px solid transparent; }
 .media-item:hover .mthumb { outline-color: #555; }
@@ -472,7 +472,7 @@ body.view-output.cursor, body.view-stage.cursor { cursor: default; }
 .logo-pick .form { flex: 1; }
 
 /* ---------- Bin folders, search, missing media, trim, scrub ---------- */
-.bin-folders { display: flex; align-items: center; gap: 5px; padding: 6px 10px; border-bottom: 1px solid #262626; flex-wrap: wrap; position: sticky; top: 37px; background: var(--bg1); z-index: 2; }
+.bin-folders { display: flex; align-items: center; gap: 5px; padding: 6px 10px; border-bottom: 1px solid #262626; flex-wrap: wrap; position: sticky; top: calc(var(--bin-bar-h, 38px) - 1px); background: var(--bg1); z-index: 2; }
 .folder-chip { padding: 3px 10px; border-radius: 12px; background: var(--bg3); border: 1px solid #111; color: #aaa; font-size: 11px; display: inline-flex; gap: 6px; align-items: center; }
 .folder-chip span { color: var(--faint); font-size: 10px; }
 .folder-chip:hover { color: #fff; }
@@ -696,3 +696,78 @@ td .cue-tag { margin-left: 6px; }
 .cp-hexrow input.cp-hex { width: 96px; font-family: ui-monospace, Menlo, monospace; text-transform: lowercase; }
 .add-tile.media-over { outline: 3px dashed var(--c-media); color: #fff; }
 .tile-label .vid-tag { gap: 2px; font-size: 11px; font-weight: 600; }
+
+/* 1.6.1: Media box drag handle, thumbnail size slider, and selected items (white outline + tick, so they stay
+   distinct from the blue "live" outline) */
+#bin { position: relative; }
+#bin-resize { position: absolute; left: 0; right: 0; top: -4px; height: 8px; cursor: ns-resize; z-index: 5; }
+#bin-resize::after { content: ''; position: absolute; left: 50%; top: 2px; width: 44px; height: 4px; margin-left: -22px; border-radius: 2px; background: #555; opacity: 0; transition: opacity .15s; }
+#bin-resize:hover::after, #bin-resize.drag::after { opacity: 1; background: var(--sel); }
+.thumb-size input { width: 90px; }
+.media-item.sel .mthumb { outline: 2px solid #f2f2f2; outline-offset: 1px; }
+.media-item.sel .mthumb::before { content: '✓'; position: absolute; left: 4px; top: 4px; z-index: 3; width: 16px; height: 16px; border-radius: 50%; background: #f2f2f2; color: #111; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }
+.media-item.sel .mname { color: #fff; }
+.bin-table tr.sel td { background: rgba(255,255,255,.09); color: #fff; }
+#lib-list .row.sel { background: rgba(255,255,255,.09); color: #fff; box-shadow: inset 2px 0 0 #f2f2f2; }
+.folder-chip.multi { box-shadow: 0 0 0 1px #f2f2f2 inset; }
+
+/* 1.6.1: Commencing / Concluded screen (drawn on the 1920-wide output canvas) */
+.commence-node { display: flex; align-items: center; justify-content: center; }
+.commence-inner { display: flex; flex-direction: column; align-items: center; transform: translateY(-10px); }
+.commence-wm { width: 1120px; height: auto; display: block; }
+.commence-text { margin-top: 64px; font-family: 'Poppins', sans-serif; font-weight: 300; font-size: 50px; letter-spacing: .04em; line-height: 1.2; }
+
+/* 1.6.1: Commencing tab */
+.cm-wrap { display: flex; gap: 18px; padding: 10px 14px; align-items: flex-start; min-width: 0; }
+.cm-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cm-screen { flex: 0 0 320px; }
+.cm-music { flex: 1 1 0; min-width: 300px; }
+.cm-row { display: flex; align-items: center; gap: 8px; min-height: 26px; flex-wrap: wrap; }
+.cm-row > label:first-child { width: 72px; flex: none; color: var(--dim); font-size: 11px; }
+.cm-msg { width: 220px; }
+.cm-msg button { padding: 4px 0; }
+.cm-centre { width: 220px; }
+.cm-swatches { display: flex; gap: 8px; }
+.cm-swatch { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #444; box-shadow: 0 0 0 2px transparent; }
+.cm-swatch.on { box-shadow: 0 0 0 2px var(--bg1), 0 0 0 4px #f2f2f2; }
+.cm-show { width: auto; padding: 0 16px; height: 30px; flex: none; }
+.cm-show.live { background: linear-gradient(#3a3a3a, #2c2c2c); border-color: #111; }
+.cm-live-tag { color: #fff; background: #c0392b; border-radius: 3px; padding: 1px 6px; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+.cm-mini { flex: none; width: 240px; height: 135px; position: relative; overflow: hidden; border-radius: 4px; outline: 2px solid transparent; background: #000; }
+.cm-mini.live { outline-color: #c0392b; }
+.cm-mini-canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: scale(.125); transform-origin: 0 0; }
+.cm-tracks { display: flex; flex-direction: column; gap: 2px; max-height: 92px; overflow: auto; }
+.cm-track { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 4px; cursor: pointer; }
+.cm-track:hover { background: rgba(255,255,255,.04); }
+.cm-track.on { background: rgba(255,255,255,.08); color: #fff; }
+.cm-track.suggested { cursor: default; color: #bbb; }
+.cm-tname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-playing { color: #7fd17f; font-size: 11px; }
+.cm-vol input { width: 110px; }
+.cm-vol-num { width: 34px; }
+.cm-search .inline { display: flex; gap: 8px; }
+.cm-search-q { flex: 1; }
+.cm-results { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; max-height: 420px; overflow: auto; }
+.cm-result { display: flex; align-items: center; gap: 10px; }
+.cm-result img { width: 96px; height: 54px; object-fit: cover; border-radius: 3px; background: #000; flex: none; }
+.cm-rtext { flex: 1; min-width: 0; }
+.cm-rtitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Quick Commencing / Concluded buttons under Clear All */
+.commence-quick { display: flex; gap: 8px; }
+.commence-quick button { flex: 1; height: 30px; border-radius: 6px; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--bg3); border: 1px solid #111; color: #ddd; font-size: 12px; font-weight: 600; }
+.commence-quick button:hover { background: #3a3a3a; color: #fff; }
+.commence-quick button.active { background: linear-gradient(#c0392b, #a22d22); border-color: #5c1a14; color: #fff; }
+.commence-quick svg { width: 15px; height: 15px; }
+/* Announcement slide (1920×1080): positions come from announceNode, which follows the brand template's spacing */
+.announce-murti, .announce-foot { position: absolute; left: 50%; transform: translateX(-50%); width: auto; display: block; }
+.announce-wm { position: absolute; left: 50%; transform: translateX(-50%); overflow: hidden; }
+.announce-wm img { position: absolute; display: block; max-width: none; }
+.announce-text { position: absolute; left: 160px; right: 160px; display: flex; align-items: center; justify-content: center; text-align: center;
+  white-space: pre-line; font-family: 'Poppins', sans-serif; font-weight: 400; line-height: 1.3; overflow: hidden; }
+/* Announcements tab */
+.an-edit { flex: 1 1 0; min-width: 300px; }
+.an-look { flex: 0 1 340px; min-width: 260px; }
+.an-text { width: 100%; resize: vertical; min-height: 84px; font: inherit; font-size: 13px; line-height: 1.4; padding: 8px 10px; border-radius: 6px; background: var(--bg1, #181818); color: #eee; border: 1px solid var(--line); }
+.an-recent { display: flex; flex-direction: column; gap: 4px; max-height: 92px; overflow: auto; }
+.an-recent-item { text-align: left; padding: 4px 8px; border-radius: 5px; background: var(--bg3); border: 1px solid transparent; color: #ccc; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.an-recent-item:hover { border-color: var(--line); color: #fff; }

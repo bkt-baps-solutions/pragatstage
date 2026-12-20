@@ -617,7 +617,7 @@ async function bootControl() {
   if (desktop) lumen.onMenu(cmd => ({ save: saveProgramFile, open: openProgramOrProject, export: exportProjectDialog, backups: openBackups, youtube: openYouTube, kirtan: openKirtanSearch, update: () => checkForUpdate({ manual: true }) })[cmd]?.());
   const binJump = tab => () => { ui.binTab = tab; if (ui.mode !== 'show') setMode('show'); else renderBin(); };
   $('#tb-props').onclick = binJump('props'); $('#tb-messages').onclick = binJump('messages');
-  $('#tb-timers').onclick = binJump('timers'); $('#tb-stage').onclick = binJump('stage');
+  $('#tb-timers').onclick = binJump('timers'); $('#tb-stage').onclick = binJump('stage'); $('#tb-commence').onclick = binJump('commence');
   $('#tb-audience').onclick = e => screenMenu('output', e.currentTarget); $('#tb-stagewin').onclick = e => screenMenu('stage', e.currentTarget);
   $('#tb-settings').onclick = openSettings; $('#tb-help').onclick = openHelp;
   $('#lib-add').onclick = newPresentation;
@@ -631,6 +631,7 @@ async function bootControl() {
   $('#zoom').oninput = e => { ui.zoom = +e.target.value; $('.slide-grid')?.style.setProperty('--tile', ui.zoom + 'px'); };
   $$('#bin-tabs button').forEach(b => (b.onclick = () => { ui.binTab = b.dataset.tab; renderBin(); }));
   $('#clear-all').onclick = () => clearLayer('all');
+  $('#go-commence').onclick = () => goCommence('commence'); $('#go-concluded').onclick = () => goCommence('concluded');
   $$('.layers button').forEach(b => (b.onclick = () => (b.dataset.layer === 'logo' ? toggleLogo() : clearLayer(b.dataset.layer))));
   $('.layers [data-layer=logo]').oncontextmenu = e => { e.preventDefault(); logoDialog(); };
   $('#go-next').onclick = () => next(); $('#go-prev').onclick = prev;

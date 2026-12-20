@@ -45,6 +45,8 @@ const I = {
   props: '<svg viewBox="0 0 24 24"><rect x="3" y="14" width="18" height="5" rx="1"/><rect x="15" y="4" width="6" height="5" rx="1"/></svg>',
   messages: '<svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4V5z"/></svg>',
   timer: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
+  announce: '<svg viewBox="0 0 24 24"><path d="M3 10v4h3l7 4V6L6 10H3zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>',
+  commence: '<svg viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 4.5 8 5 8 9s-8 4.5-8 9M16 3c0 4.5-8 5-8 9s8 4.5 8 9"/></svg>',
   play: '<svg viewBox="0 0 24 24" class="fill"><path d="M7 4l13 8-13 8z"/></svg>',
   pause: '<svg viewBox="0 0 24 24" class="fill"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
   stop: '<svg viewBox="0 0 24 24" class="fill"><rect x="6" y="6" width="12" height="12"/></svg>',
@@ -620,6 +622,55 @@ function logoNode(L) {
   d.append(img);
   return d;
 }
+// Commencing / Concluded screen: the chosen centre's wordmark with one line of text under it, on one of four
+// backgrounds. Navy and black use the white wordmark.
+const COMMENCE_BG = { white: '#f9f8f6', cream: '#f9dfc8', navy: '#1f2e51', black: '#151514' };
+const COMMENCE_TEXT = { commence: 'The Sabha will Commence Soon', concluded: 'The Sabha has Concluded' };
+const commenceDark = bg => bg === 'navy' || bg === 'black';
+function commenceNode(c) {
+  const dark = commenceDark(c.bg), centre = c.centre || 'uk-europe';
+  const d = h('div', { class: 'layer-node commence-node', style: { background: COMMENCE_BG[c.bg] || COMMENCE_BG.white, color: dark ? '#ffffff' : '#1d1d1b' } });
+  // A centre with only one version (e.g. only white) falls back to the UK & Europe wordmark rather than vanishing.
+  const img = h('img', { alt: '', class: 'commence-wm', src: `assets/commencing/wordmarks/${centre}-${dark ? 'white' : 'black'}.png` });
+  img.onerror = () => { img.onerror = null; img.src = `assets/commencing/wordmarks/uk-europe-${dark ? 'white' : 'black'}.png`; };
+  d.append(h('div', { class: 'commence-inner' }, img, h('div', { class: 'commence-text' }, COMMENCE_TEXT[c.msg] || COMMENCE_TEXT.commence)));
+  return d;
+}
+// Announcement slide, laid out to the brand site's 16:9 template (Layout and templates → Spacing), in pixels on the
+// 1920×1080 canvas: 36 edge → header (Shri Akshar-Purushottam Maharaj with its label) 90 tall → 25 gap → wordmark 51
+// tall → 36 clear; at the bottom 36 clear → footer 76 tall → 36 to the edge. The announcement is centred in the safe
+// area between. Sizes are of the visible artwork: the header and footer files are cropped to it, and the wordmarks'
+// visible boxes are in wordmarks/ink.json ([file w, h, left, top, right, bottom]). Same four backgrounds as the
+// Commencing screen; on navy and black every piece switches to its white version.
+const ANN = { top: 36, head: 90, gap: 25, wm: 51, clear: 36, foot: 76, bottom: 36 };
+let WM_INK = null;
+fetch('assets/commencing/wordmarks/ink.json').then(r => r.json()).then(j => { WM_INK = j; }).catch(() => {});
+function inkWordmark(file, height) {
+  // Unknown file (ink.json not loaded yet): assume the usual margins of the brand-site wordmarks.
+  const [w, hgt, l, t, r, b] = WM_INK?.[file] || [100, 15, 11.5, 3, 88.5, 12];
+  const s = height / (b - t);
+  const box = h('div', { class: 'announce-wm', style: { width: (r - l) * s + 'px', height: height + 'px' } });
+  box.append(h('img', { alt: '', src: `assets/commencing/wordmarks/${file}.png`, style: { width: w * s + 'px', height: hgt * s + 'px', left: -l * s + 'px', top: -t * s + 'px' } }));
+  return box;
+}
+function announceNode(a) {
+  const dark = commenceDark(a.bg), tone = dark ? 'white' : 'black';
+  let centre = a.centre || 'uk-europe';
+  if (WM_INK && !WM_INK[`${centre}-${tone}`]) centre = 'uk-europe';
+  const d = h('div', { class: 'layer-node announce-node', style: { background: COMMENCE_BG[a.bg] || COMMENCE_BG.white, color: dark ? '#ffffff' : '#1d1d1b' } });
+  const wmTop = ANN.top + ANN.head + ANN.gap, safeTop = wmTop + ANN.wm + ANN.clear, safeBottom = 1080 - ANN.bottom - ANN.foot - ANN.clear;
+  const text = String(a.text || '').trim();
+  // Shrink the text as it gets longer so it always fits the safe area.
+  const lines = text.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 38)), 0), len = text.length;
+  const size = len <= 40 && lines <= 2 ? 84 : lines <= 3 ? 72 : lines <= 5 ? 60 : lines <= 7 ? 48 : 40;
+  const wm = inkWordmark(`${centre}-${tone}`, ANN.wm); wm.style.top = wmTop + 'px';
+  d.append(
+    h('img', { alt: '', class: 'announce-murti', src: `assets/announce/header-${tone}.png`, style: { top: ANN.top + 'px', height: ANN.head + 'px' } }),
+    wm,
+    h('div', { class: 'announce-text', style: { top: safeTop + 'px', height: safeBottom - safeTop + 'px', fontSize: size + 'px' } }, h('div', {}, text)),
+    h('img', { alt: '', class: 'announce-foot', src: `assets/announce/footer-${tone}.png`, style: { bottom: ANN.bottom + 'px', height: ANN.foot + 'px' } }));
+  return d;
+}
 // Test pattern for lining up a projector: grid, centre circle, corner markers, colour bars and the output size.
 function testPatternNode(out) {
   const g = [];
@@ -817,7 +868,7 @@ class Output {
     this.muted = muted;
     this.layers = {};
     // overlay: transparent (alpha) videos and pictures playing on top of the background media, under the slides.
-    for (const n of ['media', 'overlay', 'slide', 'props', 'messages', 'logo', 'laser', 'test']) { this.layers[n] = h('div', { class: 'layer layer-' + n }); this.c.append(this.layers[n]); }
+    for (const n of ['media', 'overlay', 'slide', 'props', 'messages', 'commence', 'announce', 'logo', 'laser', 'test']) { this.layers[n] = h('div', { class: 'layer layer-' + n }); this.c.append(this.layers[n]); }
     this.k = {};
   }
   // Tells whoever is listening (the operator's window) that this video reached its end.
@@ -914,6 +965,10 @@ class Output {
     }
     const tk = p.test ? 'on:' + JSON.stringify(p.output || {}) : '';
     if (tk !== this.k.test) { this.k.test = tk; this.swap(this.layers.test, p.test ? testPatternNode(p.output) : null, { type: 'cut', dur: 0 }); }
+    const ck = p.commence ? JSON.stringify(p.commence) : '';
+    if (ck !== this.k.commence) { this.k.commence = ck; this.swap(this.layers.commence, p.commence ? commenceNode(p.commence) : null, { type: 'dissolve', dur: 0.8 }); }
+    const ak = p.announce ? JSON.stringify(p.announce) : '';
+    if (ak !== this.k.announce) { const was = this.k.announce; this.k.announce = ak; this.swap(this.layers.announce, p.announce ? announceNode(p.announce) : null, { type: 'dissolve', dur: was && ak ? 0.3 : 0.8 }); }
     const lk = p.logo ? JSON.stringify(p.logo) : '';
     if (lk !== this.k.logo) { this.k.logo = lk; this.swap(this.layers.logo, p.logo ? logoNode(p.logo) : null, { type: 'dissolve', dur: 0.5 }); }
     const msk = p.message ? p.message.text : '';
