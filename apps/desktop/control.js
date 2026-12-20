@@ -713,6 +713,7 @@ async function newPresentation() {
 function applyTheme(p, t) {
   p.themeId = t.id;
   for (const s of p.slides) {
+    if (s.tpl) continue; // template slides keep their own design
     s.bg = t.slideBg || null;
     const rest = s.elements.filter(e => !e.fromTheme).map(e => e.type !== 'text' ? e : e.role ? { ...roleEl(e.text, t, e.role), id: e.id } : { ...textElFromTheme(e.text, t), id: e.id });
     s.elements = [...themeExtras(t), ...rest];
@@ -787,7 +788,9 @@ function renderShow() {
   seqOf(p).forEach((si, i) => grid.append(slideTile(p, si, i)));
   const add = h('div', { class: 'add-tile', title: 'Add slide' }, '+');
   add.onclick = () => { const t = themeById(p.themeId); p.slides.push(newSlide('', t)); commit(); ui.selSlide = p.slides.length - 1; ui.mode = 'edit'; renderAll(); };
-  grid.append(add);
+  const tadd = h('button', { class: 'add-tile tpl-tile', title: 'Add ready-made branded slides' }, h('span', { html: I.templates }), 'Templates');
+  tadd.onclick = () => openTemplates();
+  grid.append(add, tadd);
   grid.addEventListener('click', e => {
     const t = e.target.closest('.tile'); if (!t) return;
     ui.selSlide = +t.dataset.si;
@@ -856,6 +859,7 @@ function slideMenu(e, p, si) {
     { label: 'Edit Slide', onClick: () => { ui.selSlide = si; setMode('edit'); } },
     { label: 'Label…', onClick: async () => { const v = await ask('Slide Label', [{ key: 'l', label: 'Label (shown instead of group name)', value: s.label }]); if (v) { s.label = v.l; commit(); renderCenter(); } } },
     { label: 'Insert New Slide After', onClick: () => { p.slides.splice(si + 1, 0, newSlide('', themeById(p.themeId), s.groupId)); commit(); renderCenter(); } },
+    { label: 'Insert Templates After…', onClick: () => openTemplates({ after: si }) },
     { label: 'Duplicate', onClick: () => duplicateSlide(p, si) },
     { label: s.disabled ? 'Enable Slide' : 'Disable Slide', onClick: () => { s.disabled = !s.disabled; commit(); renderCenter(); } },
     '-',

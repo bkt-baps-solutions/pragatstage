@@ -96,10 +96,10 @@ async function runSetup() {
     if (pick.matchRes && res && (res.width !== st.output.w || res.height !== st.output.h)) setOutputSize(res.width, res.height);
     if (pick.audience != null) lumen.openWindow('output', pick.audience);
     if (pick.stage != null) lumen.openWindow('stage', pick.stage);
-    close();
+    close(); offerTour();
   }
   const close = openModal('Set Up PragatStage', h('div', {}, dots, body), [
-    { label: 'Skip Setup', onClick: () => { testPattern(false); st.setupDone = true; commit(); close(); } },
+    { label: 'Skip Setup', onClick: () => { testPattern(false); st.setupDone = true; commit(); close(); offerTour(); } },
     { label: 'Back', onClick: () => { if (step > 0) { step--; draw(); } } },
     { label: 'Next', primary: true, onClick: () => { if (step < STEPS.length - 1) { step++; draw(); } else finish(); } },
   ], { wide: true, cls: 'setup-modal' });

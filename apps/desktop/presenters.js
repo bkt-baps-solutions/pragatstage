@@ -13,7 +13,7 @@ const remoteCfg = () => (data.settings.remote ||= { on: false, port: 8790, pin: 
 let remoteStatusCache = null, presenterClients = {};
 
 // ---------- What a slide needs to be drawn on a phone ----------
-const slimSlide = s => s && { id: s.id, bg: s.bg || null, elements: s.elements, notes: s.notes || '' };
+const slimSlide = s => s && { id: s.id, bg: s.bg || null, elements: s.elements, tpl: s.tpl ? { id: s.tpl.id, set: s.tpl.set, centre: s.tpl.centre, clean: s.tpl.clean, markY: s.tpl.markY } : undefined, notes: s.notes || '' };
 // Picture ids used by some slides → the library file holding each ('' = stored inside the presentation).
 function pictureIndex(slides, extra = []) {
   const index = {}, files = new Map(data.media.map(m => [m.id, m.file || '']));

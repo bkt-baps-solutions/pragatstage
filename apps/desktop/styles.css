@@ -55,6 +55,19 @@ i[data-icon] { display: inline-flex; }
 .seg button { min-width: 58px; height: 42px; }
 .seg button.active { background: #4a4a4a; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
 .tb-btn.on { color: var(--live); }
+/* Smaller laptops: every button stays in view, just closer together. */
+@media (max-width: 1400px) {
+  #toolbar { padding: 0 6px; gap: 6px; }
+  #toolbar > div { gap: 0; }
+  .tb-btn { min-width: 44px; padding: 0 5px; }
+  .seg { margin-right: 4px; }
+  .seg button { min-width: 48px; }
+}
+@media (max-width: 1230px) {
+  #toolbar { padding: 0 4px; gap: 2px; }
+  .tb-btn { min-width: 36px; padding: 0 3px; font-size: 9.5px; letter-spacing: -.01em; }
+  .seg button { min-width: 40px; padding: 0 4px; font-size: 9.5px; }
+}
 
 /* ---------- Workspace ---------- */
 #workspace { flex: 1; display: flex; min-height: 0; }
@@ -716,8 +729,6 @@ td .cue-tag { margin-left: 6px; }
 .commence-inner { position: relative; display: flex; flex-direction: column; align-items: center; transform: translateY(-10px); }
 .commence-bg { position: absolute; inset: 0; overflow: hidden; }
 .commence-ray { position: absolute; left: 0; top: -100%; width: 1700px; height: 300%; will-change: transform; animation: commence-ray 18s ease-in-out infinite; }
-/* A very fine grain over the moving backgrounds breaks up the faint steps that slow colour fades show on projectors and TVs. */
-.commence-bg::after { content: ''; position: absolute; inset: 0; opacity: .045; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E"); }
 @keyframes commence-ray { 0% { transform: translateX(-2600px) rotate(45deg); } 85%, 100% { transform: translateX(2820px) rotate(45deg); } }
 .commence-wm { width: 1120px; height: auto; display: block; }
 .commence-text { margin-top: 64px; font-family: 'Poppins', sans-serif; font-weight: 300; font-size: 50px; letter-spacing: .04em; line-height: 1.2; }
@@ -732,6 +743,8 @@ td .cue-tag { margin-left: 6px; }
 .cm-msg { width: 220px; }
 .cm-msg button { padding: 4px 0; }
 .cm-centre { width: 220px; }
+.cm-pos span { display: inline-flex; align-items: center; gap: 5px; color: var(--dim); }
+.cm-pos input { width: 82px; }
 .cm-swatches { display: flex; gap: 8px; }
 .cm-swatch { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #444; box-shadow: 0 0 0 2px transparent; }
 .cm-swatch.on { box-shadow: 0 0 0 2px var(--bg1), 0 0 0 4px #f2f2f2; }
@@ -784,3 +797,87 @@ td .cue-tag { margin-left: 6px; }
 .an-image-row { display: flex; align-items: center; gap: 8px; min-height: 30px; }
 .an-thumb { width: 54px; height: 30px; object-fit: contain; border-radius: 4px; background: repeating-conic-gradient(#3a3a3a 0 25%, #2c2c2c 0 50%) 0 0/10px 10px; }
 .an-image-name { color: #ccc; font-size: 12px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 1.6.1: Template slides (drawn on the 1920-wide canvas). The backdrop moves only on the live screens and the output
+   preview, never in thumbnails. Only transform is animated, so it stays smooth. */
+.tpl-back { position: absolute; inset: 0; background-size: cover; background-position: center; overflow: hidden; }
+.tpl-bk { position: absolute; inset: -60px; background-size: cover; background-position: center; }
+.tpl-ray { display: none; position: absolute; left: 0; top: -100%; width: 1700px; height: 300%; }
+:is(.layer-slide, .layer-commence, .cm-mini-canvas) .tpl-back.moves .tpl-bk { will-change: transform; animation: tpl-drift 20s ease-in-out infinite alternate; }
+:is(.layer-slide, .layer-commence, .cm-mini-canvas) .tpl-ray { display: block; will-change: transform; animation: commence-ray 18s ease-in-out infinite; }
+@keyframes tpl-drift { from { transform: translateX(-90px) scale(1.12); } to { transform: translateX(90px) scale(1.2); } }
+.tpl-brand { position: absolute; inset: 0; pointer-events: none; }
+.tpl-brand > img { position: absolute; width: auto; display: block; max-width: none; }
+.tpl-shade { position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.62), transparent 30%, transparent 72%, rgba(0,0,0,.88) 92%); }
+.tpl-ruler { position: fixed; left: -4000px; top: 0; width: 1920px; visibility: hidden; pointer-events: none; }
+.ed-screen .el.locked { cursor: pointer; }
+.ed-screen .el.el-text.locked { cursor: text; }
+/* Templates window */
+.tpl-pick { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.tpl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 12px 16px; border-bottom: 1px solid #1a1a1a; }
+.tpl-swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.tpl-swatch { display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px 0 6px; border-radius: 6px; background: var(--bg3); border: 1px solid #111; color: #ddd; font-size: 12px; }
+.tpl-swatch:hover { color: #fff; background: #3a3a3a; }
+.tpl-swatch.on { box-shadow: 0 0 0 2px #f2f2f2; color: #fff; }
+.tpl-swatch i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); }
+.tpl-brand-pick { min-width: 210px; }
+.tpl-centre { display: flex; align-items: center; gap: 8px; color: var(--dim); font-size: 12px; }
+.tpl-grid { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; padding: 16px; align-content: start; }
+.tpl-card { position: relative; display: block; text-align: left; background: none; border: 0; padding: 0; color: #ddd; }
+.tpl-card .mthumb { aspect-ratio: 16/9; border-radius: 5px; overflow: hidden; position: relative; outline: 2px solid transparent; outline-offset: 1px; isolation: isolate; }
+.tpl-card:hover .mthumb { outline-color: #777; }
+.tpl-card.on .mthumb { outline: 3px solid #f2f2f2; }
+.tpl-card .mname { display: block; margin-top: 7px; font-size: 12px; }
+.tpl-n { position: absolute; left: 8px; top: 8px; min-width: 22px; height: 22px; border-radius: 11px; background: #f2f2f2; color: #111; font-size: 12px; font-weight: 700; line-height: 22px; text-align: center; }
+.tpl-n:empty { display: none; }
+.tpl-card:focus-visible, .tpl-swatch:focus-visible { outline: 2px solid var(--sel); outline-offset: 3px; }
+/* Template panel in Edit */
+.add-tile.tpl-tile { font-size: 12px; gap: 8px; flex-direction: column; }
+.add-tile.tpl-tile svg { width: 22px; height: 22px; display: block; }
+.tpl-field { display: block; margin-bottom: 8px; }
+.tpl-field > span { display: block; color: var(--dim); font-size: 11px; margin-bottom: 3px; }
+.tpl-field textarea { width: 100%; resize: vertical; min-height: 28px; line-height: 1.4; field-sizing: content; }
+.tpl-item { border-top: 1px solid #1a1a1a; padding-top: 8px; margin-top: 8px; }
+.tpl-item-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 12px; }
+.tpl-item-head .spacer { flex: 1; }
+.tpl-add, .tpl-all { width: 100%; margin: 4px 0 8px; }
+.ins-sec .tpl-swatches { margin: 6px 0 10px; }
+.ed-tip { flex: 1; min-width: 0; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Guide (guide.js) ---------- */
+.guide-modal { height: min(720px, calc(100vh - 60px)); }
+.guide-modal .modal-body { flex: 1; min-height: 0; display: flex; }
+.guide-body { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; }
+.guide-body h3 { margin: 18px 0 8px; font-size: 15px; }
+.guide-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 14px; background: #1d1d1d; border-radius: 8px; }
+.guide-top .hint-text { margin-top: 3px; }
+.guide-top .small-btn { flex: none; padding: 7px 16px; font-size: 13px; }
+.guide-search { width: 100%; padding: 8px 10px; font-size: 13px; }
+.guide-list { flex: 1; min-height: 0; overflow: auto; margin-top: 6px; }
+.guide-list h4 { margin: 14px 0 4px; font-size: 12px; font-weight: 600; color: var(--dim); }
+.guide-q { border-bottom: 1px solid #353535; }
+.guide-q summary { padding: 9px 4px; cursor: pointer; }
+.guide-q summary:hover { color: #fff; }
+.guide-q[open] summary { font-weight: 600; color: #fff; }
+.guide-a { padding: 0 4px 12px 20px; line-height: 1.5; color: #ccc; }
+.guide-a ol { margin: 0 0 10px; padding-left: 18px; }
+.guide-a li { margin: 3px 0; }
+.guide-a p { margin: 0 0 10px; }
+.guide-more { display: flex; gap: 18px; padding-top: 10px; }
+.guide-link { padding: 0; color: #8fb8ee; text-decoration: underline; text-underline-offset: 2px; }
+.guide-body summary:focus-visible, .guide-link:focus-visible, .guide-body .small-btn:focus-visible, .tour .small-btn:focus-visible { outline: 2px solid var(--sel); outline-offset: 2px; }
+.tour { position: fixed; inset: 0; z-index: 250; overflow: hidden; }
+.tour-hole { position: absolute; border-radius: 8px; border: 2px solid #fff; box-shadow: 0 0 0 9999px rgba(0,0,0,.66); transition: left .22s, top .22s, width .22s, height .22s; }
+.tour-card { position: absolute; width: 340px; padding: 16px; background: #2f2f2f; border: 1px solid #555; border-radius: 10px; box-shadow: 0 16px 44px rgba(0,0,0,.6); }
+.tour-card h3 { margin: 0 0 6px; font-size: 16px; color: #fff; }
+.tour-card p { margin: 0 0 14px; font-size: 13px; line-height: 1.5; }
+.tour-foot { display: flex; align-items: center; gap: 8px; }
+.tour-foot .hint-text { margin-right: auto; }
+.tour-foot .small-btn { padding: 5px 14px; font-size: 12px; }
+.tour-foot .small-btn[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .tour-hole { transition: none; } }
+/* Smaller windows: all eight bottom tabs stay in view instead of running under the right-hand panel. */
+@media (max-width: 1400px) { #bin-tabs button { padding-left: 7px; padding-right: 7px; } }
+@media (max-width: 1270px) { #bin-tabs button { padding-left: 5px; padding-right: 5px; font-size: 11px; } #bin-tabs button svg { display: none; } }
+/* A very fine grain over the moving backgrounds breaks up the faint steps that slow colour fades show on projectors and TVs. */
+.commence-bg::after, .tpl-back.moves::after { content: ''; position: absolute; inset: 0; opacity: .045; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E"); }

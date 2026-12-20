@@ -242,7 +242,7 @@ function buildMenu() {
     { label: 'Edit', submenu: [{ role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'pasteAndMatchStyle' }, { role: 'delete' }, { type: 'separator' }, { role: 'selectAll' }] },
     { label: 'View', submenu: [{ role: 'togglefullscreen' }, { type: 'separator' }, { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, ...(app.isPackaged ? [] : [{ type: 'separator' }, { role: 'reload' }, { role: 'toggleDevTools' }])] },
     { role: 'windowMenu' },
-    ...(isMac ? [] : [{ role: 'help', submenu: [{ label: 'Check for Updates…', click: () => mainWin?.webContents.send('menu', 'update') }, { label: 'About PragatStage', click: () => dialog.showMessageBox(mainWin || undefined, { type: 'info', title: 'About PragatStage', message: `PragatStage ${app.getVersion()}` }) }] }]),
+    { role: 'help', submenu: [{ label: 'PragatStage Guide', click: () => mainWin?.webContents.send('menu', 'guide') }, ...(isMac ? [] : [{ label: 'Check for Updates…', click: () => mainWin?.webContents.send('menu', 'update') }, { label: 'About PragatStage', click: () => dialog.showMessageBox(mainWin || undefined, { type: 'info', title: 'About PragatStage', message: `PragatStage ${app.getVersion()}` }) }])] },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }

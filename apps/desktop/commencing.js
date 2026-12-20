@@ -57,8 +57,24 @@ function commenceSet() {
   if (!COMMENCE_CENTRES.some(x => x.id === c.centre)) c.centre = 'uk-europe';
   return c;
 }
+// Styles: Simple is the original screen. Bold and Photo use the template designs, in their own colours.
+const COMMENCE_STYLES = { simple: 'Simple', bold: 'Bold', photo: 'Photo' };
+const COMMENCE_STYLE_HINT = { simple: 'The wordmark with light text', bold: 'The wordmark with large text', photo: 'Large text and a photo, with the header and footer' };
+const commenceStyle = c => (COMMENCE_STYLES[c.style] ? c.style : 'simple');
+let commenceFonts = false;
+function commenceSlide(c) {
+  // Placed again once the fonts have loaded, so the words are measured in the right one.
+  if (!commenceFonts) tplFonts().then(() => { if (commenceFonts) return; commenceFonts = true; if (live.commence) broadcast(); refreshCommence(); });
+  const photo = commenceStyle(c) === 'photo', done = c.msg === 'concluded';
+  const s = tplSlide(photo ? 'commence' : done ? 'concludedwm' : 'commencewm', { set: TPL_SETS[c.set] ? c.set : 'teal', centre: c.centre });
+  if (photo && done) s.tpl.v.title = 'The Sabha\nhas concluded';
+  if (photo && c.photo) s.tpl.photo = c.photo;
+  if (photo && (done || c.photo)) tplBuild(s);
+  // The same ids each time, so the screen is only redrawn when something has really changed.
+  return { id: 'commence', tpl: s.tpl, elements: s.elements.map(e => ({ ...e, id: e.tplEl })) };
+}
 const commenceTracks = () => (data.commenceTracks ||= []);
-function commencePayload() { const c = commenceSet(); return { msg: c.msg, bg: c.bg, centre: c.centre }; }
+function commencePayload() { const c = commenceSet(); return { msg: c.msg, bg: c.bg, centre: c.centre, ...(commenceStyle(c) === 'simple' ? {} : { slide: commenceSlide(c) }) }; }
 
 // ---------- Music: one chosen track, looping, quiet by default ----------
 const cAudio = new Audio(); cAudio.loop = true; cAudio.preload = 'auto';
@@ -202,12 +218,32 @@ function binCommence(body) {
   const centre = centreSelect(c.centre, v => setCommence('centre', v));
   const swatches = h('div', { class: 'cm-swatches' }, ...Object.keys(COMMENCE_BG).map(k =>
     h('button', { class: 'cm-swatch' + (c.bg === k ? ' on' : ''), title: COMMENCE_BG_LABEL[k], style: { background: COMMENCE_BG[k] }, onclick: () => setCommence('bg', k) })));
+  const style = commenceStyle(c);
+  const styleSeg = h('div', { class: 'toggle-group cm-msg' }, ...Object.entries(COMMENCE_STYLES).map(([v, l]) =>
+    h('button', { class: style === v ? 'on' : '', title: COMMENCE_STYLE_HINT[v], onclick: () => setCommence('style', v) }, l)));
+  const colours = style === 'simple' ? [swatches, h('span', { class: 'hint-text' }, COMMENCE_BG_LABEL[c.bg])] : (() => {
+    const set = TPL_SETS[c.set] ? c.set : 'teal';
+    return [h('div', { class: 'cm-swatches' }, ...Object.entries(TPL_SETS).map(([k, x]) => h('button', { class: 'cm-swatch' + (set === k ? ' on' : ''), title: x.name, style: { background: x.swatch }, onclick: () => setCommence('set', k) }))), h('span', { class: 'hint-text' }, TPL_SETS[set].name)];
+  })();
+  // Photo style: your own picture in place of the one that comes with the colour, and which part of it shows.
+  const photoRows = style !== 'photo' ? [] : [
+    h('div', { class: 'cm-row' }, h('label', {}, 'Photo'),
+      h('button', { class: 'small-btn', title: c.photo?.name || 'Use your own photo', onclick: () => tplChoosePhoto({ tpl: c }, () => setCommence('photo', c.photo)) }, c.photo ? 'Change photo…' : 'Choose photo…'),
+      c.photo ? h('button', { class: 'small-btn', onclick: () => setCommence('photo', null) }, 'Use the original') : h('span', { class: 'hint-text' }, 'Or keep this one')),
+    c.photo ? h('div', { class: 'cm-row cm-pos' }, h('label', {}, 'Position'), ...[['x', 'Left or right', '↔', 50], ['y', 'Up or down', '↕', 35]].map(([k, l, mark, d]) => {
+      const r = h('input', { type: 'range', min: '0', max: '100', step: '1', 'aria-label': 'Photo position: ' + l.toLowerCase() }); r.value = c.photo[k] ?? d;
+      r.oninput = () => { c.photo[k] = +r.value; mini.firstChild.replaceChildren(commenceNode(commencePayload())); };
+      r.onchange = () => setCommence('photo', c.photo);
+      return h('span', { title: l }, mark, r);
+    })) : null];
   const showBtn = h('button', { class: 'take-btn cm-show' + (on ? ' live' : ''), onclick: () => (on ? endCommence() : showCommence()) }, on ? 'Hide Screen' : 'Show on Screen');
   const mini = h('div', { class: 'cm-mini' + (on ? ' live' : '') }, h('div', { class: 'cm-mini-canvas' }, commenceNode(commencePayload())));
   const screenCol = h('div', { class: 'cm-col cm-screen' },
     h('div', { class: 'cm-row' }, h('label', {}, 'Message'), msgSeg),
     h('div', { class: 'cm-row' }, h('label', {}, 'Centre'), centre),
-    h('div', { class: 'cm-row' }, h('label', {}, 'Background'), swatches, h('span', { class: 'hint-text' }, COMMENCE_BG_LABEL[c.bg])),
+    h('div', { class: 'cm-row' }, h('label', {}, 'Style'), styleSeg),
+    h('div', { class: 'cm-row' }, h('label', {}, 'Background'), colours),
+    ...photoRows,
     h('div', { class: 'cm-row' }, showBtn, on ? h('span', { class: 'cm-live-tag' }, 'On screen') : h('span', { class: 'hint-text' }, 'Slides and videos take it down when they go live')));
 
   // Music: the chosen track plays on loop while the screen is up.

@@ -45,6 +45,7 @@ function mediaUse(prog) {
   const byId = new Map([...prog.media, ...prog.audio].map(m => [m.id, m]));
   const use = m => { if (!m) return; if (m.file) files.add(m.file); else if (!['color', 'camera', 'web'].includes(m.type)) embedded.add(m.id); };
   prog.media.forEach(use); prog.audio.forEach(use); (prog.commenceTracks || []).forEach(use); use(prog.settings?.announce?.image);
+  if (prog.settings?.commence?.photo?.mediaId) embedded.add(prog.settings.commence.photo.mediaId);
   const els = [...Object.values(prog.presentations).flatMap(p => p.slides.flatMap(s => s.elements)), ...prog.props.flatMap(p => p.elements)];
   for (const e of els) if (e.type === 'image' && e.mediaId) { const m = byId.get(e.mediaId); if (m?.file) files.add(m.file); else embedded.add(e.mediaId); }
   for (const e of els) if (e.type === 'video') { if (e.video?.file) files.add(e.video.file); else if (e.video?.id) embedded.add(e.video.id); if (e.poster) embedded.add(e.poster); }

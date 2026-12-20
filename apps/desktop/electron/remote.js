@@ -24,7 +24,9 @@ const FILES = {
   '/p': 'presenter.html', '/presenter.html': 'presenter.html', '/presenter.js': 'presenter.js',
   '/core.js': 'core.js', '/styles.css': 'styles.css',
 };
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json; charset=utf-8' };
+// The bundled brand artwork and template photos, for slides made from templates.
+const ART = /^\/assets\/(templates|announce|commencing\/wordmarks)\/[\w-]+\.(png|jpg|json)$/;
 const VID_TYPES = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.mkv': 'video/x-matroska' };
 const IMG_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.bmp': 'image/bmp' };
 
@@ -145,6 +147,11 @@ async function onRequest(req, res) {
     if (req.method === 'GET' && (FILES[p] || /^\/vendor\/fonts\/[\w.-]+\.(woff2|css)$/.test(p))) {
       const rel = FILES[p] || p.slice(1);
       return send(res, 200, fs.readFileSync(path.join(ROOT, rel)), TYPES[path.extname(rel)] || 'application/octet-stream');
+    }
+    if (req.method === 'GET' && ART.test(p)) {
+      const f = path.join(ROOT, p.slice(1));
+      if (!fs.existsSync(f)) return send(res, 404, { error: 'Not found' });
+      return send(res, 200, fs.readFileSync(f), TYPES[path.extname(f)], { 'Cache-Control': 'max-age=86400' });
     }
     // ----- Operator (PIN) -----
     if (p === '/api/login' && req.method === 'POST') {
