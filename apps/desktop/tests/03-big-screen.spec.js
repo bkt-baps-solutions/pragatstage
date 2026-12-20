@@ -85,8 +85,9 @@ test('timers on the big screen: full screen, corner, counting, clearing', async 
 });
 
 test('a countdown to a time that has passed shows 00:00', async ({ w }) => {
-  const v = await w.evaluate(() => { const t = data.timers.find(x => x.type === 'totime'), d = new Date(), p = n => String(n).padStart(2, '0'); const past = new Date(d - 3 * 3600e3), fut = new Date(+d + 2 * 3600e3); t.target = p(past.getHours()) + ':' + p(past.getMinutes()); const a = timerValue(t); t.target = p(fut.getHours()) + ':' + p(fut.getMinutes()); const b = timerValue(t); return { a, b, shown: fmtDur(a) }; });
-  expect(v.a).toBe(0); expect(v.shown).toBe('00:00'); expect(v.b, 'a later time still counts').toBeGreaterThan(3600);
+  // 00:00 and 23:59 are always earlier and later today, whatever time the check runs.
+  const v = await w.evaluate(() => { const t = data.timers.find(x => x.type === 'totime'), d = new Date(), p = n => String(n).padStart(2, '0'); t.target = '00:00'; const a = timerValue(t); t.target = '23:59'; const b = timerValue(t); return { a, b, shown: fmtDur(a) }; });
+  expect(v.a).toBe(0); expect(v.shown).toBe('00:00'); expect(v.b, 'a later time still counts').toBeGreaterThan(0);
 });
 
 test('props have plain names, and an older library gets them once', async ({ w, userData, app }) => {

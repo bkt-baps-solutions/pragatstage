@@ -29,7 +29,7 @@ test('panels: drag to resize, double-click to put back, remembered, and reset', 
     expect(Math.abs(s.out - 16 / 9), `${n}: the big screen picture keeps its shape`).toBeLessThan(0.02);
   };
   await sabha(w, ['commence', 'welcome', 'programme', 'speaker', 'points', 'discussion']);
-  for (const [W, H] of [[1100, 680], [1240, 800], [1512, 950], [1920, 1080]]) {
+  for (const [W, H] of [[1100, 680], [1240, 800], [1512, 648], [1512, 950], [1920, 1080]]) {
     await size(app, w, W, H); const n = `${W}×${H}`, base = await m(); sane(n, base);
     await drag('right', -900); sane(n + ', Output as wide as it goes', await m());
     await drag('left', 900); sane(n + ', both wide', await m());

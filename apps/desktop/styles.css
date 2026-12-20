@@ -260,6 +260,8 @@ i[data-icon] svg, .icon-btn svg, .vid-tag svg { stroke-width: 1.75; }
 #right .panel-head { padding: 0 16px; height: 42px; }
 .preview-wrap { padding: 0 14px 8px; }
 #preview, #cue-preview, #next-preview { width: 100%; aspect-ratio: 16/9; border-radius: 10px; }
+/* In a short window a wide Output panel would make the picture so tall that Back and Next drop out of view: it stops growing at the height the window has room for, and sits in the middle. */
+#preview { width: min(100%, calc((100vh - 400px) * 16 / 9)); margin-inline: auto; }
 .res-label, .pv-toggle { font-size: 13px; font-weight: 400; letter-spacing: 0; }
 .res-label { color: var(--dim); }
 .pv-toggle { display: inline-flex; align-items: center; gap: 7px; margin-right: 6px; cursor: pointer; }
@@ -349,7 +351,8 @@ i[data-icon] svg, .icon-btn svg, .vid-tag svg { stroke-width: 1.75; }
 /* Less room in the middle: all eight tabs stay in view. */
 @container (max-width: 831px) { .bin-tabs .more { display: none; } .bin-tabs button { padding: 0 7px; } }
 @container (max-width: 745px) { .bin-tabs button { padding: 0 8px; } .bin-tabs button svg { display: none; } }
-@container (max-width: 623px) { .bin-tabs { padding: 0 6px; gap: 0; } .bin-tabs button { padding: 0 4.5px; font-size: 12px; letter-spacing: -.01em; } }
+/* The narrowest the slides area gets: room to spare even where Windows draws the names a little wider. */
+@container (max-width: 623px) { .bin-tabs { padding: 0 6px; gap: 0; } .bin-tabs button { padding: 0 3px; font-size: 11.5px; letter-spacing: -.01em; } }
 @media (max-width: 1239px) { #sidebar { width: 196px; } #right { width: 320px; } }
 @container (max-width: 765px) { .bin-toolbar { gap: 6px; } .bin-toolbar .small-btn { padding: 0 9px; } .bin-toolbar .small-btn .lbl-more { display: none; } .bin-toolbar input[type=range] { width: 64px; } }
 @container (max-width: 585px) { .bin-toolbar .small-btn .lbl-extra { display: none; } }
