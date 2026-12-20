@@ -134,7 +134,7 @@ function tplWords(t, c) {
   return got.list.map(({ el }) => ({ ...el, y: Math.round(el.y + move), h: Math.ceil(el.h) }));
 }
 function tplPhoto(t) {
-  const c = tplSet(t), own = t.photo?.mediaId ? { mediaId: t.photo.mediaId, embedded: true, name: t.photo.name, pos: `${t.photo.x ?? 50}% ${t.photo.y ?? 35}%` } : null;
+  const c = tplSet(t), own = t.photo?.mediaId ? { mediaId: t.photo.mediaId, embedded: true, name: t.photo.name, pan: { x: t.photo.x ?? 50, y: t.photo.y ?? 35 } } : null;
   const el = (x, y, w, hh, asset, pos, fade) => ({ type: 'image', x, y, w, h: hh, fit: 'cover', opacity: 1, fade, ...(own || { asset, pos }), tplEl: 'photo', lock: true });
   if (t.id === 'photo') return el(0, 0, W, H, 'D10.jpg', '50% 60%');
   if (t.id === 'phototext') return el(960, 0, 960, H, c.second, c.second === 'D38.jpg' ? '42% 50%' : '58% 50%');
@@ -266,7 +266,7 @@ function tplInspector(s) {
     def.aligns ? irow('Align', h('div', { class: 'toggle-group' }, [['center', 'Centre'], ['left', 'Left']].map(([v, l]) => h('button', { class: (t.v.align || 'center') === v ? 'on' : '', onclick: () => { t.v.align = v; apply(); } }, l)))) : null,
     irow('Text size', bindInput(h('input', { type: 'range', min: 0.6, max: 1.4, step: 0.05, title: 'Text always shrinks to fit the slide' }), () => t.size ?? 1, v => { t.size = v; tplBuild(s); }))));
   if (tplPhoto(t)) out.push(sec('Photo',
-    h('div', { class: 'irow' }, h('label', {}, 'Photo'), h('div', { class: 'inline' }, h('button', { class: 'small-btn', onclick: () => tplChoosePhoto(s, apply) }, 'Choose photo…'),
+    h('div', { class: 'irow' }, h('label', {}, 'Photo'), h('div', { class: 'inline', style: { flexWrap: 'wrap' } }, h('button', { class: 'small-btn', onclick: () => tplChoosePhoto(s, apply) }, 'Choose photo…'),
       t.photo ? h('button', { class: 'small-btn', onclick: () => { delete t.photo; apply(); } }, 'Use the original') : null)),
     t.photo ? [['x', 'Left / right', 50], ['y', 'Up / down', 35]].map(([k, l, d]) => irow(l, bindInput(h('input', { type: 'range', min: 0, max: 100, step: 1 }), () => t.photo[k] ?? d, v => { t.photo[k] = v; tplBuild(s); }))) : null));
   const others = (curPres()?.slides || []).filter(x => x.tpl && x !== s), layout = h('select', {}, Object.entries(TEMPLATES).map(([k, d]) => h('option', { value: k, selected: k === t.id }, d.name)));

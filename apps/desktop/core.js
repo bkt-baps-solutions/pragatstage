@@ -412,12 +412,26 @@ function elNode(el, opts = {}) {
     const img = h('img', { style: { objectFit: el.fit || 'contain' } });
     if (el.radius || el.ellipse) { img.style.borderRadius = el.ellipse ? '50%' : el.radius + 'px'; }
     if (el.pos) img.style.objectPosition = el.pos;
+    if (el.pan) { d.style.overflow = 'hidden'; panPhoto(img, el); }
     // A photo that melts into the backdrop on its left: fade = where that starts and finishes, from the photo's left edge.
     if (el.fade) { const [a, z] = el.fade, k = z - a; d.style.webkitMaskImage = `linear-gradient(90deg, transparent ${a}px, rgba(0,0,0,.18) ${a + k * 0.3}px, rgba(0,0,0,.78) ${a + k * 0.7}px, #000 ${z}px)`; }
     if (el.mediaId) setImgSrc(img, el.mediaId); else if (el.asset) img.src = tplAsset(el.asset);
     d.append(img);
   }
   return d;
+}
+// Your own photo fills its space, and x and y (0 to 100) choose which part shows. A tall photo has nothing to spare at the
+// sides and a wide one nothing above or below, so the photo grows a little as it's moved: both directions always work.
+const photoShapes = new Map(); // width ÷ height of each photo, so it's placed at once the next time it's drawn
+function panPhoto(img, el) {
+  const { x, y } = el.pan, put = r => {
+    const need = (v, rest) => 0.3 * Math.abs(v - rest) / Math.max(rest, 100 - rest);
+    const cw = Math.max(el.w, el.h * r), ch = cw / r, z = Math.max(1, el.w * (1 + need(x, 50)) / cw, el.h * (1 + need(y, 35)) / ch), w = cw * z, hh = ch * z;
+    Object.assign(img.style, { position: 'absolute', objectFit: 'fill', maxWidth: 'none', width: w + 'px', height: hh + 'px', left: (el.w - w) * x / 100 + 'px', top: (el.h - hh) * y / 100 + 'px' });
+  };
+  const known = photoShapes.get(el.mediaId); if (known) return put(known);
+  img.style.visibility = 'hidden';
+  img.addEventListener('load', () => { const r = img.naturalWidth / img.naturalHeight; if (r) { photoShapes.set(el.mediaId, r); put(r); } img.style.visibility = ''; }, { once: true });
 }
 function renderElements(container, elements, opts) { for (const el of elements || []) container.append(elNode(el, opts)); }
 
