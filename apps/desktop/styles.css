@@ -713,7 +713,10 @@ td .cue-tag { margin-left: 6px; }
 
 /* 1.6.1: Commencing / Concluded screen (drawn on the 1920-wide output canvas) */
 .commence-node { display: flex; align-items: center; justify-content: center; }
-.commence-inner { display: flex; flex-direction: column; align-items: center; transform: translateY(-10px); }
+.commence-inner { position: relative; display: flex; flex-direction: column; align-items: center; transform: translateY(-10px); }
+.commence-bg { position: absolute; inset: 0; overflow: hidden; }
+.commence-ray { position: absolute; left: 0; top: -100%; width: 920px; height: 300%; filter: blur(80px); will-change: transform; animation: commence-ray 16s ease-in-out infinite; }
+@keyframes commence-ray { 0% { transform: translateX(-1950px) rotate(45deg); } 85%, 100% { transform: translateX(2900px) rotate(45deg); } }
 .commence-wm { width: 1120px; height: auto; display: block; }
 .commence-text { margin-top: 64px; font-family: 'Poppins', sans-serif; font-weight: 300; font-size: 50px; letter-spacing: .04em; line-height: 1.2; }
 
@@ -771,3 +774,11 @@ td .cue-tag { margin-left: 6px; }
 .an-recent { display: flex; flex-direction: column; gap: 4px; max-height: 92px; overflow: auto; }
 .an-recent-item { text-align: left; padding: 4px 8px; border-radius: 5px; background: var(--bg3); border: 1px solid transparent; color: #ccc; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .an-recent-item:hover { border-color: var(--line); color: #fff; }
+/* Announcement image: fixed area above the text; photos get a soft frame, transparent PNGs are shown as they are */
+.announce-text.with-img { white-space: normal; }
+.announce-stack { display: flex; flex-direction: column; align-items: center; gap: 40px; white-space: pre-line; }
+.announce-img { display: block; object-fit: contain; border-radius: 18px; box-shadow: 0 14px 40px rgba(0,0,0,.22); }
+.announce-img.icon { border-radius: 0; box-shadow: none; }
+.an-image-row { display: flex; align-items: center; gap: 8px; min-height: 30px; }
+.an-thumb { width: 54px; height: 30px; object-fit: contain; border-radius: 4px; background: repeating-conic-gradient(#3a3a3a 0 25%, #2c2c2c 0 50%) 0 0/10px 10px; }
+.an-image-name { color: #ccc; font-size: 12px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

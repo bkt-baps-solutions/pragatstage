@@ -627,13 +627,27 @@ function logoNode(L) {
 const COMMENCE_BG = { white: '#f9f8f6', cream: '#f9dfc8', navy: '#1f2e51', black: '#151514' };
 const COMMENCE_TEXT = { commence: 'The Sabha will Commence Soon', concluded: 'The Sabha has Concluded' };
 const commenceDark = bg => bg === 'navy' || bg === 'black';
+// The moving background: the colour darkens a little towards the edges, and a soft diagonal ray of light sweeps
+// across from left to right at 45°, once every 16 s. It starts and ends fully off screen, so the loop has no visible jump.
+// Only transform is animated, so it stays smooth on the output.
+const COMMENCE_GLOW = {
+  white: { light: '#ffffff', deep: '#efe7da' },
+  cream: { light: '#fdecdd', deep: '#f2cca9' },
+  navy: { light: '#2f4576', deep: '#162240' },
+  black: { light: '#2a2925', deep: '#0b0b0a' },
+};
+function commenceBg(bg) {
+  const base = COMMENCE_BG[bg] || COMMENCE_BG.white, g = COMMENCE_GLOW[bg] || COMMENCE_GLOW.white;
+  return h('div', { class: 'commence-bg', style: { background: `linear-gradient(115deg, ${g.deep} 0%, ${base} 35%, ${base} 65%, ${g.deep} 100%)` } },
+    h('div', { class: 'commence-ray', style: { background: `linear-gradient(90deg, ${g.light}00 0%, ${g.light}99 28%, ${g.light} 50%, ${g.light}99 72%, ${g.light}00 100%)` } }));
+}
 function commenceNode(c) {
   const dark = commenceDark(c.bg), centre = c.centre || 'uk-europe';
   const d = h('div', { class: 'layer-node commence-node', style: { background: COMMENCE_BG[c.bg] || COMMENCE_BG.white, color: dark ? '#ffffff' : '#1d1d1b' } });
   // A centre with only one version (e.g. only white) falls back to the UK & Europe wordmark rather than vanishing.
   const img = h('img', { alt: '', class: 'commence-wm', src: `assets/commencing/wordmarks/${centre}-${dark ? 'white' : 'black'}.png` });
   img.onerror = () => { img.onerror = null; img.src = `assets/commencing/wordmarks/uk-europe-${dark ? 'white' : 'black'}.png`; };
-  d.append(h('div', { class: 'commence-inner' }, img, h('div', { class: 'commence-text' }, COMMENCE_TEXT[c.msg] || COMMENCE_TEXT.commence)));
+  d.append(commenceBg(c.bg), h('div', { class: 'commence-inner' }, img, h('div', { class: 'commence-text' }, COMMENCE_TEXT[c.msg] || COMMENCE_TEXT.commence)));
   return d;
 }
 // Announcement slide, laid out to the brand site's 16:9 template (Layout and templates → Spacing), in pixels on the
@@ -653,6 +667,22 @@ function inkWordmark(file, height) {
   box.append(h('img', { alt: '', src: `assets/commencing/wordmarks/${file}.png`, style: { width: w * s + 'px', height: hgt * s + 'px', left: -l * s + 'px', top: -t * s + 'px' } }));
   return box;
 }
+// The middle of the announcement: the text, or an optional image above it. The image has a fixed area (up to
+// ANN_IMG wide and tall) and is scaled to fit it keeping its shape; a photo gets a soft frame the size of the picture,
+// a PNG with transparency (an icon or logo) is shown as it is. Image and text are centred together in the safe area.
+const ANN_IMG = { w: 760, h: 330, gap: 40, maxUp: 3 };
+function announceBody(img, text, size, top, bottom) {
+  const box = h('div', { class: 'announce-text', style: { top: top + 'px', height: bottom - top + 'px', fontSize: size + 'px' } });
+  if (!img) { box.append(h('div', {}, text)); return box; }
+  const s = Math.min(ANN_IMG.w / img.w, ANN_IMG.h / img.h, ANN_IMG.maxUp), w = Math.round(img.w * s), hh = Math.round(img.h * s);
+  const pic = h('img', { alt: '', class: 'announce-img' + (img.alpha ? ' icon' : ''), style: { width: w + 'px', height: hh + 'px' } });
+  mediaSrc(img).then(u => { if (u) pic.src = u; });
+  // Less room for the text when there's an image: keep it a size smaller.
+  if (text) box.style.fontSize = Math.min(size, text.length <= 40 ? 64 : text.length <= 90 ? 52 : 42) + 'px';
+  box.classList.add('with-img');
+  box.append(h('div', { class: 'announce-stack' }, pic, text ? h('div', {}, text) : null));
+  return box;
+}
 function announceNode(a) {
   const dark = commenceDark(a.bg), tone = dark ? 'white' : 'black';
   let centre = a.centre || 'uk-europe';
@@ -662,12 +692,12 @@ function announceNode(a) {
   const text = String(a.text || '').trim();
   // Shrink the text as it gets longer so it always fits the safe area.
   const lines = text.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 38)), 0), len = text.length;
-  const size = len <= 40 && lines <= 2 ? 84 : lines <= 3 ? 72 : lines <= 5 ? 60 : lines <= 7 ? 48 : 40;
+  let size = len <= 40 && lines <= 2 ? 84 : lines <= 3 ? 72 : lines <= 5 ? 60 : lines <= 7 ? 48 : 40;
   const wm = inkWordmark(`${centre}-${tone}`, ANN.wm); wm.style.top = wmTop + 'px';
   d.append(
     h('img', { alt: '', class: 'announce-murti', src: `assets/announce/header-${tone}.png`, style: { top: ANN.top + 'px', height: ANN.head + 'px' } }),
     wm,
-    h('div', { class: 'announce-text', style: { top: safeTop + 'px', height: safeBottom - safeTop + 'px', fontSize: size + 'px' } }, h('div', {}, text)),
+    announceBody(a.image, text, size, safeTop, safeBottom),
     h('img', { alt: '', class: 'announce-foot', src: `assets/announce/footer-${tone}.png`, style: { bottom: ANN.bottom + 'px', height: ANN.foot + 'px' } }));
   return d;
 }
