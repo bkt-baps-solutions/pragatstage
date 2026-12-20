@@ -13,7 +13,7 @@ const tSerif = (k, x, y, w, size, o = {}) => ({ k, x, y, w, size, ...TPL_SERIF, 
 const tSans = (k, x, y, w, size, o = {}) => ({ k, x, y, w, size, ...TPL_SANS, lh: 1.2, n: 1, ...o });
 const T_MID = { align: 'center' }, T_SOFT = { soft: true };
 const TEMPLATES = {
-  commence: { name: 'Commencing', v: { title: 'The Sabha will\ncommence soon' }, fields: [['title', 'Words']],
+  commence: { name: 'Commencing', v: { title: 'The Sabha will\ncommence soon' }, fields: [['title', 'Text']],
     blocks: () => [tSerif('title', 98, 421, 800, 120, { ...T_MID, lh: 1.04, n: 2 })] },
   welcome: { name: 'Welcome', v: { title: 'Satsang\nSabha' }, fields: [['title', 'Title']],
     blocks: () => [tSerif('title', 48, 364, 900, 196, { ...T_MID, lh: 0.94, n: 2, fit: [196, 150, 112, 92] })] },
@@ -50,13 +50,13 @@ const TEMPLATES = {
   event: { name: 'Event details', v: { title: 'Satsang Sabha', date: 'Sunday 24 January 2027', sub: 'Sabha 5.00pm to 7.00pm\nMahaprasad 7.00pm onwards', venue: 'Name of venue\nFirst line of address\nTown and postcode' },
     fields: [['title', 'Event'], ['date', 'Date'], ['sub', 'Times'], ['venue', 'Venue']],
     blocks: () => [tSerif('title', 48, 320, 900, 118, { ...T_MID, lh: 1.02, fit: [118, 92] }), tSans('date', 98, 510, 800, 48, { ...T_MID, ...T_SOFT, weight: 600 }), tSans('sub', 98, 584, 800, 42, { ...T_MID, lh: 1.4, n: 2 }), tSans('venue', 98, 746, 800, 34, { ...T_MID, lh: 1.45, n: 3 })] },
-  closing: { name: 'Closing', v: { title: 'Jay Swaminarayan' }, fields: [['title', 'Words']],
+  closing: { name: 'Closing', v: { title: 'Jay Swaminarayan' }, fields: [['title', 'Text']],
     blocks: () => [tSerif('title', 28, 480, 940, 106, { ...T_MID, lh: 1.1, fit: [106, 92] })] },
-  concluded: { name: 'Concluded', v: { title: 'The Sabha has concluded', sub: 'Jay Swaminarayan' }, fields: [['title', 'Words'], ['sub', 'Second line']],
+  concluded: { name: 'Concluded', v: { title: 'The Sabha has concluded', sub: 'Jay Swaminarayan' }, fields: [['title', 'Text'], ['sub', 'Second line']],
     blocks: () => [tSerif('title', 160, 418, 1600, 150, { ...T_MID, lh: 1.1 }), tSans('sub', 460, 624, 1000, 54, { ...T_MID, ...T_SOFT })] },
-  commencewm: { name: 'Commencing, wordmark above', v: { title: 'The Sabha will commence soon' }, fields: [['title', 'Words']],
+  commencewm: { name: 'Commencing, wordmark above', v: { title: 'The Sabha will commence soon' }, fields: [['title', 'Text']],
     blocks: () => [tSerif('title', 110, 560, 1700, 120, { ...T_MID, lh: 1.1 })] },
-  concludedwm: { name: 'Concluded, wordmark above', v: { title: 'The Sabha has concluded' }, fields: [['title', 'Words']],
+  concludedwm: { name: 'Concluded, wordmark above', v: { title: 'The Sabha has concluded' }, fields: [['title', 'Text']],
     blocks: () => [tSerif('title', 110, 560, 1700, 120, { ...T_MID, lh: 1.1 })] },
 };
 // The cards in the Templates window. Announcements appear once for each number people usually need.

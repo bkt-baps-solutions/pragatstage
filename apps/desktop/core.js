@@ -127,7 +127,7 @@ function timerValue(t) {
   if (t.type === 'totime') {
     const [hh, mm] = (t.target || '00:00').split(':').map(Number);
     const d = new Date(); d.setHours(hh, mm, 0, 0);
-    return Math.ceil((d - now) / 1000);
+    return Math.max(0, Math.ceil((d - now) / 1000)); // stops at 00:00 once the time has passed
   }
   const v = Math.ceil((t.duration || 0) - elapsed);
   return t.overrun === false ? Math.max(0, v) : v;
@@ -1293,7 +1293,10 @@ class StageView {
     c.innerHTML = '';
     // Where the Audience picture goes in each layout (x, y, width), and how much room the text boxes give it.
     const L0 = st.layout || 'current-next', showMini = st.audience !== false;
-    const spot = { 'current-next': [1370, 710, 490], 'current-next-notes': [1260, 170, 600], lyrics: [1440, 170, 420], clock: [720, 690, 480] }[L0] || [1370, 710, 490];
+    // A stage message takes the bottom 150px, so everything else moves up to stay clear of it.
+    const msgOn = !!st.msg, cnH = (msgOn ? 905 : 1050) - 190, cnCur = Math.round(cnH * 520 / 860), cnNextTop = 170 + cnCur + 20, cnNextH = cnH - cnCur;
+    const cnMini = Math.min(490, Math.floor((cnNextH - 40) * 16 / 9));
+    const spot = { 'current-next': [1860 - cnMini, cnNextTop, cnMini], 'current-next-notes': [1260, 170, 600], lyrics: [1440, 170, 420], clock: [720, msgOn ? 595 : 690, 480] }[L0] || [1860 - cnMini, cnNextTop, cnMini];
     this.mini.hidden = !showMini;
     if (showMini) Object.assign(this.mini.style, { left: spot[0] + 'px', top: spot[1] + 'px', width: spot[2] + 'px' });
     const mw = showMini ? spot[2] + 40 : 0;
@@ -1321,16 +1324,17 @@ class StageView {
     const cur = p.slide || null;
     const nxt = st.next || null;
     const L = st.layout || 'current-next';
-    if (L === 'clock') c.append(h('div', { class: 'st-box', style: { left: 0, top: '300px', width: W + 'px', textAlign: 'center' } }, h('div', { class: 'st-txt', style: { fontSize: '300px' }, 'data-tpl': '{clock}' }, fmtTokens('{clock}'))));
-    else if (L === 'lyrics') c.append(box(60, 170, 1800 - mw, 860, st.curLabel || 'Current', cur, 120));
+    if (L === 'clock') c.append(h('div', { class: 'st-box', style: { left: 0, top: (msgOn ? 200 : 300) + 'px', width: W + 'px', textAlign: 'center' } }, h('div', { class: 'st-txt', style: { fontSize: '300px' }, 'data-tpl': '{clock}' }, fmtTokens('{clock}'))));
+    else if (L === 'lyrics') c.append(box(60, 170, 1800 - mw, msgOn ? 735 : 860, st.curLabel || 'Current', cur, 120));
     else if (L === 'current-next-notes') {
-      c.append(box(60, 170, 1150, 470, st.curLabel || 'Current', cur, 72));
-      c.append(box(60, 660, 1150, 380, 'Next' + (st.nextLabel ? ' · ' + st.nextLabel : ''), nxt, 54, '#9ad'));
+      const end = msgOn ? 905 : 1040, nH = end - 190, nCur = Math.round(nH * 470 / 850);
+      c.append(box(60, 170, 1150, nCur, st.curLabel || 'Current', cur, 72));
+      c.append(box(60, 190 + nCur, 1150, nH - nCur, 'Next' + (st.nextLabel ? ' · ' + st.nextLabel : ''), nxt, 54, '#9ad'));
       const top = showMini ? 170 + Math.round(600 * H / W) + 70 : 170;
-      c.append(h('div', { class: 'st-box', style: { left: '1260px', top: top + 'px', width: '600px', height: 1040 - top + 'px' } }, h('div', { class: 'st-lbl' }, 'Notes'), h('div', { class: 'st-txt', style: { fontSize: '40px', color: '#f6d58b' } }, st.notes || '')));
+      c.append(h('div', { class: 'st-box', style: { left: '1260px', top: top + 'px', width: '600px', height: end - top + 'px' } }, h('div', { class: 'st-lbl' }, 'Notes'), h('div', { class: 'st-txt', style: { fontSize: '40px', color: '#f6d58b' } }, st.notes || '')));
     } else {
-      c.append(box(60, 170, 1800, 520, st.curLabel || 'Current', cur, 86));
-      c.append(box(60, 710, 1800 - mw, 340, 'Next' + (st.nextLabel ? ' · ' + st.nextLabel : ''), nxt, 60, '#9ad'));
+      c.append(box(60, 170, 1800, cnCur, st.curLabel || 'Current', cur, 86));
+      c.append(box(60, cnNextTop, 1800 - mw, cnNextH, 'Next' + (st.nextLabel ? ' · ' + st.nextLabel : ''), nxt, 60, '#9ad'));
     }
     if (st.msg) c.append(h('div', { class: 'st-msg' }, st.msg));
     for (const k of [...pics.keys()]) if (!keep.has(k)) pics.delete(k);

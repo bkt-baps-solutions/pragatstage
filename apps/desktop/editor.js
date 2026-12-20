@@ -304,7 +304,7 @@ function renderInspector() {
         h('button', { class: 'small-btn', onclick: () => { Object.assign(el, { x: 0, y: 0, w: W, h: H }); edChanged(); edCommit(); renderInspector(); } }, 'Fill')))));
     if (el.type === 'text') {
       const ta = h('textarea', { rows: 4 }); bindInput(ta, () => el.text, v => (el.text = v));
-      box.append(sec('Content', ta, h('div', { class: 'hint-text' }, 'Tokens: {clock} {date} {timer1} {timer:Name}')));
+      box.append(sec('Content', ta, h('div', { class: 'hint-text', title: 'For a named timer, type {timer:Name}' }, 'Type {clock}, {date} or {timer1} to show the time, date or a timer.')));
       box.append(sec('Font',
         irow('Family', selI(el, 'font', (FONTS.includes(el.font) ? FONTS : [el.font, ...FONTS]).map(f => [f, f]))),
         irow('Weight', selI(el, 'weight', [['', 'From Bold'], ['100', '100 Thin'], ['200', '200 Extra Light'], ['300', '300 Light'], ['400', '400 Regular'], ['500', '500 Medium'], ['600', '600 Semibold'], ['700', '700 Bold'], ['800', '800 Extra Bold'], ['900', '900 Black']])),
@@ -423,7 +423,7 @@ function renderReflow() {
   const p = curPres();
   if (!p) { reflowTA = null; body.append(h('div', { class: 'empty' }, 'Select a presentation to reflow.')); return; }
   // Reflow works with one text box per slide, so it would lose a template slide's other words.
-  if (p.slides.some(s => s.tpl)) { reflowTA = null; body.append(h('div', { class: 'empty' }, 'This presentation has template slides.\nChange their words in Edit instead.')); return; }
+  if (p.slides.some(s => s.tpl)) { reflowTA = null; body.append(h('div', { class: 'empty reflow-tpl' }, h('div', {}, 'This presentation uses template slides,\nso their words are changed in Edit.'), h('button', { class: 'small-btn primary', onclick: () => setMode('edit') }, 'Open in Edit'))); return; }
   reflowTA = h('textarea', { spellcheck: 'false' });
   reflowTA.value = presToText(p);
   reflowTA.dataset.pres = p.id;
@@ -573,7 +573,9 @@ function openSettings() {
     updRow,
     sec('Appearance',
       h('div', { class: 'irow' }, h('label', {}, 'This window'), look),
-      h('div', { class: 'hint-text' }, 'Dark is easier on the eyes in a dim hall. The big screen looks the same either way.')),
+      h('div', { class: 'hint-text' }, 'Dark is easier on the eyes in a dim hall. The big screen looks the same either way.'),
+      h('div', { class: 'irow', style: { marginTop: '10px' } }, h('label', {}, 'Panels'), h('button', { class: 'small-btn', id: 'reset-panels', onclick: () => { resetPanels(); toast('Panels are back to their normal sizes'); } }, 'Reset Panel Sizes')),
+      h('div', { class: 'hint-text' }, 'To change a size, drag the gap beside the Library or Output, or the one above the box along the bottom.')),
     sec('Output',
       h('div', { class: 'irow' }, h('label', {}, 'Resolution'), preset),
       h('div', { class: 'irow' }, h('label', {}, 'Pixels'), h('div', { class: 'inline' }, ow, h('span', {}, '×'), oh, applyOut)),

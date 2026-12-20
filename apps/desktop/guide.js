@@ -34,6 +34,7 @@ const GUIDE = [
     { q: 'Add a kirtan', at: '#tb-kirtan', also: 'dhun lyrics gujarati bhajan song', a: ['Click Kirtans, or press ⌘K.', 'Type part of the title, or any words from the kirtan.', 'Click a kirtan to see its words.', 'Click Add to put it in your playlist, or Add & Show to put it on the big screen straight away.'] },
     { q: 'Bring in a PowerPoint', at: '#lib-import', also: 'pptx import powerpoint keynote slides', a: ['Click the arrow at the top of the Library and choose your .pptx file.', 'Changed the PowerPoint afterwards? Click Refresh from PowerPoint above the slides.'] },
     { q: 'Put everything in order', at: '#pl-add', also: 'playlist running order programme', a: ['Click + beside Playlists and give it a name.', 'Drag presentations into it from the Library.', 'Drag them up or down to change the order.'] },
+    { q: 'Make a panel bigger or smaller', at: '[data-side=right]', also: 'resize wider narrower width library output window size layout reset', a: ['Drag the small handle in the gap beside the Library or Output, or above the box along the bottom.', 'Double-click a handle to put that one back.', 'To put them all back, click Settings, then Reset Panel Sizes.'] },
   ]],
   ['During the sabha', [
     { q: 'Show slides on the projector or TV', at: '#tb-audience', also: 'big screen audience output display hdmi', a: ['Plug in the projector or TV.', 'Click Audience and pick it.', 'Click a slide to show it.'] },

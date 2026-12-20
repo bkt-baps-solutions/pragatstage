@@ -102,10 +102,10 @@ function defaultData() {
       { id: uid(), type: 'header', name: 'Kirtans' },
     ] }],
     props: [
-      { id: uid(), name: 'Logo Bug', elements: [
+      { id: uid(), name: 'Corner Logo', elements: [
         { id: uid(), type: 'shape', x: 1620, y: 40, w: 260, h: 84, fill: '#000000', fillAlpha: 0.5, radius: 14 },
         { ...textElFromTheme('YOUR LOGO', baseTheme({ font: 'Montserrat', size: 30, shadow: false })), x: 1620, y: 40, w: 260, h: 84, padding: 6, autofit: true } ] },
-      { id: uid(), name: 'Speaker Lower Third', kind: 'l3', l3: { name: 'Speaker Name', title: 'Title', hold: 4, w: 820, accent: '#ffffff' }, elements: [] },
+      { id: uid(), name: 'Speaker’s Name', kind: 'l3', l3: { name: 'Speaker Name', title: 'Title', hold: 4, w: 820, accent: '#ffffff' }, elements: [] },
       { id: uid(), name: 'Corner Countdown', elements: [
         { ...textElFromTheme('{timer1}', baseTheme({ font: 'Oswald', size: 80 })), x: 1480, y: 900, w: 400, h: 140 } ] },
     ],
@@ -197,6 +197,11 @@ function migrate() {
     data.messages.forEach(m => { m.text = m.text.replace('come to the nursery', 'come to the front desk').replace('GraceGuest', 'Network Name').replace(/^Service begins in/, 'Starting in'); if (m.name === 'Service Countdown') m.name = 'Countdown'; });
     data.timers.forEach(t => { if (t.name === 'Sermon') t.name = 'Talk'; if (t.name === 'Service Start') t.name = 'Programme Start'; });
     data.noBible = true;
+  }
+  if (!data.propNames2) {
+    const ren = { 'Logo Bug': 'Corner Logo', 'Speaker Lower Third': 'Speaker’s Name' };
+    data.props.forEach(pr => { if (ren[pr.name]) pr.name = ren[pr.name]; });
+    data.propNames2 = true;
   }
   data.kirtanRecent ||= [];
   // The old auto-added dhun pack is gone: kirtans and dhuns are now searched for (Find Kirtan) and added on demand.
@@ -1159,9 +1164,48 @@ function initBinResize() {
   });
   // Double-click the handle: back to the normal size.
   grip.ondblclick = () => { localStorage.setItem('ps.binHeight', ''); bin.style.height = ''; };
-  addEventListener('resize', () => { if (bin.style.height) set(parseFloat(bin.style.height)); });
+  addEventListener('resize', () => { const s = +localStorage.getItem('ps.binHeight'); if (s) set(s); });
 }
 initBinResize();
+
+// ---------- Library and Output widths: drag the gap beside either one (both remembered) ----------
+const SIDES = { left: { el: '#sidebar', key: 'ps.libraryWidth', min: 180, max: 480 }, right: { el: '#right', key: 'ps.outputWidth', min: 300, max: 640 } };
+const MIDDLE_MIN = 540; // the slides always keep at least this much room
+const sideRoom = () => $('#workspace').clientWidth - 40 - MIDDLE_MIN; // 40: the padding and gaps around the panels
+// The saved widths, made to fit this window. A small window only borrows the space: the saved widths come back when it grows.
+function fitSides() {
+  if (!$('#workspace').clientWidth) return; // not drawn yet
+  const want = {}, saved = {};
+  for (const [k, s] of Object.entries(SIDES)) { const el = $(s.el); el.style.width = ''; saved[k] = +localStorage.getItem(s.key); want[k] = clamp(saved[k] || el.offsetWidth, s.min, s.max); }
+  const right = Math.min(want.right, sideRoom() - SIDES.left.min), left = Math.min(want.left, sideRoom() - right);
+  if (saved.right || right < want.right) $('#right').style.width = right + 'px';
+  if (saved.left || left < want.left) $('#sidebar').style.width = left + 'px';
+}
+function initSideResize() {
+  for (const grip of $$('.side-resize')) {
+    const isLeft = grip.dataset.side === 'left', s = SIDES[isLeft ? 'left' : 'right'], el = $(s.el), other = $(SIDES[isLeft ? 'right' : 'left'].el), dir = isLeft ? 1 : -1;
+    grip.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      e.preventDefault(); grip.setPointerCapture(e.pointerId); grip.classList.add('drag');
+      const x0 = e.clientX, w0 = el.offsetWidth, most = Math.min(s.max, sideRoom() - other.offsetWidth); let moved = false;
+      const move = ev => { if (ev.clientX !== x0) moved = true; if (moved) el.style.width = clamp(w0 + (ev.clientX - x0) * dir, s.min, most) + 'px'; };
+      const up = () => {
+        grip.classList.remove('drag'); grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up);
+        if (moved) localStorage.setItem(s.key, el.offsetWidth);
+      };
+      grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
+    });
+    // Double-click the handle: back to the normal size.
+    grip.ondblclick = () => { localStorage.setItem(s.key, ''); fitSides(); };
+  }
+  new ResizeObserver(fitSides).observe($('#workspace')); // runs once the window is drawn, and whenever its width changes
+}
+initSideResize();
+// Settings, Reset Panel Sizes: the Library, Output and the box along the bottom go back to normal.
+function resetPanels() {
+  for (const k of [SIDES.left.key, SIDES.right.key, 'ps.binHeight']) localStorage.setItem(k, '');
+  $('#bin').style.height = ''; fitSides();
+}
 
 // ---------- Selecting several items (Media, Audio, Library) ----------
 // A click picks one item (and still plays or opens it, as before). ⌘/Ctrl-click adds or removes one, Shift-click
@@ -1650,7 +1694,7 @@ async function showMessage(m) {
 }
 function binMessages(body) {
   body.append(h('div', { class: 'bin-toolbar' }, h('button', { class: 'small-btn', onclick: () => { data.messages.push({ id: uid(), name: 'New Message', text: 'Message text' }); commit(); renderBin(); } }, icon('plus'), 'New Message'),
-    h('span', { class: 'hint' }, 'Tokens: {clock} {date} {timer1} {timer:Name} · any other {Field} is asked for when shown')));
+    h('span', { class: 'hint', title: 'For a named timer, type {timer:Name}' }, 'Type {clock}, {date} or {timer1} to show the time, date or a timer. Any other word in { } is asked for when shown')));
   const tb = h('table', { class: 'bin-table' }, h('tr', {}, h('th', {}, 'Name'), h('th', { class: 'grow' }, 'Text'), h('th', {}, ''), h('th', {}, '')));
   data.messages.forEach((m, i) => {
     const n = h('input', { type: 'text' }); n.value = m.name; n.onchange = () => { m.name = n.value; commit(); };
@@ -1715,7 +1759,7 @@ function binStage(body) {
   const tm = h('select', {}, h('option', { value: '' }, 'First running timer'), data.timers.map(t => h('option', { value: t.id, selected: data.settings.stageTimer === t.id }, t.name)));
   tm.onchange = () => { data.settings.stageTimer = tm.value || null; commit(); broadcast(); };
   const msg = h('input', { type: 'text', placeholder: 'e.g. 5 minutes left' }); msg.value = live.stageMsg;
-  const showBtn = h('button', { class: 'small-btn' + (live.stageMsgOn ? ' on' : '') }, live.stageMsgOn ? 'Hide Message' : 'Show Message');
+  const showBtn = h('button', { class: 'small-btn' + (live.stageMsgOn ? ' on' : ''), title: live.stageMsgOn ? 'Take the message off the stage screen' : 'Show this message on the stage screen' }, live.stageMsgOn ? 'Hide' : 'Show');
   showBtn.onclick = () => { live.stageMsg = msg.value; live.stageMsgOn = !live.stageMsgOn; broadcast(); renderBin(); };
   msg.onkeydown = e => { if (e.key === 'Enter') { live.stageMsg = msg.value; live.stageMsgOn = true; broadcast(); renderBin(); } };
   const prevHost = h('div', { class: 'stage-prev' });
@@ -1726,7 +1770,7 @@ function binStage(body) {
     h('div', { class: 'irow' }, h('label', {}, 'Audience'), (() => { const c = h('input', { type: 'checkbox' }); c.checked = data.settings.stageAudience !== false;
       c.onchange = () => { data.settings.stageAudience = c.checked; commit(); broadcast(); renderBin(); };
       return h('label', { class: 'bar-field chk' }, c, 'Show a small picture of the Audience screen'); })()),
-    h('div', {}, h('button', { class: 'small-btn primary', onclick: () => openWin('stage') }, 'Open Stage Display Window'))), prevHost));
+    ), h('div', { class: 'cm-preview st-col' }, prevHost, h('button', { class: 'take-btn cm-show', title: 'Open the stage display in its own window', onclick: () => openWin('stage') }, 'Open Stage Window'))));
   stagePrev = new StageView(prevHost);
   broadcast();
 }
