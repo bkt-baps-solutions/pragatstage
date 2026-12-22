@@ -181,7 +181,7 @@ function createMain() {
   loadWinState();
   const m = winState.main;
   const bounds = m && onScreen(m.bounds) ? m.bounds : { width: 1480, height: 920 };
-  mainWin = new BrowserWindow({ ...bounds, minWidth: 1100, minHeight: 680, title: 'PragatStage', backgroundColor: '#121212', show: false, icon: path.join(ROOT, 'build/icon.png'), webPreferences });
+  mainWin = new BrowserWindow({ ...bounds, minWidth: 1100, minHeight: 680, title: 'PragatStage', backgroundColor: '#1a1a19', show: false, icon: path.join(ROOT, 'build/icon.png'), webPreferences });
   guard(mainWin);
   mainWin.once('ready-to-show', () => {
     if (!m || m.maximized) mainWin.maximize();
@@ -228,8 +228,8 @@ function buildMenu() {
   const template = [
     ...(isMac ? [{ label: 'PragatStage', submenu: [{ role: 'about' }, { label: 'Check for Updates…', click: () => mainWin?.webContents.send('menu', 'update') }, { type: 'separator' }, { role: 'services' }, { type: 'separator' }, { role: 'hide' }, { role: 'hideOthers' }, { role: 'unhide' }, { type: 'separator' }, { role: 'quit' }] }] : []),
     { label: 'File', submenu: [
-      { label: 'Save Program…', accelerator: 'CmdOrCtrl+S', click: () => mainWin?.webContents.send('menu', 'save') },
-      { label: 'Open Program or Project…', accelerator: 'CmdOrCtrl+O', click: () => mainWin?.webContents.send('menu', 'open') },
+      { label: 'Save Programme…', accelerator: 'CmdOrCtrl+S', click: () => mainWin?.webContents.send('menu', 'save') },
+      { label: 'Open Programme or Project…', accelerator: 'CmdOrCtrl+O', click: () => mainWin?.webContents.send('menu', 'open') },
       { label: 'Export Project Folder…', accelerator: 'CmdOrCtrl+Shift+E', click: () => mainWin?.webContents.send('menu', 'export') },
       { label: 'Restore from Backup…', click: () => mainWin?.webContents.send('menu', 'backups') },
       { type: 'separator' },

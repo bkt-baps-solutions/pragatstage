@@ -244,7 +244,7 @@ function binCommence(body) {
     h('div', { class: 'cm-row' }, h('label', {}, 'Style'), styleSeg),
     h('div', { class: 'cm-row' }, h('label', {}, 'Background'), colours),
     ...photoRows,
-    h('div', { class: 'cm-row' }, showBtn, on ? h('span', { class: 'cm-live-tag' }, 'On screen') : h('span', { class: 'hint-text' }, 'Slides and videos take it down when they go live')));
+    h('div', { class: 'cm-row cm-note' }, on ? h('span', { class: 'cm-live-tag' }, 'On screen') : h('span', { class: 'hint-text' }, 'Any slide or video replaces it')));
 
   // Music: the chosen track plays on loop while the screen is up.
   const tracks = commenceTracks();
@@ -253,7 +253,7 @@ function binCommence(body) {
     const chosen = c.trackId === t.id, playing = chosen && commenceMusicOn();
     const r = h('label', { class: 'cm-track' + (chosen ? ' on' : '') },
       h('input', { type: 'radio', name: 'cm-track', checked: chosen, onchange: () => { c.trackId = t.id; commit(); switchCommenceTrack(); } }),
-      h('span', { class: 'cm-tname' }, t.name), playing ? h('span', { class: 'cm-playing' }, '♪ Playing') : null,
+      h('span', { class: 'cm-tname' }, t.name), playing ? h('span', { class: 'cm-playing' }, 'Playing') : null,
       h('button', { class: 'icon-btn', html: I.trash, title: 'Remove this track', onclick: e => { e.preventDefault(); if (chosen) { stopCommenceMusic(0.5); c.trackId = null; } data.commenceTracks = tracks.filter(x => x !== t); if (!t.file) DB.del(t.id); commit(); refreshCommence(); } }));
     rows.append(r);
   }
@@ -271,16 +271,17 @@ function binCommence(body) {
   vol.oninput = () => { c.volume = vol.value / 100; volText.textContent = vol.value + '%'; if (!cAudio.paused) cFadeTo(c.volume, 0.15); };
   vol.onchange = () => commit();
   const playing = commenceMusicOn();
+  // Four rows that share the same left and right edges: when it plays, which song, adding one, then play and volume.
   const musicCol = h('div', { class: 'cm-col cm-music' },
-    h('div', { class: 'cm-row' }, h('label', {}, 'Music'),
-      h('button', { class: 'small-btn', onclick: commenceSearch }, icon('youtube'), ' Search YouTube'),
-      h('button', { class: 'small-btn', onclick: addCommenceFile }, '+ Your Own File')),
-    rows,
-    tracks.length || COMMENCE_SUGGESTED.length ? null : h('div', { class: 'hint-text' }, 'No music yet. Search YouTube or add your own file.'),
-    h('div', { class: 'cm-row' },
-      h('button', { class: 'small-btn' + (playing ? ' on' : ''), disabled: !c.trackId, onclick: () => (playing ? stopCommenceMusic(1.5) : startCommenceMusic()) }, playing ? '■ Stop Music' : '▶ Play Music'),
-      h('label', { class: 'bar-field cm-vol', title: 'Music volume (starts low so it stays in the background)' }, icon('audio'), vol, volText),
-      h('label', { class: 'bar-field chk', title: 'Start the chosen track when the screen is shown' }, h('input', { type: 'checkbox', checked: c.music !== false, onchange: e => setCommence('music', e.target.checked) }), 'Play with the screen')));
+    h('div', { class: 'cm-music-head' }, h('span', {}, 'Music'),
+      h('label', { class: 'bar-field chk', title: 'Start the chosen track when the screen is shown' }, 'Play with the screen', h('input', { type: 'checkbox', checked: c.music !== false, onchange: e => setCommence('music', e.target.checked) }))),
+    rows.children.length ? rows : h('div', { class: 'cm-tracks hint-text cm-no-music' }, 'No music yet'),
+    h('div', { class: 'cm-add' },
+      h('button', { class: 'small-btn', title: 'Search YouTube for music', onclick: commenceSearch }, icon('youtube'), 'YouTube'),
+      h('button', { class: 'small-btn', title: 'Add a song from this computer', onclick: addCommenceFile }, icon('plus'), 'Your Own File')),
+    h('div', { class: 'cm-play' },
+      h('button', { class: 'small-btn' + (playing ? ' on' : ''), disabled: !c.trackId, title: c.trackId ? '' : 'Download or add a song first', onclick: () => (playing ? stopCommenceMusic(1.5) : startCommenceMusic()) }, icon(playing ? 'stop' : 'play'), playing ? 'Stop' : 'Play'),
+      h('label', { class: 'cm-vol', title: 'Music volume (starts low so it stays in the background)' }, icon('audio'), vol, volText)));
 
-  body.append(h('div', { class: 'cm-wrap' }, screenCol, mini, musicCol));
+  body.append(h('div', { class: 'cm-wrap' }, screenCol, h('div', { class: 'cm-preview' }, mini, showBtn), musicCol));
 }

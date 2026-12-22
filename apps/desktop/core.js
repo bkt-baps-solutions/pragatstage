@@ -1,6 +1,16 @@
 'use strict';
 /* WebPresenter core — shared by the control window, audience output and stage display. */
 const VIEW = new URLSearchParams(location.search).get('view') || 'control';
+// Dark, light, or the same as the computer (Settings › Appearance). Only the control window changes: the Audience and
+// Stage screens and the phone pages are always dark.
+const LOOK_KEY = 'ps.look', lightNow = matchMedia('(prefers-color-scheme: light)');
+const lookSetting = () => { try { return localStorage.getItem(LOOK_KEY) || 'dark'; } catch { return 'dark'; } };
+function applyLook(look) {
+  if (look) try { localStorage.setItem(LOOK_KEY, look); } catch {}
+  const l = lookSetting();
+  if (document.getElementById('app')) document.documentElement.dataset.theme = l === 'light' || (l === 'auto' && lightNow.matches) ? 'light' : 'dark';
+}
+if (VIEW === 'control') { applyLook(); lightNow.addEventListener('change', () => applyLook()); }
 // Slides are laid out on a canvas 1920 px wide; its height follows the output's aspect ratio (Settings › Output).
 // The real output size (e.g. 3840 × 2160) only changes how sharply windows render, never the layout.
 const OUT_KEY = 'lumen.output';
@@ -27,50 +37,57 @@ function h(tag, attrs = {}, ...kids) {
   return e;
 }
 
+// Icons: Lucide (lucide.dev), ISC licence.
 const I = {
-  show: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M8 21h8M12 17v4"/></svg>',
-  edit: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>',
-  reflow: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h10M4 18h12"/></svg>',
-  templates: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 10h8M10 14h4"/></svg>',
-  themes: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="9" cy="10" r="1.2"/><circle cx="14" cy="9" r="1.2"/><circle cx="15.5" cy="13.5" r="1.2"/></svg>',
-  audience: '<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="1.5"/><path d="M7 21h10"/></svg>',
-  stage: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M6 8h7M6 11h5M3 20h18"/></svg>',
-  settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>',
-  undo: '<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
-  redo: '<svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>',
-  guide: '<svg viewBox="0 0 24 24"><path d="M12 7c-2-1.6-4.700-2-8-2v13c3.300 0 6 .4 8 2 2-1.600 4.700-2 8-2V5c-3.300 0-6 .4-8 2zM12 7v13"/></svg>',
-  help: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>',
-  video: '<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10 6-3.5v11l-6-3.5z"/></svg>',
-  media: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>',
-  audio: '<svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',
-  slide: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M7 10h10M7 14h7"/></svg>',
-  props: '<svg viewBox="0 0 24 24"><rect x="3" y="14" width="18" height="5" rx="1"/><rect x="15" y="4" width="6" height="5" rx="1"/></svg>',
-  messages: '<svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4V5z"/></svg>',
-  timer: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
-  announce: '<svg viewBox="0 0 24 24"><path d="M3 10v4h3l7 4V6L6 10H3zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>',
-  commence: '<svg viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 4.5 8 5 8 9s-8 4.5-8 9M16 3c0 4.5-8 5-8 9s8 4.5 8 9"/></svg>',
-  play: '<svg viewBox="0 0 24 24" class="fill"><path d="M7 4l13 8-13 8z"/></svg>',
-  pause: '<svg viewBox="0 0 24 24" class="fill"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
-  stop: '<svg viewBox="0 0 24 24" class="fill"><rect x="6" y="6" width="12" height="12"/></svg>',
-  reset: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>',
-  prev: '<svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>',
-  next: '<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>',
-  plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
-  doc: '<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>',
-  playlist: '<svg viewBox="0 0 24 24"><path d="M4 6h12M4 11h12M4 16h7"/><path d="M16 14v6l4-3z" class="fill"/></svg>',
-  text: '<svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>',
-  shape: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>',
-  image: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.5"/><path d="m21 17-5-5-8 7"/></svg>',
-  camera: '<svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg>',
-  web: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
-  import: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>',
-  youtube: '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z" class="fill"/></svg>',
-  kirtan: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 6 6M8 9h5M8 12h3.5"/></svg>',
-  logo: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 6.5 13.6 10l3.9.4-2.9 2.6.8 3.8L12 14.9 8.6 16.8l.8-3.8-2.9-2.6 3.9-.4z"/></svg>',
-  presenter: '<svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><rect x="15" y="4" width="7" height="9" rx="1"/><path d="M17 7h3M17 10h2"/></svg>',
-  folder: '<svg viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg>',
-  save: '<svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>',
-  trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  show: '<svg viewBox="0 0 24 24"><path d="M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z"/><path d="M12 17v4"/><path d="M8 21h8"/><rect x="2" y="3" width="20" height="14" rx="2"/></svg>',
+  edit: '<svg viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>',
+  reflow: '<svg viewBox="0 0 24 24"><path d="M21 5H3"/><path d="M15 12H3"/><path d="M17 19H3"/></svg>',
+  templates: '<svg viewBox="0 0 24 24"><rect width="18" height="7" x="3" y="3" rx="1"/><rect width="9" height="7" x="3" y="14" rx="1"/><rect width="5" height="7" x="16" y="14" rx="1"/></svg>',
+  themes: '<svg viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg>',
+  audience: '<svg viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>',
+  stage: '<svg viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg>',
+  stageout: '<svg viewBox="0 0 24 24"><path d="m9 10 3-3 3 3"/><path d="M12 13V7"/><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>',
+  settings: '<svg viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>',
+  undo: '<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>',
+  redo: '<svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></svg>',
+  guide: '<svg viewBox="0 0 24 24"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg>',
+  help: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>',
+  video: '<svg viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>',
+  media: '<svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>',
+  audio: '<svg viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>',
+  slide: '<svg viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>',
+  props: '<svg viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg>',
+  messages: '<svg viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg>',
+  timer: '<svg viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>',
+  announce: '<svg viewBox="0 0 24 24"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/></svg>',
+  commence: '<svg viewBox="0 0 24 24"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg>',
+  stop: '<svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>',
+  reset: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+  prev: '<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
+  next: '<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
+  doc: '<svg viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>',
+  playlist: '<svg viewBox="0 0 24 24"><path d="M21 5H3"/><path d="M10 12H3"/><path d="M10 19H3"/><path d="M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z"/></svg>',
+  text: '<svg viewBox="0 0 24 24"><path d="M12 4v16"/><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/></svg>',
+  shape: '<svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>',
+  image: '<svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>',
+  camera: '<svg viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>',
+  web: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>',
+  import: '<svg viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>',
+  youtube: '<svg viewBox="0 0 24 24"><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"/><circle cx="12" cy="12" r="10"/></svg>',
+  kirtan: '<svg viewBox="0 0 24 24"><path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/><circle cx="18" cy="16" r="3"/><circle cx="6" cy="19" r="3"/></svg>',
+  logo: '<svg viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m16 9-5.5 5.5L8 12"/></svg>',
+  presenter: '<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>',
+  folder: '<svg viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
+  save: '<svg viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg>',
+  trash: '<svg viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>',
+  loop: '<svg viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
+  anim: '<svg viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>',
+  trans: '<svg viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>',
+  sound: '<svg viewBox="0 0 24 24"><path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/><circle cx="18" cy="16" r="3"/><circle cx="6" cy="19" r="3"/></svg>',
 };
 function hydrateIcons(root = document) { $$('i[data-icon]', root).forEach(i => { if (!i.innerHTML) i.innerHTML = I[i.dataset.icon] || ''; }); }
 const icon = name => h('i', { 'data-icon': name, html: I[name] || '' });
@@ -110,7 +127,7 @@ function timerValue(t) {
   if (t.type === 'totime') {
     const [hh, mm] = (t.target || '00:00').split(':').map(Number);
     const d = new Date(); d.setHours(hh, mm, 0, 0);
-    return Math.ceil((d - now) / 1000);
+    return Math.max(0, Math.ceil((d - now) / 1000)); // stops at 00:00 once the time has passed
   }
   const v = Math.ceil((t.duration || 0) - elapsed);
   return t.overrun === false ? Math.max(0, v) : v;
@@ -122,7 +139,7 @@ function fmtDur(v) {
   const p = n => String(n).padStart(2, '0');
   return (neg ? '-' : '') + (hh ? `${hh}:${p(mm)}:${p(ss)}` : `${p(mm)}:${p(ss)}`);
 }
-const TOKEN_RE = /\{(clock(:s)?|time|date|timer\d+|timer:[^}]+|tid:[^}]+)\}/i;
+const TOKEN_RE = /\{(clock(:s)?|time|date|timer\d+|timer:[^}]+|tid:[^}]+|tshow:[^}]+)\}/i;
 const hasTokens = s => !!s && TOKEN_RE.test(s);
 function fmtTokens(s) {
   if (!s || s.indexOf('{') < 0) return s;
@@ -136,6 +153,8 @@ function fmtTokens(s) {
     if (mm) t = timers[+mm[1] - 1];
     else if (lk.startsWith('timer:')) t = timers.find(x => x.name.toLowerCase() === lk.slice(6).trim());
     else if (lk.startsWith('tid:')) t = timers.find(x => x.id === key.slice(4));
+    // On the big screen a countdown stops at 00:00; only the operator sees how far over it has run.
+    else if (lk.startsWith('tshow:')) { t = timers.find(x => x.id === key.slice(6)); return t ? fmtDur(Math.max(0, timerValue(t))) : ''; }
     return t ? fmtDur(timerValue(t)) : m;
   });
 }
@@ -862,6 +881,18 @@ function slideNode(s) {
   return d;
 }
 
+// A timer on the Audience screen: filling it, on the same backdrop as the template slides, or small in a corner over
+// whatever is showing. The numbers tick by themselves (tickTokens), so starting or resetting never redraws the screen.
+function timerNode(t) {
+  const d = h('div', { class: 'layer-node' }), key = `{tshow:${t.id}}`, c = tplSet(t.tpl);
+  const num = h('div', { class: 'tm-num', 'data-tpl': key }, fmtTokens(key)), name = h('div', { class: 'tm-name' }, t.name);
+  if (t.mode === 'corner') { d.append(h('div', { class: 'tm-corner' }, name, num)); return d; }
+  d.style.overflow = 'hidden';
+  name.style.color = c.soft; num.style.color = c.ink;
+  d.append(tplBack(t.tpl), h('div', { class: 'tm-full' + (t.tpl.clean ? ' clean' : '') }, name, num), tplBrand(t.tpl));
+  return d;
+}
+
 // ---------- Transitions ----------
 // Every PowerPoint transition (in PowerPoint's order), plus PragatStage's own Iris and Zoom.
 const TRANSITIONS = [['cut', 'Cut'], ['cut-black', 'Cut Through Black'], ['dissolve', 'Fade'], ['fade-black', 'Fade Through Black'], ['morph', 'Morph'],
@@ -990,7 +1021,7 @@ class Output {
     this.muted = muted;
     this.layers = {};
     // overlay: transparent (alpha) videos and pictures playing on top of the background media, under the slides.
-    for (const n of ['media', 'overlay', 'slide', 'props', 'messages', 'commence', 'announce', 'logo', 'laser', 'test']) { this.layers[n] = h('div', { class: 'layer layer-' + n }); this.c.append(this.layers[n]); }
+    for (const n of ['media', 'overlay', 'slide', 'timer', 'props', 'messages', 'commence', 'announce', 'logo', 'laser', 'test']) { this.layers[n] = h('div', { class: 'layer layer-' + n }); this.c.append(this.layers[n]); }
     this.k = {};
   }
   // Tells whoever is listening (the operator's window) that this video reached its end.
@@ -1087,6 +1118,8 @@ class Output {
     }
     const tk = p.test ? 'on:' + JSON.stringify(p.output || {}) : '';
     if (tk !== this.k.test) { this.k.test = tk; this.swap(this.layers.test, p.test ? testPatternNode(p.output) : null, { type: 'cut', dur: 0 }); }
+    const tmk = p.timer ? JSON.stringify(p.timer) : '';
+    if (tmk !== this.k.timer) { this.k.timer = tmk; this.swap(this.layers.timer, p.timer ? timerNode(p.timer) : null, { type: 'dissolve', dur: 0.4 }); }
     const ck = p.commence ? JSON.stringify(p.commence) : '';
     if (ck !== this.k.commence) { this.k.commence = ck; this.swap(this.layers.commence, p.commence ? commenceNode(p.commence) : null, { type: 'dissolve', dur: 0.8 }); }
     const ak = p.announce ? JSON.stringify(p.announce) : '';
@@ -1260,7 +1293,10 @@ class StageView {
     c.innerHTML = '';
     // Where the Audience picture goes in each layout (x, y, width), and how much room the text boxes give it.
     const L0 = st.layout || 'current-next', showMini = st.audience !== false;
-    const spot = { 'current-next': [1370, 710, 490], 'current-next-notes': [1260, 170, 600], lyrics: [1440, 170, 420], clock: [720, 690, 480] }[L0] || [1370, 710, 490];
+    // A stage message takes the bottom 150px, so everything else moves up to stay clear of it.
+    const msgOn = !!st.msg, cnH = (msgOn ? 905 : 1050) - 190, cnCur = Math.round(cnH * 520 / 860), cnNextTop = 170 + cnCur + 20, cnNextH = cnH - cnCur;
+    const cnMini = Math.min(490, Math.floor((cnNextH - 40) * 16 / 9));
+    const spot = { 'current-next': [1860 - cnMini, cnNextTop, cnMini], 'current-next-notes': [1260, 170, 600], lyrics: [1440, 170, 420], clock: [720, msgOn ? 595 : 690, 480] }[L0] || [1860 - cnMini, cnNextTop, cnMini];
     this.mini.hidden = !showMini;
     if (showMini) Object.assign(this.mini.style, { left: spot[0] + 'px', top: spot[1] + 'px', width: spot[2] + 'px' });
     const mw = showMini ? spot[2] + 40 : 0;
@@ -1288,16 +1324,17 @@ class StageView {
     const cur = p.slide || null;
     const nxt = st.next || null;
     const L = st.layout || 'current-next';
-    if (L === 'clock') c.append(h('div', { class: 'st-box', style: { left: 0, top: '300px', width: W + 'px', textAlign: 'center' } }, h('div', { class: 'st-txt', style: { fontSize: '300px' }, 'data-tpl': '{clock}' }, fmtTokens('{clock}'))));
-    else if (L === 'lyrics') c.append(box(60, 170, 1800 - mw, 860, st.curLabel || 'Current', cur, 120));
+    if (L === 'clock') c.append(h('div', { class: 'st-box', style: { left: 0, top: (msgOn ? 200 : 300) + 'px', width: W + 'px', textAlign: 'center' } }, h('div', { class: 'st-txt', style: { fontSize: '300px' }, 'data-tpl': '{clock}' }, fmtTokens('{clock}'))));
+    else if (L === 'lyrics') c.append(box(60, 170, 1800 - mw, msgOn ? 735 : 860, st.curLabel || 'Current', cur, 120));
     else if (L === 'current-next-notes') {
-      c.append(box(60, 170, 1150, 470, st.curLabel || 'Current', cur, 72));
-      c.append(box(60, 660, 1150, 380, 'Next' + (st.nextLabel ? ' · ' + st.nextLabel : ''), nxt, 54, '#9ad'));
+      const end = msgOn ? 905 : 1040, nH = end - 190, nCur = Math.round(nH * 470 / 850);
+      c.append(box(60, 170, 1150, nCur, st.curLabel || 'Current', cur, 72));
+      c.append(box(60, 190 + nCur, 1150, nH - nCur, 'Next' + (st.nextLabel ? ' · ' + st.nextLabel : ''), nxt, 54, '#9ad'));
       const top = showMini ? 170 + Math.round(600 * H / W) + 70 : 170;
-      c.append(h('div', { class: 'st-box', style: { left: '1260px', top: top + 'px', width: '600px', height: 1040 - top + 'px' } }, h('div', { class: 'st-lbl' }, 'Notes'), h('div', { class: 'st-txt', style: { fontSize: '40px', color: '#f6d58b' } }, st.notes || '')));
+      c.append(h('div', { class: 'st-box', style: { left: '1260px', top: top + 'px', width: '600px', height: end - top + 'px' } }, h('div', { class: 'st-lbl' }, 'Notes'), h('div', { class: 'st-txt', style: { fontSize: '40px', color: '#f6d58b' } }, st.notes || '')));
     } else {
-      c.append(box(60, 170, 1800, 520, st.curLabel || 'Current', cur, 86));
-      c.append(box(60, 710, 1800 - mw, 340, 'Next' + (st.nextLabel ? ' · ' + st.nextLabel : ''), nxt, 60, '#9ad'));
+      c.append(box(60, 170, 1800, cnCur, st.curLabel || 'Current', cur, 86));
+      c.append(box(60, cnNextTop, 1800 - mw, cnNextH, 'Next' + (st.nextLabel ? ' · ' + st.nextLabel : ''), nxt, 60, '#9ad'));
     }
     if (st.msg) c.append(h('div', { class: 'st-msg' }, st.msg));
     for (const k of [...pics.keys()]) if (!keep.has(k)) pics.delete(k);

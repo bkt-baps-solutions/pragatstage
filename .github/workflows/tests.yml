@@ -1,0 +1,66 @@
+# Runs PragatStage's automatic checks (apps/desktop/tests) on every pull request and on main,
+# on a Mac and on Windows. A failed check shows as a red cross on the pull request; the report with
+# pictures of what went wrong is attached to the run as "test-report-<system>".
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os == 'macos-latest' && 'Mac' || 'Windows' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+
+      # GitHub's Windows machine has a 1024 x 768 screen, narrower than PragatStage's smallest window (1100 wide),
+      # so Windows would squeeze the window below what any real screen allows. Give it a normal laptop screen.
+      - name: Use a 1920 x 1080 screen (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          Get-CimInstance Win32_VideoController | Select-Object CurrentHorizontalResolution, CurrentVerticalResolution
+
+      - name: Install
+        run: npm ci
+
+      - name: Install the browser for the website checks
+        run: npx playwright install chromium
+
+      - name: Run the checks
+        run: npm test
+
+      - name: Keep the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report-${{ matrix.os }}
+          path: |
+            apps/desktop/playwright-report/
+            apps/desktop/test-results/
+          retention-days: 14

@@ -11,5 +11,6 @@ These fonts are included so lyric alphas and template slides look the same with 
 | Noto Sans Gujarati, Noto Sans | Google / The Noto Project Authors |
 | Oranienbaum | Oleg Pospelov, Jovanny Lemonad |
 | Rasa | Rosetta Type Foundry |
+| Onest (the app’s own lettering, not slides) | The Onest Project Authors |
 
 They were downloaded from Google Fonts by `tools/fetch_fonts.py`.

@@ -1,82 +1,82 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <title>Install PragatStage</title>
 <style>
+  @font-face { font-family: Onest; font-weight: 400; src: url(../../apps/desktop/vendor/fonts/Onest-400.woff2) format("woff2"); }
+  @font-face { font-family: Onest; font-weight: 500; src: url(../../apps/desktop/vendor/fonts/Onest-500.woff2) format("woff2"); }
+  @font-face { font-family: Onest; font-weight: 600; src: url(../../apps/desktop/vendor/fonts/Onest-600.woff2) format("woff2"); }
+  :root { --ink: hsl(50 6% 10%); --ink2: hsl(50 5% 26%); --dim: hsl(50 4% 40%); --line: hsl(45 8% 84%); --soft: hsl(45 14% 94%); --paper: hsl(45 20% 98%);
+    --night: hsl(50 3% 10%); --night-text: hsl(50 5% 93%); --night-dim: hsl(50 4% 68%); }
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; }
   html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { margin: 0; width: 210mm; height: 297mm; font: 9.4pt/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; color: #3b4150; background: #fff; display: flex; flex-direction: column; }
-  b { color: #0b0d12; }
-  .top, .which, .bottom, .foot { flex-shrink: 0; }
-  .top { background: #0b0d12; color: #f5f5f7; padding: 11mm 14mm 9mm; position: relative; overflow: hidden;
-    background-image: radial-gradient(90mm 50mm at 85% 0%, rgba(47,128,255,.55), rgba(47,128,255,0) 70%); }
-  .brand { display: flex; align-items: center; gap: 4mm; }
-  .orb { width: 11mm; height: 11mm; border-radius: 50%; flex: none; background: radial-gradient(circle at 50% 45%, #fff 0 24%, #cfe2ff 38%, #6aa8ff 64%, rgba(47,128,255,0) 100%); box-shadow: 0 0 9mm rgba(47,128,255,.6); }
-  .brand b { color: #fff; font: 700 21pt -apple-system, "SF Pro Display", sans-serif; letter-spacing: -.5pt; }
-  .top h1 { margin: 5mm 0 1.5mm; font: 700 24pt -apple-system, "SF Pro Display", sans-serif; letter-spacing: -.6pt; color: #fff; }
-  .top p { margin: 0; color: #b9bfcc; font-size: 10.5pt; }
-  .which { margin: 6mm 14mm 0; background: #eaf2ff; color: #1d3a66; border-radius: 3mm; padding: 3.5mm 4.5mm; font-size: 9.6pt; }
-  .which b { color: #1d3a66; }
-  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5mm; margin: 6mm 14mm 0; flex: 1; }
-  .col { border: 1px solid #e3e6ee; border-radius: 3.5mm; padding: 5mm 4.5mm 4mm; display: flex; flex-direction: column; }
-  .col h2 { margin: 0; font: 700 13pt -apple-system, "SF Pro Display", sans-serif; color: #0b0d12; }
-  .file { font: 600 7.4pt/1.6 "SF Mono", Menlo, monospace; white-space: nowrap; color: #2f80ff; margin: 1.5mm 0 4mm; word-break: break-all; }
+  b { color: var(--ink); font-weight: 600; }
+  .ui { font-weight: 600; color: var(--ink); background: var(--soft); border: 1px solid var(--line); border-radius: 3pt; padding: 0 2.5pt; white-space: nowrap; }
+  kbd { display: inline-block; min-width: 4.4mm; text-align: center; padding: 0 1.2mm; border: 1px solid hsl(45 6% 70%); border-radius: 1mm; background: var(--paper); color: var(--ink); font: 500 7.9pt/1.45 Onest, sans-serif; }
+  .top { background: radial-gradient(hsl(220 9% 65% / .1) .3mm, transparent .36mm) 0 0 / 3.6mm 3.6mm, var(--night); color: var(--night-text); display: flex; gap: 5mm; align-items: center; }
+  .top img { width: 14mm; height: 14mm; border-radius: 3.4mm; flex: none; }
+  .top h1 { margin: 0 0 1mm; font-size: 20pt; font-weight: 600; letter-spacing: -.5pt; color: #fff; line-height: 1.1; }
+  .top p { margin: 0; color: var(--night-dim); font-size: 10pt; }
+  .foot { display: flex; justify-content: space-between; gap: 6mm; color: var(--dim); font-size: 7.9pt; border-top: 1px solid var(--line); padding-top: 2.5mm; }
+  body { margin: 0; width: 210mm; height: 297mm; font: 9.4pt/1.45 Onest, sans-serif; color: var(--ink2); background: #fff; display: flex; flex-direction: column; }
+  body > * { flex-shrink: 0; }
+  .top { padding: 11mm 14mm 9mm; }
+  .top h1 { font-size: 24pt; }
+  .which { margin: 6mm 14mm 0; background: var(--soft); border-radius: 3mm; padding: 3.5mm 4.5mm; font-size: 9.6pt; }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5mm; margin: 6mm 14mm 0; flex: 1 1 auto; }
+  .col { border: 1px solid var(--line); border-radius: 3.5mm; padding: 5mm 4.5mm 4mm; display: flex; flex-direction: column; }
+  .col h2 { margin: 0; font-size: 13pt; font-weight: 600; color: var(--ink); }
+  .file { font-size: 8pt; color: var(--dim); margin: 1.2mm 0 4mm; }
   ol { list-style: none; counter-reset: s; padding: 0; margin: 0; }
   ol li { counter-increment: s; position: relative; padding-left: 8mm; margin: 0 0 3.2mm; }
-  ol li::before { content: counter(s); position: absolute; left: 0; top: -.2mm; width: 5.6mm; height: 5.6mm; border-radius: 50%; background: #2f80ff; color: #fff; font: 700 8.5pt/5.6mm -apple-system, sans-serif; text-align: center; }
-  .ui { font-weight: 600; color: #0b0d12; background: #f4f6fa; border: 1px solid #e3e6ee; border-radius: 3pt; padding: 0 3pt; }
-  .warn { margin-top: auto; background: #fff6e6; color: #6b4a12; border-radius: 2.5mm; padding: 3mm 3.5mm; font-size: 8.6pt; }
-  .warn b { color: #6b4a12; }
+  ol li::before { content: counter(s); position: absolute; left: 0; top: -.1mm; width: 5.6mm; height: 5.6mm; border-radius: 50%; background: var(--ink); color: #fff; font: 600 8.2pt/5.6mm Onest, sans-serif; text-align: center; }
+  .once { margin-top: auto; background: var(--soft); border-radius: 2.5mm; padding: 3mm 3.5mm; font-size: 8.6pt; }
   .bottom { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 5mm; margin: 5mm 14mm 0; }
-  .card { background: #f4f6fa; border-radius: 3mm; padding: 4mm 4.5mm; }
-  .card h3 { margin: 0 0 1.5mm; font: 700 10.5pt -apple-system, sans-serif; color: #0b0d12; }
+  .card { border: 1px solid var(--line); border-radius: 3mm; padding: 4mm 4.5mm; }
+  .card h3 { margin: 0 0 1.5mm; font-size: 10.5pt; font-weight: 600; color: var(--ink); }
   .card p { margin: 0; }
-  .foot { margin: 5mm 14mm 9mm; display: flex; justify-content: space-between; color: #9aa1b0; font-size: 8pt; border-top: 1px solid #e3e6ee; padding-top: 3mm; }
+  .foot { margin: 5mm 14mm 9mm; }
 </style>
 </head>
 <body>
-  <div class="top">
-    <div class="brand"><img src="../img/icon.png" alt="" style="width:13mm;height:13mm"><b>PragatStage</b></div>
-    <h1>Install PragatStage</h1>
-    <p>About five minutes, once. PragatStage is free and works without internet once it's installed.</p>
-  </div>
+  <div class="top"><img src="../img/icon.png" alt=""><div><h1>Install PragatStage</h1><p>About five minutes, once. PragatStage is free and works without internet once it's installed.</p></div></div>
 
-  <div class="which"><b>Which download?</b> On a Mac: Apple menu  › <b>About This Mac</b>. “Chip: Apple M1/M2/M3/M4…” → <b>Apple Silicon</b>. “Processor: Intel…” → <b>Intel</b>. On a Windows PC, use <b>Windows</b>.</div>
+  <div class="which"><b>Which download?</b> On a Mac, open the Apple menu and choose <b>About This Mac</b>. “Chip: Apple M1, M2, M3 or M4” means <b>Apple chip</b>. “Processor: Intel” means <b>Intel</b>. On a Windows PC, use <b>Windows</b>.</div>
 
   <div class="cols">
     <div class="col">
       <h2>Mac</h2>
-      <div class="file">Apple chip: PragatStage-Mac-Apple-Silicon.dmg<br>Intel chip: PragatStage-Mac-Intel.dmg</div>
+      <div class="file">Apple chip: PragatStage-Mac-Apple-Silicon.dmg<br>Intel: PragatStage-Mac-Intel.dmg</div>
       <ol>
-        <li>Download the file for your Mac (see <b>Which download?</b> above) and open it.</li>
+        <li>Download the file for your Mac and open it.</li>
         <li>Drag <b>PragatStage</b> onto the <b>Applications</b> folder.</li>
-        <li>Open <b>Applications</b>, <b>right-click PragatStage</b> › <span class="ui">Open</span> › <span class="ui">Open</span>.</li>
-        <li>If macOS says it can't be opened: <span class="ui">System Settings › Privacy &amp; Security</span>, scroll down, <span class="ui">Open Anyway</span>.</li>
-        <li>When asked about <b>incoming network connections</b>, click <span class="ui">Allow</span>.</li>
+        <li>Open <b>Applications</b>, hold <kbd>Control</kbd> and click <b>PragatStage</b>, choose <span class="ui">Open</span>, then <span class="ui">Open</span> again.</li>
+        <li>Still blocked? <span class="ui">System Settings</span>, <span class="ui">Privacy &amp; Security</span>, scroll down and click <span class="ui">Open Anyway</span>.</li>
+        <li>When asked about <b>incoming network connections</b>, click <span class="ui">Allow</span>. That's how phones reach it.</li>
       </ol>
-      <div class="warn"><b>Only the first time.</b> After this, open PragatStage like any other app.</div>
+      <div class="once"><b>Only the first time.</b> After this, open PragatStage like any other app.</div>
     </div>
     <div class="col">
       <h2>Windows</h2>
       <div class="file">PragatStage-Windows-Setup.exe</div>
       <ol>
-        <li>Download the file and double-click it.</li>
-        <li>If you see <b>“Windows protected your PC”</b>: click <span class="ui">More info</span> › <span class="ui">Run anyway</span>.</li>
-        <li>Follow the installer (<span class="ui">Next</span> › <span class="ui">Install</span>). It adds PragatStage to the Start menu and desktop.</li>
-        <li>Open <b>PragatStage</b> from the Start menu.</li>
+        <li>If the browser says the file <b>isn't commonly downloaded</b>, click <span class="ui">⋯</span>, then <span class="ui">Keep</span>, then <span class="ui">Keep anyway</span>.</li>
+        <li>Open the file from your <b>Downloads</b> folder.</li>
+        <li>If a blue box says <b>Windows protected your PC</b>, click <span class="ui">More info</span>, then <span class="ui">Run anyway</span>.</li>
+        <li>Click <span class="ui">Next</span>, then <span class="ui">Install</span>. PragatStage goes in the Start menu and on the desktop.</li>
         <li>If Windows Firewall asks, tick <b>Private networks</b> and click <span class="ui">Allow access</span>.</li>
       </ol>
-      <div class="warn"><b>Only the first time.</b> The warning appears because PragatStage is new, not because anything is wrong.</div>
+      <div class="once"><b>Only the first time.</b> The warning appears because PragatStage is made independently, not because anything is wrong.</div>
     </div>
   </div>
 
   <div class="bottom">
-    <div class="card"><h3>First launch</h3><p>A short setup asks which screen is the projector, how kirtan lyrics look, and your logo. You can change all of it later in <b>Settings</b>.</p></div>
-    <div class="card"><h3>Updates</h3><p>When a new version is ready, PragatStage shows <b>“Update available”</b> with what's new. Click <b>Update Now</b> and it installs itself — your presentations, media and settings stay.</p></div>
+    <div class="card"><h3>First launch</h3><p>A short setup asks which screen is the projector, how kirtans look, and your logo. You can change all of it later in <b>Settings</b>.</p></div>
+    <div class="card"><h3>Updates</h3><p>When a new version is ready, PragatStage shows <b>Update available</b> with what's new. Click <b>Update Now</b> and it installs itself. Your presentations, media and settings stay.</p></div>
   </div>
 
-  <div class="foot"><span>Next: the one-page <b>Quick Start</b> shows how to run a program.</span><span>PragatStage · Install guide</span></div>
+  <div class="foot"><span>Next: the one-page <b>Quick Start</b> shows how to run a sabha.</span><span>Install PragatStage</span></div>
 </body>
 </html>

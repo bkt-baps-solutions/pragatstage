@@ -17,8 +17,8 @@ async function backupNow(force = false) {
 function projectMenu(e) {
   const r = e.currentTarget.getBoundingClientRect();
   showMenu(r.left, r.bottom + 4, [
-    { label: 'Save Program to File…   ⌘S', onClick: saveProgramFile },
-    { label: 'Open Program or Project…   ⌘O', onClick: openProgramOrProject },
+    { label: 'Save Programme to File…   ⌘S', onClick: saveProgramFile },
+    { label: 'Open Programme or Project…   ⌘O', onClick: openProgramOrProject },
     '-',
     { label: 'Export Project Folder…   ⇧⌘E', onClick: exportProjectDialog },
     '-',
@@ -32,10 +32,10 @@ async function saveProgramFile() {
   applyReflow();
   const text = envelope(data, 'library');
   if (!desktop) {
-    h('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: `PragatStage Program ${today()}.pstage` }).click();
+    h('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: `PragatStage Programme ${today()}.pstage` }).click();
     return;
   }
-  const r = await lumen.saveProgram(text, `PragatStage Program ${today()}`).catch(e => toast('Could not save: ' + e.message));
+  const r = await lumen.saveProgram(text, `PragatStage Programme ${today()}`).catch(e => toast('Could not save: ' + e.message));
   if (r) toast(`Saved ${r.path.split(/[\\/]/).pop()}`, { action: 'Show', onClick: () => lumen.reveal(r.folder) });
 }
 
@@ -83,7 +83,7 @@ function exportProjectDialog() {
     h('div', { class: 'irow' }, h('label', {}, ''), h('label', { class: 'bar-field chk' }, audioChk, 'Include the Audio bin')),
     h('div', { class: 'irow' }, h('label', {}, ''), h('label', { class: 'bar-field chk' }, zipChk, 'Also make a .zip to send')),
     summary,
-    h('div', { class: 'hint-text' }, 'The folder holds program.pstage and a Media folder with every video, picture and audio file the program uses. Someone else opens it with File › Open Program or Project… and can play it straight away.'));
+    h('div', { class: 'hint-text' }, 'The folder holds program.pstage and a Media folder with every video, picture and audio file the programme uses. Someone else opens it with File › Open Programme or Project… and can play it straight away.'));
   const close = openModal('Export Project Folder', body, [
     { label: 'Cancel', onClick: () => close() },
     { label: 'Export…', primary: true, onClick: async () => {
@@ -109,7 +109,7 @@ function exportProjectDialog() {
 function parseProgram(text) {
   const j = JSON.parse(text);
   const prog = j.format === 'lumen-program' ? j.program : j;
-  if (!prog?.presentations || !prog?.themes) throw new Error('That isn’t a PragatStage program');
+  if (!prog?.presentations || !prog?.themes) throw new Error('That isn’t a PragatStage programme');
   prog.media ||= []; prog.audio ||= []; prog.playlists ||= []; prog.props ||= []; prog.messages ||= []; prog.timers ||= [];
   prog.settings = { ...defaultData().settings, ...(prog.settings || {}) };
   return { prog, scope: j.scope || 'library' };
@@ -129,7 +129,7 @@ async function openProgramOrProject() {
   for (const b of res.blobs || []) { await DB.put(b.id, new Blob([b.buffer], { type: b.type })); urlCache.delete(b.id); }
   const n = Object.keys(prog.presentations).length;
   const desc = `“${res.from}” has ${n} presentation${n === 1 ? '' : 's'} and ${prog.playlists.length} playlist${prog.playlists.length === 1 ? '' : 's'}` + (res.copied ? `; ${res.copied} media files were copied into your library.` : '.');
-  const close = openModal('Open Program', h('div', { class: 'form' }, h('p', {}, desc),
+  const close = openModal('Open Programme', h('div', { class: 'form' }, h('p', {}, desc),
     h('p', { class: 'hint-text' }, 'Add it to your library, or replace your library with it. Either way a backup of your current library is saved first, and Undo works.')), [
     { label: 'Cancel', onClick: () => close() },
     { label: 'Replace My Library', danger: true, onClick: async () => { close(); await backupNow(true); data = prog; afterOpen(prog); } },
@@ -152,7 +152,7 @@ function afterOpen(prog) {
   const pl = data.playlists.find(x => x.id === prog.playlists[0]?.id), first = pl?.items.findIndex(i => i.type === 'pres');
   if (pl && first >= 0) { ui.presId = pl.items[first].presId; ui.plId = pl.id; ui.plIdx = first; ui.plOpen[pl.id] = true; }
   else ui.presId = Object.keys(prog.presentations)[0] || null;
-  commit(); renderAll(); toast('Program opened');
+  commit(); renderAll(); toast('Programme opened');
   setTimeout(() => checkMissingMedia(), 300);
 }
 

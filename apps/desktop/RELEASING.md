@@ -3,6 +3,21 @@
 Releases are published in **bkt-baps-solutions/pragatstage**. The website's download buttons and the app's
 “Update available” banner both read the **latest release** there, so a new release is all it takes.
 
+## 0. Check nothing is broken
+
+```bash
+npm install
+npx playwright install chromium   # once, for the website checks
+npm test
+```
+
+This opens the real app many times with an empty library of its own (your presentations are never touched) and checks
+the clicker, Next and Back, Commencing and Concluded, announcements, timers, the stage screen, the panels at small and
+large window sizes, the template slides, and the website. It takes about five minutes. Every pull request runs the same
+checks on a Mac and on Windows (`.github/workflows/tests.yml`), and a red cross there means something needs fixing
+before release. If a check fails, `npm run test:report` shows what it saw. Things these checks can't do (a real
+projector, a second screen, a clicker, a Windows laptop at the venue) still need trying by hand.
+
 ## 1. Build (on a Mac)
 
 Bump `"version"` in `package.json` (and `package-lock.json`), then:
