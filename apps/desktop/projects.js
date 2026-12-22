@@ -44,7 +44,8 @@ function mediaUse(prog) {
   const files = new Set(), embedded = new Set();
   const byId = new Map([...prog.media, ...prog.audio].map(m => [m.id, m]));
   const use = m => { if (!m) return; if (m.file) files.add(m.file); else if (!['color', 'camera', 'web'].includes(m.type)) embedded.add(m.id); };
-  prog.media.forEach(use); prog.audio.forEach(use);
+  prog.media.forEach(use); prog.audio.forEach(use); (prog.commenceTracks || []).forEach(use); use(prog.settings?.announce?.image);
+  if (prog.settings?.commence?.photo?.mediaId) embedded.add(prog.settings.commence.photo.mediaId);
   const els = [...Object.values(prog.presentations).flatMap(p => p.slides.flatMap(s => s.elements)), ...prog.props.flatMap(p => p.elements)];
   for (const e of els) if (e.type === 'image' && e.mediaId) { const m = byId.get(e.mediaId); if (m?.file) files.add(m.file); else embedded.add(e.mediaId); }
   for (const e of els) if (e.type === 'video') { if (e.video?.file) files.add(e.video.file); else if (e.video?.id) embedded.add(e.video.id); if (e.poster) embedded.add(e.poster); }
@@ -169,7 +170,7 @@ async function openBackups() {
         } catch (e) { toast('Could not restore: ' + e.message); }
       } }, 'Restore'))));
   }
-  const body = h('div', {}, list.length ? tb : h('div', { class: 'ks-empty' }, 'No backups yet — PragatStage saves one every 10 minutes while you work.'),
+  const body = h('div', {}, list.length ? tb : h('div', { class: 'ks-empty' }, 'No backups yet. PragatStage saves one every 10 minutes while you work.'),
     h('p', { class: 'hint-text' }, 'Restoring replaces the library with that copy. Your current library is backed up first, and Undo works.'));
   const close = openModal('Restore from Backup', body, [{ label: 'Show Folder', onClick: () => lumen.reveal('backups') }, { label: 'Close', primary: true, onClick: () => close() }], { wide: true });
 }

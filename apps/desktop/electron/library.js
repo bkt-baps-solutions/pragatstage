@@ -479,6 +479,15 @@ function init(opts) {
     const heights = [...new Set((j.formats || []).filter(f => f.vcodec && f.vcodec !== 'none' && f.height).map(f => f.height))].sort((a, b) => b - a);
     return { id: j.id, title: j.title, uploader: j.uploader || j.channel || '', duration: j.duration || 0, thumbnail: j.thumbnail || '', heights, live: !!j.is_live, list };
   });
+  // Search YouTube by words (for the Commencing music): the top results' titles, lengths and links.
+  handle('yt:search', async (e, query) => {
+    const q = String(query || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 150);
+    if (!q) return [];
+    const bin = findBin('yt-dlp'); if (!bin) throw new Error('yt-dlp is not installed');
+    const j = JSON.parse(await run(bin, [...await jsArgs(), '-J', '--flat-playlist', '--no-warnings', 'ytsearch12:' + q], { timeout: 60000 }));
+    return (j.entries || []).filter(x => x?.id && /^[\w-]{6,20}$/.test(x.id))
+      .map(x => ({ id: x.id, title: x.title || x.id, duration: x.duration || 0, uploader: x.uploader || x.channel || '', url: 'https://www.youtube.com/watch?v=' + x.id }));
+  });
   handle('yt:download', async (e, { url, kind, quality, job, id, clip }) => { const js = await jsArgs(); return new Promise((resolve, reject) => {
     // A clip: only the part between two times is downloaded (cut exactly there), then faded in and out.
     const cut = clip && clip.to > clip.from && clip.from >= 0 ? { from: +clip.from, to: +clip.to } : null;

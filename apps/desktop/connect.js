@@ -66,12 +66,12 @@ function connectionPanel(onChange) {
     if (netMode() === 'wifi') {
       box.append(h('div', { class: 'hint-text' }, addr
         ? `Phones join the same Wi-Fi as this computer, then open their link or scan its QR code. This computer is at ${addr.replace(/^https?:\/\//, '')}.`
-        : 'This computer isn’t on a Wi-Fi network. Join the venue Wi-Fi — or choose Online if this computer and the phones have internet.'));
+        : 'This computer isn’t on a Wi-Fi network. Join the venue Wi-Fi, or choose Online if this computer and the phones have internet.'));
     } else {
       const rs = relayStatusCache;
       box.append(
-        h('div', { class: 'conn-status ' + (rs?.connected ? 'ok' : 'wait') }, rs?.connected ? '● Online — speakers can open their links on any Wi-Fi or mobile data' : '○ Connecting to the PragatStage website… (this computer needs internet)'),
-        h('div', { class: 'hint-text' }, 'Links go through the PragatStage website, so phones don’t need to be on the same Wi-Fi. Your links are private to this computer — no one else can use them. Speakers’ slides pass through securely and aren’t stored.'));
+        h('div', { class: 'conn-status ' + (rs?.connected ? 'ok' : 'wait') }, rs?.connected ? '● Online: speakers can open their links on any Wi-Fi or mobile data' : '○ Connecting to the PragatStage website… (this computer needs internet)'),
+        h('div', { class: 'hint-text' }, 'Links go through the PragatStage website, so phones don’t need to be on the same Wi-Fi. Your links are private to this computer, so no one else can use them. Speakers’ slides pass through securely and aren’t stored.'));
     }
     box.append(h('div', { class: 'hint-text conn-noweb' }, h('b', {}, 'No Wi-Fi and no phone signal at the venue? '), 'Bring a small travel router (or use a phone’s hotspot), connect this computer and the phones to it, and choose Same Wi-Fi. It works without internet.'));
     clearInterval(box._t);

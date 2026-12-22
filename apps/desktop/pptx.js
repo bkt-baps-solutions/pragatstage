@@ -967,7 +967,7 @@ async function importPptx(file, opts = {}) {
     }
     const p = opts.into ? replaceSlides(opts.into, slides) : addImportedPres(baseName(file), slides, 'PowerPoint');
     if (opts.source) { p.source = { path: opts.source, mtime: opts.mtime || Date.now() }; commit(); }
-    if (onlineVideos) setTimeout(() => toast(`${onlineVideos} online video${onlineVideos > 1 ? 's' : ''} (YouTube links) can’t play offline — ${onlineVideos > 1 ? 'they show' : 'it shows'} as a picture. Download ${onlineVideos > 1 ? 'them' : 'it'} with the YouTube button instead.`), 4500);
+    if (onlineVideos) setTimeout(() => toast(`${onlineVideos} online video${onlineVideos > 1 ? 's' : ''} (YouTube links) can’t play offline, so ${onlineVideos > 1 ? 'they show' : 'it shows'} as a picture. Download ${onlineVideos > 1 ? 'them' : 'it'} with the YouTube button instead.`), 4500);
     // Videos in formats the player can't decode (WMV, AVI, ProRes…) are converted once, in the background.
     for (const ref of newVideos) if (ref.file) {
       const m = { id: uid(), file: ref.file, type: 'video', name: ref.file };

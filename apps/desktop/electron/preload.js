@@ -51,6 +51,7 @@ contextBridge.exposeInMainWorld('lumen', {
   ytCheck: () => call('yt:check'),
   ytInfo: (url, opts) => call('yt:info', String(url), { playlist: !!opts?.playlist }),
   ytDownload: opts => call('yt:download', opts),
+  ytSearch: query => call('yt:search', String(query)),
   ytCancel: job => call('yt:cancel', String(job)),
   installTools: () => call('tools:install'),
   updateTools: () => call('tools:update'),

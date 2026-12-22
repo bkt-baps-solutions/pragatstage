@@ -117,7 +117,7 @@ async function analyze(id, entry, onProgress) {
     let info = null;
     for (let t = 0; t < 120 && !info; t++) { info = await win.webContents.executeJavaScript('window.__lumenDeck && window.__lumenDeck.ready ? window.__lumenDeck.info() : null').catch(() => null); if (!info) await sleep(250); }
     if (!info) throw new Error('the deck did not finish loading (see the HTML slide guide)');
-    if (!info.slides.length) throw new Error('no slides found — mark each slide with <section class="slide"> (see the HTML slide guide)');
+    if (!info.slides.length) throw new Error('no slides found. Mark each slide with <section class="slide"> (see the HTML slide guide)');
     const thumbs = [];
     for (let i = 0; i < info.slides.length; i++) {
       onProgress?.(i, info.slides.length);

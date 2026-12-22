@@ -13,7 +13,7 @@ const remoteCfg = () => (data.settings.remote ||= { on: false, port: 8790, pin: 
 let remoteStatusCache = null, presenterClients = {};
 
 // ---------- What a slide needs to be drawn on a phone ----------
-const slimSlide = s => s && { id: s.id, bg: s.bg || null, elements: s.elements, notes: s.notes || '' };
+const slimSlide = s => s && { id: s.id, bg: s.bg || null, elements: s.elements, tpl: s.tpl ? { id: s.tpl.id, set: s.tpl.set, centre: s.tpl.centre, clean: s.tpl.clean, markY: s.tpl.markY } : undefined, notes: s.notes || '' };
 // Picture ids used by some slides → the library file holding each ('' = stored inside the presentation).
 function pictureIndex(slides, extra = []) {
   const index = {}, files = new Map(data.media.map(m => [m.id, m.file || '']));
@@ -257,7 +257,7 @@ function onlineStageRow() {
     row.replaceChildren(h('b', {}, 'Stage display, any network: '),
       h('button', { class: 'small-btn', onclick: () => navigator.clipboard.writeText(url).then(() => toast('Stage display link copied')) }, 'Copy Link'), ' ',
       h('button', { class: 'small-btn', onclick: () => showQR('Stage display', url, { sub: 'Scan on the device that will be the stage display. It works on any Wi-Fi or mobile data, and only shows the stage display.' }) }, 'QR'), ' ',
-      h('button', { class: 'small-btn', title: 'Make a new link; the old one stops working', onclick: () => draw(true).then(() => toast('New stage display link — the old one no longer works')) }, 'New Link'));
+      h('button', { class: 'small-btn', title: 'Make a new link; the old one stops working', onclick: () => draw(true).then(() => toast('New stage display link made. The old one no longer works')) }, 'New Link'));
   };
   draw(false);
   return row;
@@ -298,7 +298,7 @@ async function openPresenters() {
 const linkFor = pr => (preferredAddress() && pr.code ? `${preferredAddress()}/p#${pr.code}` : '');
 function copyLinks(list) {
   const lines = list.filter(pr => pr.code).map(pr => `${pr.name} (${data.presentations[pr.presId]?.name || 'no presentation'}): ${linkFor(pr)}`);
-  if (!lines.length) return toast('No unused links to copy — press New Link for anyone who needs one');
+  if (!lines.length) return toast('No unused links to copy. Press New Link for anyone who needs one');
   navigator.clipboard?.writeText(lines.join('\n'));
   toast(`Copied ${lines.length} link${lines.length > 1 ? 's' : ''}`);
 }
@@ -318,7 +318,7 @@ function drawPresenters() {
   // How phones reach PragatStage: the venue's Wi-Fi, or PragatStage's own.
   if (st?.on) body.append(h('div', { class: 'pr-conn' }, connectionPanel(() => drawPresenters())));
 
-  const all = h('input', { type: 'text', placeholder: 'Message every presenter — e.g. “5 minutes to go”' });
+  const all = h('input', { type: 'text', placeholder: 'Message every presenter, e.g. “5 minutes to go”' });
   all.value = data.presenterAll?.text || '';
   body.append(h('div', { class: 'irow pr-all' }, h('label', {}, 'To everyone'), all,
     h('button', { class: 'small-btn primary', onclick: () => sendPresenterMessage('all', all.value.trim()) }, 'Send'),
@@ -345,8 +345,8 @@ function drawPresenters() {
         (() => { const c = h('input', { type: 'checkbox' }); c.checked = pr.control !== false; c.onchange = () => { pr.control = c.checked; commit(); sendRemoteState(); }; return c; })(), 'Can change slides'), status),
       pr.code ? h('div', { class: 'pr-link' }, h('span', { class: 'hint-text' }, 'Code'), h('b', { class: 'pin' }, pr.code),
         link ? h('code', {}, link) : h('span', { class: 'hint-text' }, netMode() === 'online' ? 'connecting to the PragatStage website… (needs internet)' : 'join a Wi-Fi network to get the link'),
-        link ? h('button', { class: 'small-btn', onclick: () => { navigator.clipboard?.writeText(link); toast('Link copied — send it to ' + pr.name); } }, 'Copy Link') : null,
-        link ? h('button', { class: 'small-btn', onclick: () => showQR(pr.name + ' — presenter link', link, { sub: `${pr.name} scans this with their phone camera${netMode() === 'online' ? ' (any Wi-Fi or mobile data)' : ' (on the same Wi-Fi as this computer)'}. It works once.` }) }, 'QR Code') : null)
+        link ? h('button', { class: 'small-btn', onclick: () => { navigator.clipboard?.writeText(link); toast('Link copied. Send it to ' + pr.name); } }, 'Copy Link') : null,
+        link ? h('button', { class: 'small-btn', onclick: () => showQR(pr.name + ' – presenter link', link, { sub: `${pr.name} scans this with their phone camera${netMode() === 'online' ? ' (any Wi-Fi or mobile data)' : ' (on the same Wi-Fi as this computer)'}. It works once.` }) }, 'QR Code') : null)
         : h('div', { class: 'pr-link' }, h('span', { class: 'hint-text' }, 'Their link has been used. Need it on another device?'),
           h('button', { class: 'small-btn', onclick: () => { pr.code = newCode(); pr.gen = (pr.gen || 0) + 1; pr.device = null; commit(); sendRemoteState(); drawPresenters(); } }, 'New Link')),
       h('div', { class: 'pr-msg' }, msg, h('button', { class: 'small-btn', onclick: sendMsg }, 'Send'), pr.msg?.text ? h('button', { class: 'small-btn', onclick: () => { msg.value = ''; sendPresenterMessage(pr.id, ''); } }, 'Clear') : null,

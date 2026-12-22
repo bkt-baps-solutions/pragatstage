@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Download the fonts PragatStage's lyric alphas use (all SIL Open Font License) into vendor/fonts/,
-so alphas render the same with no internet at the venue.
+"""Download the fonts PragatStage's lyric alphas and template slides use (all SIL Open Font License) into vendor/fonts/,
+so they render the same with no internet at the venue.
 
 Usage:  python3 -I tools/fetch_fonts.py
 """
@@ -14,6 +14,8 @@ FAMILIES = [
     "Hind+Vadodara:wght@300;400;500;600;700",
     "Noto+Sans+Gujarati:wght@300;400;500;600;700",
     "Noto+Sans:wght@400;600;700",
+    "Oranienbaum:wght@400",
+    "Rasa:wght@400",
 ]
 OUT = Path(__file__).resolve().parent.parent / "vendor" / "fonts"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"

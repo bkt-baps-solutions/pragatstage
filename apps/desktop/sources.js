@@ -17,8 +17,8 @@ async function listDevices() {
 async function addCameraSource(existing = null) {
   if (!navigator.mediaDevices?.getUserMedia) return toast('Cameras need the page opened from http://localhost or https');
   let devs;
-  try { devs = await listDevices(); } catch (e) { return toast(e.name === 'NotAllowedError' ? 'Camera access is blocked — allow it from the address bar' : 'No camera found'); }
-  if (!devs.cams.length) return toast('No camera found — connect one and try again');
+  try { devs = await listDevices(); } catch (e) { return toast(e.name === 'NotAllowedError' ? 'Camera access is blocked. Allow it from the address bar' : 'No camera found'); }
+  if (!devs.cams.length) return toast('No camera found. Connect one and try again');
   const m = existing ? clone(existing) : { id: uid(), name: '', type: 'camera', deviceId: devs.cams[0].deviceId, audio: false, audioId: '', mirror: false, fit: 'cover' };
   const name = h('input', { type: 'text', placeholder: 'e.g. Pulpit Camera' }); name.value = m.name;
   const cam = h('select', {}, devs.cams.map((d, i) => h('option', { value: d.deviceId, selected: d.deviceId === m.deviceId }, d.label || 'Camera ' + (i + 1))));
@@ -44,7 +44,7 @@ async function addCameraSource(existing = null) {
     Object.assign(m, { deviceId: cam.value, deviceLabel: label, audio: !!mic.value, audioId: mic.value, mirror: mirror.checked, fit: fit.value, name: name.value.trim() || label });
     if (existing) Object.assign(existing, m); else data.media.push(m);
     commit(); renderBin(); renderMediaTransport(); broadcast();
-    if (!existing) toast(`Added “${m.name}” — click it in the Media bin to put it live`);
+    if (!existing) toast(`Added “${m.name}”. Click it in the Media bin to put it live`);
   };
   const close = openModal(existing ? 'Edit Live Camera' : 'Add Live Camera', body, [{ label: 'Cancel', onClick: () => finish(false) }, { label: existing ? 'Save' : 'Add Camera', primary: true, onClick: () => finish(true) }]);
 }
@@ -72,7 +72,7 @@ function addWebSource(existing = null) {
     if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u;
     try { new URL(u); } catch { return toast('That doesn’t look like a web address'); }
     close();
-    if (/[?&]push=/i.test(u) && !/[?&]view=/i.test(u)) toast('That looks like a push link — the camera device opens that one; use the view link here');
+    if (/[?&]push=/i.test(u) && !/[?&]view=/i.test(u)) toast('That looks like a push link, which the camera device opens. Use the view link here');
     const n = name.value.trim() || (() => { try { return new URL(u).hostname; } catch { return 'Web Source'; } })();
     if (existing) Object.assign(existing, { name: n, url: u }); else data.media.push({ id: uid(), name: n, type: 'web', url: u, fit: 'cover' });
     commit(); renderBin(); renderMediaTransport(); broadcast();

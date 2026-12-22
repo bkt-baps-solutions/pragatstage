@@ -122,7 +122,7 @@ const onScreen = b => b && screen.getAllDisplays().some(d => b.x < d.bounds.x + 
 // Audience and Stage windows: as many of each as there are screens — one per screen. Another screen (a projector,
 // a TV, a stage monitor) is always filled completely; the laptop's own screen gets a normal window.
 const children = new Map(); // "output@<displayId>" → window
-const childTitle = kind => (kind === 'output' ? 'PragatStage — Audience' : 'PragatStage — Stage');
+const childTitle = kind => (kind === 'output' ? 'PragatStage – Audience' : 'PragatStage – Stage');
 const childKey = (kind, displayId) => `${kind}@${displayId ?? 'here'}`;
 function openChild(kind, { displayId = null, restore = null } = {}) {
   if (kind !== 'output' && kind !== 'stage') return;
@@ -242,7 +242,7 @@ function buildMenu() {
     { label: 'Edit', submenu: [{ role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'pasteAndMatchStyle' }, { role: 'delete' }, { type: 'separator' }, { role: 'selectAll' }] },
     { label: 'View', submenu: [{ role: 'togglefullscreen' }, { type: 'separator' }, { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, ...(app.isPackaged ? [] : [{ type: 'separator' }, { role: 'reload' }, { role: 'toggleDevTools' }])] },
     { role: 'windowMenu' },
-    ...(isMac ? [] : [{ role: 'help', submenu: [{ label: 'Check for Updates…', click: () => mainWin?.webContents.send('menu', 'update') }, { label: 'About PragatStage', click: () => dialog.showMessageBox(mainWin || undefined, { type: 'info', title: 'About PragatStage', message: `PragatStage ${app.getVersion()}` }) }] }]),
+    { role: 'help', submenu: [{ label: 'PragatStage Guide', click: () => mainWin?.webContents.send('menu', 'guide') }, ...(isMac ? [] : [{ label: 'Check for Updates…', click: () => mainWin?.webContents.send('menu', 'update') }, { label: 'About PragatStage', click: () => dialog.showMessageBox(mainWin || undefined, { type: 'info', title: 'About PragatStage', message: `PragatStage ${app.getVersion()}` }) }])] },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }

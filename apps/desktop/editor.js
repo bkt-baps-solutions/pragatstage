@@ -26,7 +26,7 @@ function renderEditor() {
     h('span', { class: 'spacer' }),
     ui.editProp ? h('span', { style: { color: 'var(--live)' } }, 'Editing prop: ' + editTarget()?.name) : null,
     ui.editProp ? h('button', { class: 'small-btn primary', onclick: () => { ui.editProp = null; ui.selEl = null; setMode('show'); } }, 'Done') : null,
-    h('span', { style: { color: 'var(--faint)' } }, 'Double-click text to edit · drag to move · arrows nudge (⇧ ×10) · drop or paste PNGs onto the slide'));
+    h('span', { class: 'ed-tip' }, 'Double-click text to edit · drag to move · arrows nudge (⇧ ×10) · drop or paste PNGs onto the slide'));
   const main = h('div', { class: 'ed-main' }, tools, stage);
   const insp = h('div', { class: 'inspector' });
   body.append(h('div', { class: 'editor' }, thumbs, main, insp));
@@ -37,6 +37,11 @@ function renderEditor() {
   };
   RO.observe(stage);
   ed.canvas.addEventListener('pointerdown', edPointerDown);
+  // pointerdown never carries a click count, so double-click needs its own listener.
+  ed.canvas.addEventListener('dblclick', e => {
+    const n = e.target.closest('.el'), el = n && !n.querySelector('[contenteditable=true]') && editTarget()?.elements.find(x => x.id === n.dataset.id);
+    if (el?.type === 'text') startTextEdit(el);
+  });
   wireEditorImageDrops(stage);
   renderEdThumbs(); renderEdCanvas(); renderInspector();
 }
@@ -62,7 +67,9 @@ function renderEdThumbs() {
   });
   const add = h('div', { class: 'add-tile' }, '+');
   add.onclick = () => { p.slides.splice(ui.selSlide + 1, 0, newSlide('', themeById(p.themeId), p.slides[ui.selSlide]?.groupId)); ui.selSlide++; commit(); renderEditor(); };
-  box.append(add);
+  const tadd = h('button', { class: 'add-tile tpl-tile', title: 'Add ready-made branded slides after this one' }, h('span', { html: I.templates }), 'Templates');
+  tadd.onclick = () => openTemplates({ after: ui.selSlide });
+  box.append(add, tadd);
   box.querySelector('.tile.selected')?.scrollIntoView({ block: 'nearest' });
 }
 function renderEdCanvas() {
@@ -70,11 +77,14 @@ function renderEdCanvas() {
   c.innerHTML = '';
   if (!ui.editProp && s.mediaCue) { const m = data.media.find(x => x.id === s.mediaCue); if (m) c.append(mediaNode(m, { play: false })); }
   if (s.bg) c.append(h('div', { class: 'media-fill', style: { background: s.bg } }));
+  if (s.tpl) c.append(tplBack(s.tpl));
   for (const el of s.elements) {
     const n = elNode(el, { editor: true });
-    if (el.id === ui.selEl) { n.classList.add('sel'); for (const d of ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']) n.append(h('div', { class: 'handle', 'data-dir': d })); }
+    if (el.lock) n.classList.add('locked');
+    if (el.id === ui.selEl) { n.classList.add('sel'); if (!el.lock) for (const d of ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']) n.append(h('div', { class: 'handle', 'data-dir': d })); }
     c.append(n);
   }
+  if (s.tpl) c.append(tplBrand(s.tpl));
 }
 let liveRaf = 0;
 function edChanged() {
@@ -82,7 +92,7 @@ function edChanged() {
   const s = editTarget();
   if (!liveRaf && (s?.id === live.slideId || live.props.includes(s?.id))) liveRaf = requestAnimationFrame(() => { liveRaf = 0; broadcast(); });
 }
-function edCommit() { commit(); renderEdThumbs(); broadcast(); }
+function edCommit() { tplPull(editTarget()); commit(); renderEdThumbs(); broadcast(); }
 
 function addElement(type) {
   const s = editTarget(); if (!s) return;
@@ -173,9 +183,9 @@ function edPointerDown(e) {
   if (node && node.querySelector('[contenteditable=true]')) return;
   if (!node) { if (ui.selEl) { ui.selEl = null; renderEdCanvas(); renderInspector(); } return; }
   const el = s.elements.find(x => x.id === node.dataset.id); if (!el) return;
-  if (e.detail >= 2 && el.type === 'text') return startTextEdit(el);
   e.preventDefault();
   if (ui.selEl !== el.id) { ui.selEl = el.id; renderEdCanvas(); renderInspector(); }
+  if (el.lock) return; // template words and photos keep their place
   const scale = ed.canvas._scale, dir = hd?.dataset.dir;
   const st = { x: e.clientX, y: e.clientY, ox: el.x, oy: el.y, ow: el.w, oh: el.h };
   let moved = false;
@@ -220,6 +230,12 @@ function editorKey(e) {
   const el = selEl(), s = editTarget();
   if (!el) return;
   const mod = e.metaKey || e.ctrlKey;
+  if (el.lock) { // part of a template: Delete clears the words, and the rest of the slide closes up
+    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); if (el.type !== 'text') return toast('Change this photo in the panel on the right'); el.text = ''; ui.selEl = null; edCommit(); renderEdCanvas(); renderInspector(); return; }
+    if (e.key === 'Enter' && el.type === 'text') { e.preventDefault(); startTextEdit(el); return; }
+    if (/^Arrow/.test(e.key) || (mod && e.key.toLowerCase() === 'd')) e.preventDefault();
+    return;
+  }
   if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); s.elements = s.elements.filter(x => x !== el); ui.selEl = null;
     if (s.builds) s.builds = s.builds.map(b => ({ ...b, els: b.els.filter(id => id !== el.id) })).filter(b => b.els.length); edCommit(); renderEdCanvas(); renderInspector(); return; }
   if (mod && e.key.toLowerCase() === 'd') { e.preventDefault(); const c = { ...clone(el), id: uid(), x: el.x + 30, y: el.y + 30 }; s.elements.push(c); ui.selEl = c.id; edCommit(); renderEdCanvas(); renderInspector(); return; }
@@ -270,7 +286,8 @@ function renderInspector() {
   const s = editTarget(); if (!s) return;
   const el = selEl();
   const sec = (title, ...rows) => h('div', { class: 'ins-sec' }, h('h4', {}, title), rows);
-  if (el) {
+  if (s.tpl) box.append(...tplInspector(s));
+  if (el && !el.lock) {
     box.append(sec(el.type === 'text' ? 'Text Box' : el.type === 'shape' ? 'Shape' : el.type === 'video' ? 'Video' : 'Image',
       h('div', { class: 'xy' }, ...['x', 'y', 'w', 'h'].map(k => h('label', {}, k.toUpperCase(), numI(el, k)))),
       irow('Opacity', rangeI(el, 'opacity', 0, 1, 0.01)),
@@ -334,7 +351,7 @@ function renderInspector() {
   box.append(sec('Slide',
     irow('Group', selI(s, 'groupId', [['', 'None'], ...p.groups.map(g => [g.id, g.name])], renderEdThumbs)),
     irow('Label', label),
-    irow('Background', bindInput(h('input', { type: 'checkbox' }), () => !!s.bg, v => (s.bg = v ? s.bg || '#1d3557' : null)), bindInput(h('input', { type: 'color' }), () => (s.bg && s.bg.startsWith('#') ? s.bg : '#1d3557'), v => (s.bg = v))),
+    s.tpl ? null : irow('Background', bindInput(h('input', { type: 'checkbox' }), () => !!s.bg, v => (s.bg = v ? s.bg || '#1d3557' : null)), bindInput(h('input', { type: 'color' }), () => (s.bg && s.bg.startsWith('#') ? s.bg : '#1d3557'), v => (s.bg = v))),
     irow('Media cue', selI(s, 'mediaCue', [['', 'None'], ...data.media.map(m => [m.id, m.name])], renderEdThumbs)),
     irow('Transition', selI(s, 'transition', [['', 'Default'], ...TRANSITIONS], renderInspector)),
     s.transition && TRANSITION_DIRS[s.transition] ? irow('Direction', selI(s, 'transitionDir', TRANSITION_DIRS[s.transition])) : null,
@@ -403,6 +420,8 @@ function renderReflow() {
   const body = $('#center-body'); clearNode(body);
   const p = curPres();
   if (!p) { reflowTA = null; body.append(h('div', { class: 'empty' }, 'Select a presentation to reflow.')); return; }
+  // Reflow works with one text box per slide, so it would lose a template slide's other words.
+  if (p.slides.some(s => s.tpl)) { reflowTA = null; body.append(h('div', { class: 'empty' }, 'This presentation has template slides.\nChange their words in Edit instead.')); return; }
   reflowTA = h('textarea', { spellcheck: 'false' });
   reflowTA.value = presToText(p);
   reflowTA.dataset.pres = p.id;
@@ -472,7 +491,7 @@ function openThemes() {
       commit(); close(); openThemes();
     });
   };
-  const close = openModal('Themes' + (p ? ' — click to apply to “' + p.name + '”' : ''), grid, [
+  const close = openModal('Themes' + (p ? ' – click to apply to “' + p.name + '”' : ''), grid, [
     { label: 'Close', onClick: () => close() },
     { label: 'Save Selected Slide as Theme…', onClick: saveCur },
   ], { wide: true });
@@ -515,7 +534,7 @@ function openSettings() {
     const status = h('div', { class: 'hint-text' });
     quietRow.append(h('div', { class: 'set-sec' }, h('h4', {}, 'Notifications'), h('label', { class: 'bar-field chk' }, c, 'Silence notifications while an Audience screen is open'), status));
     if (/Mac/.test(navigator.platform)) lumen.quietReady().then(ok => status.append(ok
-      ? '✓ Ready — PragatStage turns on Do Not Disturb when an Audience screen opens and turns it off when the last one closes. Only notifications are silenced; the show’s own sound is not.'
+      ? '✓ Ready. PragatStage turns on Do Not Disturb when an Audience screen opens and turns it off when the last one closes. Only notifications are silenced; the show’s own sound is not.'
       : h('span', {}, 'One-time setup: macOS only lets PragatStage do this through two Shortcuts. In the Shortcuts app make a shortcut named “PragatStage Focus On” with the action Set Focus › Do Not Disturb › Turn On, and one named “PragatStage Focus Off” with Turn Off. ',
         h('button', { class: 'small-btn', onclick: () => lumen.quietSetup() }, 'Open Shortcuts'))));
     else status.append('Windows doesn’t let apps switch on Do Not Disturb. Turn it on automatically instead: Settings › System › Notifications › Turn on do not disturb automatically › “When using an app in full-screen mode” (the Audience screen is full screen).');
@@ -525,7 +544,7 @@ function openSettings() {
   const dur = h('input', { type: 'number', min: '0', max: '5', step: '0.1' }); dur.value = st.transDur;
   dur.onchange = () => { st.transDur = clamp(parseFloat(dur.value) || 0, 0, 5); commit(); };
   const o = st.output || { w: 1920, h: 1080 };
-  const preset = h('select', {}, OUTPUT_PRESETS.map(([w, hh, l]) => h('option', { value: `${w}x${hh}`, selected: o.w === w && o.h === hh }, `${l} — ${w} × ${hh}`)),
+  const preset = h('select', {}, OUTPUT_PRESETS.map(([w, hh, l]) => h('option', { value: `${w}x${hh}`, selected: o.w === w && o.h === hh }, `${l} – ${w} × ${hh}`)),
     h('option', { value: 'custom', selected: !OUTPUT_PRESETS.some(([w, hh]) => o.w === w && o.h === hh) }, 'Custom…'));
   const ow = h('input', { type: 'number', min: '320', max: '8192', step: '1' }), oh = h('input', { type: 'number', min: '240', max: '8192', step: '1' });
   ow.value = o.w; oh.value = o.h;
@@ -541,10 +560,10 @@ function openSettings() {
     const btn = h('button', { class: 'small-btn', onclick: () => { close(); checkForUpdate({ manual: true }); } }, 'Check for Updates');
     updRow.append(sec('Updates', h('div', { class: 'irow' }, h('label', {}, 'PragatStage'), h('div', { class: 'inline' }, btn, status))));
     lumen.checkUpdate().then(u => {
-      if (!u) { status.textContent = 'Couldn’t check — is this computer online?'; return; }
+      if (!u) { status.textContent = 'Couldn’t check. Is this computer online?'; return; }
       if (u.latest && newerVersion(u.latest, u.current)) { status.textContent = `You have ${u.current} · PragatStage ${u.latest} is available`; btn.textContent = 'Update Now…'; btn.classList.add('primary'); }
       else status.textContent = `You have the newest version (${u.current})`;
-    }).catch(() => { status.textContent = 'Couldn’t check — is this computer online?'; });
+    }).catch(() => { status.textContent = 'Couldn’t check. Is this computer online?'; });
   }
   const body = h('div', { class: 'form settings' },
     updRow,
@@ -555,7 +574,7 @@ function openSettings() {
     sec('Screen Test',
       h('div', { class: 'irow' }, h('label', {}, 'Test pattern'), h('div', { class: 'inline' },
         h('button', { class: 'small-btn' + (live.testPattern ? ' on' : ''), onclick: e => { testPattern(!live.testPattern); e.target.textContent = live.testPattern ? 'Hide Test Pattern' : 'Show Test Pattern'; e.target.classList.toggle('on', live.testPattern); } }, live.testPattern ? 'Hide Test Pattern' : 'Show Test Pattern'))),
-      h('div', { class: 'hint-text' }, 'Fills every Audience screen with a grid, circle, corner marks and colour bars — for lining up a projector (keystone, focus, edges). The grid squares and circle should look square and round; all four corner marks should be visible.')),
+      h('div', { class: 'hint-text' }, 'Fills every Audience screen with a grid, circle, corner marks and colour bars, for lining up a projector (keystone, focus, edges). The grid squares and circle should look square and round; all four corner marks should be visible.')),
     sec('Logo',
       h('div', { class: 'irow' }, h('label', {}, 'Clear to Logo'), h('div', { class: 'inline' }, h('button', { class: 'small-btn', onclick: () => { close(); logoDialog(); } }, data.settings.logo ? 'Change Logo…' : 'Upload Logo…'),
         h('span', { class: 'hint-text' }, data.settings.logo ? data.settings.logo.name || 'Logo set' : 'No logo yet')))),
@@ -610,16 +629,16 @@ async function bootControl() {
 
   $$('#modes button').forEach(b => (b.onclick = () => setMode(b.dataset.mode)));
   $('#tb-undo').onclick = undo; $('#tb-redo').onclick = redo;
-  $('#tb-kirtan').onclick = openKirtanSearch; $('#tb-youtube').onclick = openYouTube; $('#tb-themes').onclick = () => openThemes();
+  $('#tb-kirtan').onclick = openKirtanSearch; $('#tb-youtube').onclick = openYouTube; $('#tb-themes').onclick = () => openThemes(); $('#tb-templates').onclick = () => openTemplates(ui.mode === 'edit' && !ui.editProp && curPres() ? { after: ui.selSlide } : {});
   $('#tb-project').onclick = projectMenu;
   $('#tb-presenters').onclick = openPresenters;
   $('#res-label').textContent = `${data.settings.output.w} × ${data.settings.output.h}`;
-  if (desktop) lumen.onMenu(cmd => ({ save: saveProgramFile, open: openProgramOrProject, export: exportProjectDialog, backups: openBackups, youtube: openYouTube, kirtan: openKirtanSearch, update: () => checkForUpdate({ manual: true }) })[cmd]?.());
+  if (desktop) lumen.onMenu(cmd => ({ save: saveProgramFile, open: openProgramOrProject, export: exportProjectDialog, backups: openBackups, youtube: openYouTube, kirtan: openKirtanSearch, guide: openGuide, update: () => checkForUpdate({ manual: true }) })[cmd]?.());
   const binJump = tab => () => { ui.binTab = tab; if (ui.mode !== 'show') setMode('show'); else renderBin(); };
   $('#tb-props').onclick = binJump('props'); $('#tb-messages').onclick = binJump('messages');
-  $('#tb-timers').onclick = binJump('timers'); $('#tb-stage').onclick = binJump('stage');
+  $('#tb-timers').onclick = binJump('timers'); $('#tb-stage').onclick = binJump('stage'); $('#tb-commence').onclick = binJump('commence');
   $('#tb-audience').onclick = e => screenMenu('output', e.currentTarget); $('#tb-stagewin').onclick = e => screenMenu('stage', e.currentTarget);
-  $('#tb-settings').onclick = openSettings; $('#tb-help').onclick = openHelp;
+  $('#tb-settings').onclick = openSettings; $('#tb-help').onclick = openHelp; $('#tb-guide').onclick = openGuide;
   $('#lib-add').onclick = newPresentation;
   $('#lib-import').onclick = importMenu;
   wireImportDrops();
@@ -631,6 +650,7 @@ async function bootControl() {
   $('#zoom').oninput = e => { ui.zoom = +e.target.value; $('.slide-grid')?.style.setProperty('--tile', ui.zoom + 'px'); };
   $$('#bin-tabs button').forEach(b => (b.onclick = () => { ui.binTab = b.dataset.tab; renderBin(); }));
   $('#clear-all').onclick = () => clearLayer('all');
+  $('#go-commence').onclick = () => goCommence('commence'); $('#go-concluded').onclick = () => goCommence('concluded');
   $$('.layers button').forEach(b => (b.onclick = () => (b.dataset.layer === 'logo' ? toggleLogo() : clearLayer(b.dataset.layer))));
   $('.layers [data-layer=logo]').oncontextmenu = e => { e.preventDefault(); logoDialog(); };
   $('#go-next').onclick = () => next(); $('#go-prev').onclick = prev;

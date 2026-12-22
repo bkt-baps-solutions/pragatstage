@@ -302,7 +302,7 @@ function armOrSetMedia(id) {
 }
 function toggleOverlay(id, doBroadcast = true) {
   if (live.overlayId === id) live.overlayId = null;
-  else { live.overlayId = id; live.overlayStart = Date.now(); live.overlayTake++; live.logo = false; live.lastTrigger = { kind: 'media', id }; }
+  else { live.overlayId = id; live.overlayStart = Date.now(); live.overlayTake++; live.logo = false; endCommence(); live.lastTrigger = { kind: 'media', id }; }
   if (doBroadcast) broadcast();
 }
 function renderCue() {
@@ -325,7 +325,7 @@ function goLive(presId, seqIdx, { plId = ui.plId, plIdx = ui.plIdx, build = 0 } 
   const seq = seqOf(p);
   if (seqIdx < 0 || seqIdx >= seq.length) return;
   const s = p.slides[seq[seqIdx]];
-  live.presId = presId; live.seq = seqIdx; live.slideId = s.id; live.slideOn = true; live.stamp++; live.logo = false;
+  live.presId = presId; live.seq = seqIdx; live.slideId = s.id; live.slideOn = true; live.stamp++; live.logo = false; endCommence();
   live.build = build === 'end' ? buildSteps(s) : build;
   if (presId === ui.presId) { live.plId = plId; live.plIdx = plIdx; }
   if (s.mediaCue && s.mediaCue !== live.mediaId) setMedia(s.mediaCue, false);
@@ -373,7 +373,7 @@ function prev() {
   if (p.loop) { const l = nextSeqIndex(p, seqOf(p).length, -1); if (l >= 0) goLive(p.id, l, { build: 'end' }); }
 }
 function setMedia(id, doBroadcast = true) {
-  live.mediaId = id; live.mediaStart = Date.now(); live.mediaTake++; live.mediaPaused = false; live.logo = false;
+  live.mediaId = id; live.mediaStart = Date.now(); live.mediaTake++; live.mediaPaused = false; live.logo = false; endCommence();
   live.lastTrigger = { kind: 'media', id };
   if (doBroadcast) broadcast();
 }
@@ -385,7 +385,9 @@ function clearLayer(l) {
   if (l === 'messages') live.message = null;
   if (l === 'audio') { if (live.audioId) stopAudio(); renderTransport(); }
   if (l === 'logo') live.logo = false;
-  if (l === 'all') ['slide', 'media', 'props', 'messages', 'audio', 'logo'].forEach(clearLayer);
+  if (l === 'commence') endCommence();
+  if (l === 'announce') hideAnnounce();
+  if (l === 'all') ['slide', 'media', 'props', 'messages', 'audio', 'logo', 'commence', 'announce'].forEach(clearLayer);
   broadcast();
 }
 // ---------- Audio: in/out points and fades ----------
@@ -486,6 +488,8 @@ function buildPayload() {
     transition: { type: data.settings.transition, dur: data.settings.transDur },
     output: data.settings.output,
     logo: live.logo && data.settings.logo ? data.settings.logo : null,
+    commence: live.commence ? commencePayload() : null,
+    announce: live.announce ? announcePayload() : null,
     test: !!live.testPattern,
     stage: { audience: data.settings.stageAudience !== false, layout: data.settings.stageLayout, timerId: data.settings.stageTimer, msg: live.stageMsgOn ? live.stageMsg : '', next: nextS, nextLabel, curLabel, notes: s?.notes || '', presName: p?.name || '' },
   };
@@ -588,16 +592,15 @@ function openPres(id, plId = null, plIdx = null) {
 // ---------- Sidebar ----------
 function renderSidebar() {
   const lib = $('#lib-list'); lib.innerHTML = '';
-  const f = ui.filter.toLowerCase();
-  const list = Object.values(data.presentations).filter(p => !f || p.name.toLowerCase().includes(f) || p.slides.some(s => slideText(s).toLowerCase().includes(f))).sort((a, b) => a.name.localeCompare(b.name));
+  const list = libList();
   for (const p of list) {
-    const row = h('div', { class: 'row' + (ui.presId === p.id && !ui.plId ? ' active' : ''), draggable: 'true' }, icon('doc'), h('span', { class: 'name' }, p.name), live.presId === p.id ? h('span', { class: 'live-dot' }) : null);
-    row.onclick = () => openPres(p.id);
+    const row = h('div', { class: 'row' + (ui.presId === p.id && !ui.plId ? ' active' : '') + (isSel('lib', p.id) ? ' sel' : ''), 'data-pid': p.id, draggable: 'true' }, icon('doc'), h('span', { class: 'name' }, p.name), live.presId === p.id ? h('span', { class: 'live-dot' }) : null);
+    row.onclick = e => { if (selClick(e, 'lib', p.id, libList().map(x => x.id))) return; openPres(p.id); };
     row.ondragstart = e => e.dataTransfer.setData('text/pres', p.id);
-    row.oncontextmenu = e => { e.preventDefault(); presMenu(e, p); };
+    row.oncontextmenu = e => { e.preventDefault(); const sel = selFor('lib', p.id, Object.values(data.presentations)); sel.length > 1 ? presMultiMenu(e, sel) : presMenu(e, p); };
     lib.append(row);
   }
-  if (!list.length) lib.append(h('div', { class: 'row', style: { color: 'var(--faint)' } }, f ? 'No matches' : 'No presentations'));
+  if (!list.length) lib.append(h('div', { class: 'row', style: { color: 'var(--faint)' } }, ui.filter ? 'No matches' : 'No presentations'));
 
   const pll = $('#pl-list'); pll.innerHTML = '';
   for (const pl of data.playlists) {
@@ -658,18 +661,34 @@ function presMenu(e, p) {
     p.source?.path ? { label: 'Refresh from PowerPoint', onClick: () => refreshFromPowerPoint(p) } : null,
     { label: 'Add to Playlist', sub: data.playlists.length ? data.playlists.map(pl => ({ label: pl.name, onClick: () => { pl.items.push({ id: uid(), type: 'pres', presId: p.id }); commit(); renderSidebar(); } })) : [{ label: 'No playlists', disabled: true }] },
     { label: 'Apply Theme', sub: data.themes.map(t => ({ label: t.name, onClick: () => { applyTheme(p, t); } })) },
-    p.htmlDeck ? { label: 'Reload HTML Slides', onClick: () => importHtmlDeck(p.htmlDeck.src, p).catch(err => toast('Could not reload: ' + err.message + ' — is the file still at ' + p.htmlDeck.src + '?')) } : null,
+    p.htmlDeck ? { label: 'Reload HTML Slides', onClick: () => importHtmlDeck(p.htmlDeck.src, p).catch(err => toast('Could not reload: ' + err.message + '. Is the file still at ' + p.htmlDeck.src + '?')) } : null,
     p.htmlDeck ? { label: 'Reload HTML Slides From…', onClick: async () => { const src = await lumen.pickDeck(); if (src) importHtmlDeck(src, p).catch(err => toast('Could not reload: ' + err.message)); } } : null,
     '-',
-    { label: 'Delete', onClick: () => {
-      delete data.presentations[p.id];
-      // An HTML deck's files go too, unless another presentation (a duplicate) still uses them.
-      if (p.htmlDeck && desktop && !Object.values(data.presentations).some(x => x.htmlDeck?.id === p.htmlDeck.id)) lumen.deleteDeck(p.htmlDeck.id);
-      data.playlists.forEach(pl => (pl.items = pl.items.filter(i => i.presId !== p.id)));
-      if (ui.presId === p.id) ui.presId = null;
-      if (live.presId === p.id) { live.presId = null; live.slideId = null; }
-      commit(); renderAll();
-    } },
+    { label: 'Delete', onClick: () => { deletePres(p); commit(); renderAll(); } },
+  ]);
+}
+// The Library's presentations, in the order shown (search applied).
+function libList() {
+  const f = ui.filter.toLowerCase();
+  return Object.values(data.presentations).filter(p => !f || p.name.toLowerCase().includes(f) || p.slides.some(s => slideText(s).toLowerCase().includes(f))).sort((a, b) => a.name.localeCompare(b.name));
+}
+function deletePres(p) {
+  delete data.presentations[p.id];
+  // An HTML deck's files go too, unless another presentation (a duplicate) still uses them.
+  if (p.htmlDeck && desktop && !Object.values(data.presentations).some(x => x.htmlDeck?.id === p.htmlDeck.id)) lumen.deleteDeck(p.htmlDeck.id);
+  data.playlists.forEach(pl => (pl.items = pl.items.filter(i => i.presId !== p.id)));
+  if (ui.presId === p.id) ui.presId = null;
+  if (live.presId === p.id) { live.presId = null; live.slideId = null; }
+  ui.sel.ids = ui.sel.ids.filter(x => x !== p.id);
+}
+function presMultiMenu(e, list) {
+  showMenu(e.clientX, e.clientY, [
+    { label: `${plural(list.length, 'presentation')} selected`, disabled: true },
+    '-',
+    { label: 'Add to Playlist', sub: data.playlists.length ? data.playlists.map(pl => ({ label: pl.name, onClick: () => { list.forEach(p => pl.items.push({ id: uid(), type: 'pres', presId: p.id })); commit(); renderSidebar(); } })) : [{ label: 'No playlists', disabled: true }] },
+    { label: 'Apply Theme', sub: data.themes.map(t => ({ label: t.name, onClick: () => list.forEach(p => applyTheme(p, t)) })) },
+    '-',
+    { label: `Delete ${plural(list.length, 'Presentation')}`, onClick: () => { list.forEach(deletePres); commit(); renderAll(); toast(`Deleted ${plural(list.length, 'presentation')}`, { action: 'Undo', onClick: undo }); } },
   ]);
 }
 function playlistMenu(e, pl) {
@@ -685,7 +704,7 @@ async function newPresentation() {
   const v = await ask('New Presentation', [
     { key: 'name', label: 'Name', value: 'Untitled' },
     { key: 'theme', label: 'Theme', type: 'select', value: data.settings.defaultTheme, options: data.themes.map(t => ({ value: t.id, label: t.name })) },
-    { key: 'text', label: 'Lyrics / text — blank line = new slide, [Verse 1] = new group', type: 'textarea', rows: 12, placeholder: '[Verse 1]\nFirst line\nSecond line\n\nNext slide…\n\n[Chorus]\n…' },
+    { key: 'text', label: 'Lyrics / text – blank line = new slide, [Verse 1] = new group', type: 'textarea', rows: 12, placeholder: '[Verse 1]\nFirst line\nSecond line\n\nNext slide…\n\n[Chorus]\n…' },
   ], 'Create');
   if (!v) return;
   const p = makePres(v.name || 'Untitled', v.text, themeById(v.theme));
@@ -694,6 +713,7 @@ async function newPresentation() {
 function applyTheme(p, t) {
   p.themeId = t.id;
   for (const s of p.slides) {
+    if (s.tpl) continue; // template slides keep their own design
     s.bg = t.slideBg || null;
     const rest = s.elements.filter(e => !e.fromTheme).map(e => e.type !== 'text' ? e : e.role ? { ...roleEl(e.text, t, e.role), id: e.id } : { ...textElFromTheme(e.text, t), id: e.id });
     s.elements = [...themeExtras(t), ...rest];
@@ -723,7 +743,7 @@ function renderPresBar() {
   if (!rb.hidden) lumen.sourceStat(p.source.path).then(st => {
     if (curPres() !== p) return;
     if (!st) { rb.textContent = '↻ PowerPoint file not found'; return; }
-    if (st.mtime > (p.source.mtime || 0) + 1000) { rb.classList.add('changed'); rb.textContent = '↻ Changed in PowerPoint — Refresh'; }
+    if (st.mtime > (p.source.mtime || 0) + 1000) { rb.classList.add('changed'); rb.textContent = '↻ Changed in PowerPoint – Refresh'; }
   }).catch(() => {});
 }
 
@@ -768,7 +788,9 @@ function renderShow() {
   seqOf(p).forEach((si, i) => grid.append(slideTile(p, si, i)));
   const add = h('div', { class: 'add-tile', title: 'Add slide' }, '+');
   add.onclick = () => { const t = themeById(p.themeId); p.slides.push(newSlide('', t)); commit(); ui.selSlide = p.slides.length - 1; ui.mode = 'edit'; renderAll(); };
-  grid.append(add);
+  const tadd = h('button', { class: 'add-tile tpl-tile', title: 'Add ready-made branded slides' }, h('span', { html: I.templates }), 'Templates');
+  tadd.onclick = () => openTemplates();
+  grid.append(add, tadd);
   grid.addEventListener('click', e => {
     const t = e.target.closest('.tile'); if (!t) return;
     ui.selSlide = +t.dataset.si;
@@ -837,6 +859,7 @@ function slideMenu(e, p, si) {
     { label: 'Edit Slide', onClick: () => { ui.selSlide = si; setMode('edit'); } },
     { label: 'Label…', onClick: async () => { const v = await ask('Slide Label', [{ key: 'l', label: 'Label (shown instead of group name)', value: s.label }]); if (v) { s.label = v.l; commit(); renderCenter(); } } },
     { label: 'Insert New Slide After', onClick: () => { p.slides.splice(si + 1, 0, newSlide('', themeById(p.themeId), s.groupId)); commit(); renderCenter(); } },
+    { label: 'Insert Templates After…', onClick: () => openTemplates({ after: si }) },
     { label: 'Duplicate', onClick: () => duplicateSlide(p, si) },
     { label: s.disabled ? 'Enable Slide' : 'Disable Slide', onClick: () => { s.disabled = !s.disabled; commit(); renderCenter(); } },
     '-',
@@ -873,7 +896,7 @@ function editGroups(p) {
     body.append(h('div', { style: { color: 'var(--faint)' } }, 'Color · Name · Hotkey. Press a group’s hotkey in Show mode to jump to it.'));
   };
   draw();
-  const close = openModal('Groups — ' + p.name, body, [{ label: 'Done', primary: true, onClick: () => { close(); commit(); renderAll(); } }]);
+  const close = openModal('Groups – ' + p.name, body, [{ label: 'Done', primary: true, onClick: () => { close(); commit(); renderAll(); } }]);
 }
 function markLive() {
   $$('.tile').forEach(t => t.classList.toggle('live', ui.presId === live.presId && t.dataset.sid === live.slideId && live.slideOn));
@@ -887,6 +910,8 @@ function renderLiveUI(payload) {
   if (lk !== lastLiveKey) { lastLiveKey = lk; renderSidebar(); renderMediaTransport(); }
   const act = { logo: !!payload.logo, slide: !!payload.slide, media: !!payload.media || !!payload.overlay, props: payload.props.length > 0, messages: !!payload.message, audio: !!live.audioId && !audio.paused };
   $$('.layers button').forEach(b => b.classList.toggle('active', !!act[b.dataset.layer]));
+  const cm = payload.commence?.msg;
+  $('#go-commence')?.classList.toggle('active', cm === 'commence'); $('#go-concluded')?.classList.toggle('active', cm === 'concluded');
   const p = data.presentations[live.presId];
   const s = liveSlide();
   const lbl = $('#live-label'); lbl.innerHTML = '';
@@ -905,8 +930,11 @@ function renderLiveUI(payload) {
 // ---------- Bin ----------
 function renderBin() {
   $$('#bin-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === ui.binTab));
-  const body = $('#bin-body'); clearNode(body);
-  ({ media: binMedia, audio: binAudio, props: binProps, messages: binMessages, timers: binTimers, stage: binStage })[ui.binTab](body);
+  const body = $('#bin-body'); clearNode(body); body.oncontextmenu = null;
+  ({ media: binMedia, audio: binAudio, props: binProps, messages: binMessages, timers: binTimers, stage: binStage, commence: binCommence, announce: binAnnounce })[ui.binTab](body);
+  // The folder row stays pinned just under the button row, whatever height that row ends up.
+  const bar = body.querySelector(':scope > .bin-toolbar');
+  body.style.setProperty('--bin-bar-h', (bar ? bar.offsetHeight : 0) + 'px');
 }
 function pickFiles(accept, cb) {
   const fi = $('#file-input'); fi.accept = accept; fi.value = '';
@@ -955,7 +983,7 @@ async function prepareVideo(m) {
   if (info.alpha) { m.alpha = true; m.overlay = true; }
   if (info.duration) m.dur = info.duration;
   commit(); renderBin();
-  if (info.playable) { if (info.alpha) toast(`${m.name} has transparency — it plays over the background video`); return; }
+  if (info.playable) { if (info.alpha) toast(`${m.name} has transparency, so it plays over the background video`); return; }
   const job = uid();
   converting.set(m.id, 0); convertJobs.set(job, m.id); renderBin();
   const what = info.alpha ? 'transparent video' : (info.codec || 'video').toUpperCase();
@@ -963,7 +991,7 @@ async function prepareVideo(m) {
   try {
     const r = await lumen.convertMedia(m.file, info.alpha, job);
     m.file = r.file; delete m.thumb;
-    toast(info.alpha ? `${m.name} is ready — click it to play it over the background` : `${m.name} is ready`);
+    toast(info.alpha ? `${m.name} is ready. Click it to play it over the background` : `${m.name} is ready`);
   } catch (e) { toast('Could not convert ' + m.name + ': ' + e.message); }
   finally { converting.delete(m.id); convertJobs.delete(job); commit(); renderBin(); broadcast(); }
 }
@@ -989,16 +1017,35 @@ function folderBar(kind, body) {
   const fk = kind === 'audio' ? 'audioFolder' : 'mediaFolder', sk = kind === 'audio' ? 'audioSearch' : 'mediaSearch';
   const folders = binFolders(kind);
   const bar = h('div', { class: 'bin-folders' });
+  // Several folders can be open at once: ⌘/Ctrl-click adds or removes one, Shift-click picks a range.
+  // ui.mediaFolder stays the last one clicked (where imports and pastes go).
+  const mk = fk + 'Multi', multi = ui[mk] || null;
+  const delFolders = vals => { (kind === 'audio' ? data.audio : data.media).forEach(m => vals.includes(m.folder) && delete m.folder); vals.forEach(v => folders.splice(folders.indexOf(v), 1)); if (vals.includes(ui[fk])) ui[fk] = null; ui[mk] = null; commit(); renderBin(); };
   const chip = (val, label, n) => {
-    const b = h('button', { class: 'folder-chip' + ((ui[fk] ?? null) === val ? ' on' : '') }, label, n != null ? h('span', {}, String(n)) : null);
-    b.onclick = () => { ui[fk] = val; renderBin(); };
+    const on = multi ? multi.includes(val) : (ui[fk] ?? null) === val;
+    const b = h('button', { class: 'folder-chip' + (on ? ' on' : '') + (multi && on ? ' multi' : '') }, label, n != null ? h('span', {}, String(n)) : null);
+    b.onclick = e => {
+      if (val && (e.metaKey || e.ctrlKey || e.shiftKey)) {
+        let cur = multi || (ui[fk] ? [ui[fk]] : []);
+        if (e.shiftKey && ui[fk] && folders.includes(ui[fk])) { const a = folders.indexOf(ui[fk]), z = folders.indexOf(val); cur = [...new Set([...cur, ...folders.slice(Math.min(a, z), Math.max(a, z) + 1)])]; }
+        else cur = cur.includes(val) ? cur.filter(x => x !== val) : [...cur, val];
+        ui[mk] = cur.length > 1 ? cur : null;
+        ui[fk] = cur.includes(val) ? val : cur[cur.length - 1] ?? null;
+      } else { ui[mk] = null; ui[fk] = val; }
+      setSel(kind, []); renderBin();
+    };
     if (val) {
-      b.oncontextmenu = e => { e.preventDefault(); showMenu(e.clientX, e.clientY, [
+      b.oncontextmenu = e => { e.preventDefault();
+        if (multi?.includes(val)) return showMenu(e.clientX, e.clientY, [{ label: `${plural(multi.length, 'folder')} selected`, disabled: true }, '-', { label: `Delete ${plural(multi.length, 'Folder')} (keeps their items)`, onClick: () => delFolders([...multi]) }]);
+        showMenu(e.clientX, e.clientY, [
         { label: 'Rename Folder…', onClick: async () => { const v = await ask('Rename Folder', [{ key: 'n', label: 'Name', value: val }]); if (!v?.n || v.n === val) return; (kind === 'audio' ? data.audio : data.media).forEach(m => m.folder === val && (m.folder = v.n)); folders[folders.indexOf(val)] = v.n; if (ui[fk] === val) ui[fk] = v.n; commit(); renderBin(); } },
-        { label: 'Delete Folder (keeps its items)', onClick: () => { (kind === 'audio' ? data.audio : data.media).forEach(m => m.folder === val && delete m.folder); folders.splice(folders.indexOf(val), 1); if (ui[fk] === val) ui[fk] = null; commit(); renderBin(); } },
+        { label: 'Delete Folder (keeps its items)', onClick: () => delFolders([val]) },
       ]); };
+      // Dropping an item that's part of a selection moves the whole selection.
       dropTarget(b, e => { if (e.dataTransfer.files?.length) return importFiles([...e.dataTransfer.files], { folder: val, folderKind: kind });
-        const id = e.dataTransfer.getData('text/media') || e.dataTransfer.getData('text/audio'); const m = [...data.media, ...data.audio].find(x => x.id === id); if (m) { m.folder = val; commit(); renderBin(); } });
+        const id = e.dataTransfer.getData('text/media') || e.dataTransfer.getData('text/audio'); const all = [...data.media, ...data.audio];
+        const ids = ui.sel.ids.includes(id) ? ui.sel.ids : [id];
+        const moved = ids.map(x => all.find(m => m.id === x)).filter(Boolean); if (moved.length) { moved.forEach(m => (m.folder = val)); commit(); renderBin(); if (moved.length > 1) toast(`Moved ${plural(moved.length, 'item')} to ${val}`); } });
     }
     return b;
   };
@@ -1015,13 +1062,170 @@ function folderBar(kind, body) {
 function binItems(kind) {
   const fk = kind === 'audio' ? 'audioFolder' : 'mediaFolder', sk = kind === 'audio' ? 'audioSearch' : 'mediaSearch';
   const f = fold(ui[sk] || '');
-  return (kind === 'audio' ? data.audio : data.media).filter(m => (!ui[fk] || m.folder === ui[fk]) && (!f || fold(m.name).includes(f)));
+  const multi = ui[fk + 'Multi'];
+  return (kind === 'audio' ? data.audio : data.media).filter(m => (multi ? multi.includes(m.folder) : !ui[fk] || m.folder === ui[fk]) && (!f || fold(m.name).includes(f)));
 }
-const moveMenu = (kind, m) => ({ label: 'Move to Folder', sub: [
-  { label: 'No folder', checked: !m.folder, onClick: () => { delete m.folder; commit(); renderBin(); } },
-  ...binFolders(kind).map(f => ({ label: f, checked: m.folder === f, onClick: () => { m.folder = f; commit(); renderBin(); } })),
-  '-', { label: 'New Folder…', onClick: async () => { const v = await ask('New Folder', [{ key: 'n', label: 'Folder name', value: '' }]); if (v?.n) { const fs = binFolders(kind); if (!fs.includes(v.n)) fs.push(v.n); m.folder = v.n; commit(); renderBin(); } } },
-] });
+// Move one item, or several (an array), into a folder.
+const moveMenu = (kind, m) => { const arr = [].concat(m), put = f => { arr.forEach(x => (f ? (x.folder = f) : delete x.folder)); commit(); renderBin(); };
+  return { label: 'Move to Folder', sub: [
+    { label: 'No folder', checked: arr.every(x => !x.folder), onClick: () => put(null) },
+    ...binFolders(kind).map(f => ({ label: f, checked: arr.every(x => x.folder === f), onClick: () => put(f) })),
+    '-', { label: 'New Folder…', onClick: async () => { const v = await ask('New Folder', [{ key: 'n', label: 'Folder name', value: '' }]); if (v?.n) { const fs = binFolders(kind); if (!fs.includes(v.n)) fs.push(v.n); put(v.n); } } },
+  ] }; };
+
+// ---------- Media box size: thumbnail slider and the drag handle on its top edge (both remembered) ----------
+const thumbSize = () => clamp(+localStorage.getItem('ps.thumbSize') || 130, 80, 360);
+function thumbSlider() {
+  const r = h('input', { type: 'range', min: '80', max: '360', step: '10', title: 'Thumbnail size' }); r.value = thumbSize();
+  r.oninput = () => { localStorage.setItem('ps.thumbSize', r.value); $$('#bin-body .media-grid').forEach(g => g.style.setProperty('--thumb', r.value + 'px')); };
+  return h('label', { class: 'bar-field zoom thumb-size', title: 'Thumbnail size' }, icon('media'), r);
+}
+function initBinResize() {
+  const bin = $('#bin'), grip = $('#bin-resize'); if (!bin || !grip) return;
+  const maxH = () => Math.max(160, ($('#center')?.clientHeight || innerHeight) - 160);
+  const set = px => { bin.style.height = clamp(px, 120, maxH()) + 'px'; };
+  const saved = +localStorage.getItem('ps.binHeight'); if (saved) set(saved);
+  grip.addEventListener('pointerdown', e => {
+    e.preventDefault(); grip.setPointerCapture(e.pointerId); grip.classList.add('drag');
+    const y0 = e.clientY, h0 = bin.offsetHeight;
+    const move = ev => set(h0 + (y0 - ev.clientY));
+    const up = () => { grip.classList.remove('drag'); grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); localStorage.setItem('ps.binHeight', bin.offsetHeight); };
+    grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up);
+  });
+  // Double-click the handle: back to the normal size.
+  grip.ondblclick = () => { localStorage.setItem('ps.binHeight', ''); bin.style.height = ''; };
+  addEventListener('resize', () => { if (bin.style.height) set(parseFloat(bin.style.height)); });
+}
+initBinResize();
+
+// ---------- Selecting several items (Media, Audio, Library) ----------
+// A click picks one item (and still plays or opens it, as before). ⌘/Ctrl-click adds or removes one, Shift-click
+// picks a range, ⌘/Ctrl A picks everything shown. Right-clicking a selection acts on all of it.
+ui.sel = { kind: null, ids: [], anchor: null };
+ui.focusArea = null; // 'media' | 'audio' | 'lib' — where the last click was, so ⌘A / ⌘C / ⌘V know what they're for
+let binClip = null;  // { kind, items } — copied Media or Audio items, ready to paste into another folder
+const isSel = (kind, id) => ui.sel.kind === kind && ui.sel.ids.includes(id);
+function setSel(kind, ids, anchor = ids[ids.length - 1] ?? null) { ui.sel = { kind, ids: [...new Set(ids)], anchor }; paintSel(); }
+function paintSel() {
+  $$('#bin-body .media-grid .media-item').forEach(n => n.classList.toggle('sel', isSel('media', n.dataset.id)));
+  $$('#bin-body tr[data-aid]').forEach(n => n.classList.toggle('sel', isSel('audio', n.dataset.aid)));
+  $$('#lib-list .row[data-pid]').forEach(n => n.classList.toggle('sel', isSel('lib', n.dataset.pid)));
+}
+// Handles ⌘/Ctrl- and Shift-clicks. Returns true when the click only changed the selection (so the item isn't played).
+function selClick(e, kind, id, order) {
+  ui.focusArea = kind;
+  const mod = e.metaKey || e.ctrlKey;
+  if (e.shiftKey && ui.sel.kind === kind && order.includes(ui.sel.anchor)) {
+    const a = order.indexOf(ui.sel.anchor), b = order.indexOf(id), range = order.slice(Math.min(a, b), Math.max(a, b) + 1);
+    setSel(kind, mod ? [...ui.sel.ids, ...range] : range, ui.sel.anchor); return true;
+  }
+  if (e.shiftKey) { setSel(kind, [id]); return true; }
+  if (mod) { const ids = ui.sel.kind === kind ? ui.sel.ids : []; setSel(kind, ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id], id); return true; }
+  setSel(kind, [id]); return false;
+}
+// What a right-click acts on: the whole selection when the clicked item is part of it, otherwise just that item.
+function selFor(kind, id, list) {
+  ui.focusArea = kind;
+  if (!isSel(kind, id)) setSel(kind, [id]);
+  return ui.sel.ids.map(x => list.find(m => m.id === x)).filter(Boolean);
+}
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+function copyItems(kind, items) {
+  if (!items.length) return;
+  binClip = { kind, items: items.map(clone) };
+  toast(`Copied ${plural(items.length, 'item')}. Open another folder and paste (${desktop && navigator.platform.startsWith('Mac') ? '⌘' : 'Ctrl '}V)`);
+}
+// Pasting makes new bin entries that use the same files on disk, so nothing takes up extra space.
+async function pasteItems(kind) {
+  if (binClip?.kind !== kind) return toast('Nothing copied yet');
+  const folder = kind === 'audio' ? ui.audioFolder : ui.mediaFolder, list = kind === 'audio' ? data.audio : data.media;
+  const made = [];
+  for (const m of binClip.items) {
+    const c = clone(m); c.id = uid();
+    if (folder) c.folder = folder; else delete c.folder;
+    if (!c.file && !desktop && !['color', 'camera', 'web'].includes(c.type)) { const b = await DB.get(m.id).catch(() => null); if (b) await DB.put(c.id, b); }
+    made.push(c);
+  }
+  list.push(...made); commit(); renderBin(); setSel(kind, made.map(m => m.id));
+  toast(`Pasted ${plural(made.length, 'item')}${folder ? ' into ' + folder : ''}`);
+}
+function deleteMediaItems(items) {
+  const ids = new Set(items.map(m => m.id));
+  data.media = data.media.filter(x => !ids.has(x.id));
+  Object.values(data.presentations).forEach(p => p.slides.forEach(s => ids.has(s.mediaCue) && (s.mediaCue = null)));
+  if (ids.has(live.mediaId)) live.mediaId = null;
+  if (ids.has(live.overlayId)) live.overlayId = null;
+  // Files on disk stay until “Clean Up Media”, so ⌘Z brings the items back.
+  for (const m of items) if (!m.file && !['color', 'camera', 'web'].includes(m.type)) DB.del(m.id);
+  ui.sel.ids = ui.sel.ids.filter(x => !ids.has(x));
+  commit(); renderAll();
+  if (items.length > 1) toast(`Deleted ${plural(items.length, 'item')}`, { action: 'Undo', onClick: undo });
+}
+function deleteAudioItems(items) {
+  const ids = new Set(items.map(a => a.id));
+  if (ids.has(live.audioId)) clearLayer('audio');
+  data.audio = data.audio.filter(a => !ids.has(a.id));
+  for (const a of items) if (!a.file) DB.del(a.id);
+  ui.sel.ids = ui.sel.ids.filter(x => !ids.has(x));
+  commit(); renderBin();
+  if (items.length > 1) toast(`Deleted ${plural(items.length, 'item')}`, { action: 'Undo', onClick: undo });
+}
+const FIT_OPTIONS = [['', 'Default (fill if it’s the screen’s shape, otherwise show it all)'], ['cover', 'Fill (crop)'], ['contain', 'Fit (letterbox)'], ['fill', 'Stretch']];
+const pasteMenuItem = kind => ({ label: binClip?.kind === kind ? `Paste ${plural(binClip.items.length, 'item')}` : 'Paste', disabled: binClip?.kind !== kind, onClick: () => pasteItems(kind) });
+function mediaMultiMenu(e, items) {
+  const vids = items.filter(m => m.type === 'video'), fittable = items.filter(m => m.type !== 'color' && m.type !== 'web');
+  const every = (arr, f) => arr.length > 0 && arr.every(f);
+  const apply = (arr, f) => { arr.forEach(f); commit(); renderBin(); broadcast(); };
+  showMenu(e.clientX, e.clientY, [
+    { label: `${plural(items.length, 'item')} selected`, disabled: true },
+    '-',
+    fittable.length ? { label: 'Fit', sub: FIT_OPTIONS.map(([v, l]) => ({ label: l, checked: every(fittable, m => (m.fit || '') === v), onClick: () => apply(fittable, m => { m.fit = v; }) })) } : null,
+    vids.length ? { label: 'Mute Sound', checked: every(vids, m => m.mute), onClick: () => { const on = !every(vids, m => m.mute); apply(vids, m => { m.mute = on; }); toast(on ? `${plural(vids.length, 'video')} will play with no sound` : `${plural(vids.length, 'video')} play with sound again`); } } : null,
+    vids.length ? { label: 'Loop', checked: every(vids, m => m.loop !== false), onClick: () => { const on = !every(vids, m => m.loop !== false); apply(vids, m => { m.loop = on; }); } } : null,
+    moveMenu('media', items),
+    { label: 'Add to Playlist', sub: data.playlists.length ? data.playlists.map(pl => ({ label: pl.name, onClick: () => { items.forEach(m => pl.items.push({ id: uid(), type: 'media', mediaId: m.id })); commit(); renderSidebar(); } })) : [{ label: 'No playlists', disabled: true }] },
+    '-',
+    { label: 'Copy', onClick: () => copyItems('media', items) },
+    pasteMenuItem('media'),
+    '-',
+    { label: `Delete ${plural(items.length, 'Item')}`, onClick: () => deleteMediaItems(items) },
+  ]);
+}
+function audioMultiMenu(e, items) {
+  const every = f => items.every(f);
+  showMenu(e.clientX, e.clientY, [
+    { label: `${plural(items.length, 'track')} selected`, disabled: true },
+    '-',
+    { label: 'Loop', checked: every(a => a.loop), onClick: () => { const on = !every(a => a.loop); items.forEach(a => { a.loop = on; }); commit(); renderBin(); renderTransport(); } },
+    moveMenu('audio', items),
+    '-',
+    { label: 'Copy', onClick: () => copyItems('audio', items) },
+    pasteMenuItem('audio'),
+    '-',
+    { label: `Delete ${plural(items.length, 'Track')}`, onClick: () => deleteAudioItems(items) },
+  ]);
+}
+// Right-click on an empty part of the Media or Audio bin: paste.
+function binBlankMenu(e, kind) {
+  if (e.target.closest('.media-item, tr[data-aid], .bin-toolbar, .bin-folders')) return;
+  e.preventDefault(); ui.focusArea = kind; setSel(kind, []);
+  showMenu(e.clientX, e.clientY, [pasteMenuItem(kind), { label: 'Select All', onClick: () => { const ids = binItems(kind).map(m => m.id); setSel(kind, ids, ids[0]); } }]);
+}
+// ⌘/Ctrl A, C and V for the Media bin, Audio bin and Library (whichever was clicked last). Esc clears the selection.
+function selectionKey(e, mod) {
+  const kind = ui.focusArea; if (!kind) return false;
+  if (kind !== 'lib' && ui.binTab !== kind) return false;
+  const k = e.key.toLowerCase();
+  if (mod && k === 'a') { e.preventDefault(); const ids = kind === 'lib' ? libList().map(p => p.id) : binItems(kind).map(m => m.id); setSel(kind, ids, ids[0]); return true; }
+  if (kind === 'lib') return false;
+  if (mod && k === 'c' && ui.sel.kind === kind && ui.sel.ids.length) { e.preventDefault(); copyItems(kind, ui.sel.ids.map(id => (kind === 'audio' ? data.audio : data.media).find(m => m.id === id)).filter(Boolean)); return true; }
+  if (mod && k === 'v' && binClip?.kind === kind) { e.preventDefault(); pasteItems(kind); return true; }
+  return false;
+}
+document.addEventListener('mousedown', e => {
+  if (e.target.closest('.ctx, .modal-back')) return;
+  ui.focusArea = e.target.closest('#bin-body') && (ui.binTab === 'media' || ui.binTab === 'audio') ? ui.binTab : e.target.closest('#lib-list') ? 'lib' : null;
+}, true);
 
 // A still frame for each video (taken once, at its in point or a second in), plus its length.
 const thumbQueue = new Set();
@@ -1090,7 +1294,8 @@ function binMedia(body) {
       const v = await ask('New Color / Gradient', [{ key: 'n', label: 'Name', value: 'Solid' }, { key: 'c', label: 'Color', type: 'color', value: '#1d3557' }, { key: 'css', label: 'Or CSS background (gradient)', placeholder: 'linear-gradient(135deg,#000,#333)' }]);
       if (v) { data.media.push({ id: uid(), name: v.n || 'Color', type: 'color', css: v.css.trim() || v.c, folder: ui.mediaFolder || undefined }); commit(); renderBin(); }
     } }, '+ Color'),
-    missingMedia.size ? h('button', { class: 'small-btn danger', onclick: relinkDialog }, `Relink ${missingMedia.size} Missing…`) : null),
+    missingMedia.size ? h('button', { class: 'small-btn danger', onclick: relinkDialog }, `Relink ${missingMedia.size} Missing…`) : null,
+    h('span', { class: 'spacer' }), thumbSlider()),
     folderBar('media', body));
   const grid = h('div', { class: 'media-grid' });
   const items = binItems('media');
@@ -1104,13 +1309,13 @@ function binMedia(body) {
     const liveThumb = ui.mode === 'show' && (m.type === 'camera' || (m.type === 'web' && isNinjaURL(m.url)));
     const visual = m.type === 'video' && m.thumb ? h('div', { class: 'media-fill' }, h('img', { src: m.thumb, alt: '' })) : mediaNode(m, { play: liveThumb, muted: true });
     const th = h('div', { class: 'mthumb' + (liveThumb ? ' live-thumb' : '') + (miss ? ' missing' : '') + (m.overlay ? ' alpha-thumb' : '') }, visual, h('span', { class: 'kind' + (m.type === 'camera' || m.type === 'web' ? ' live-src' : '') + (miss ? ' miss' : '') + (m.overlay ? ' alpha' : '') + (conv != null ? ' conv' : '') }, kind));
-    const it = h('div', { class: 'media-item', 'data-id': m.id, draggable: 'true' }, th, h('div', { class: 'mname' }, m.name), m.cueTo ? cueTag(m.cueTo, 24) : null);
+    const it = h('div', { class: 'media-item' + (isSel('media', m.id) ? ' sel' : ''), 'data-id': m.id, draggable: 'true' }, th, h('div', { class: 'mname' }, m.name), m.cueTo ? cueTag(m.cueTo, 24) : null);
     if (m.type === 'video' && !m.thumb && !miss && conv == null) makeVideoThumb(m);
     if (m.type === 'video' && m.loop !== false && !m.cueTo) th.append(h('span', { class: 'loop-tag', title: 'This video loops (right-click › Loop to turn it off)' }, '⟳ Loop'));
     if (m.type === 'video' && !miss && conv == null) hoverScrub(th, () => mediaSrc(m), { range: d => { const [a, b] = trimOf(m); return [a || 0, b ?? d]; }, fit: m.fit === 'contain' ? 'contain' : 'cover' });
-    it.onclick = () => (conv != null ? toast('Still converting ' + m.name + '…') : miss ? relinkDialog() : armOrSetMedia(m.id));
+    it.onclick = e => { if (selClick(e, 'media', m.id, binItems('media').map(x => x.id))) return; conv != null ? toast('Still converting ' + m.name + '…') : miss ? relinkDialog() : armOrSetMedia(m.id); };
     it.ondragstart = e => e.dataTransfer.setData('text/media', m.id);
-    it.oncontextmenu = e => { e.preventDefault(); showMenu(e.clientX, e.clientY, [
+    it.oncontextmenu = e => { e.preventDefault(); const sel = selFor('media', m.id, data.media); if (sel.length > 1) return mediaMultiMenu(e, sel); showMenu(e.clientX, e.clientY, [
       { label: 'Rename…', onClick: async () => { const v = await ask('Rename', [{ key: 'n', label: 'Name', value: m.name }]); if (v?.n) { m.name = v.n; commit(); renderBin(); } } },
       !miss ? cueMenuItem(m, m.name) : null,
       moveMenu('media', m),
@@ -1120,25 +1325,25 @@ function binMedia(body) {
       m.type === 'web' ? { label: 'Edit URL…', onClick: () => addWebSource(m) } : null,
       m.type === 'video' ? speedMenu(m) : null,
       m.type === 'video' ? { label: 'Mute Sound', checked: !!m.mute, onClick: () => { m.mute = !m.mute; commit(); renderBin(); broadcast(); toast(m.mute ? `“${m.name}” will play with no sound` : `“${m.name}” plays with sound again`); } } : null,
-      m.type === 'video' ? { label: m.cueTo ? 'Loop (off — plays once for its Cue To)' : 'Loop', checked: m.loop !== false && !m.cueTo, onClick: () => { m.loop = m.loop === false; commit(); broadcast(); } } : null,
-      m.type !== 'color' && m.type !== 'web' ? { label: 'Fit', sub: [['', 'Default (fill if it’s the screen’s shape, otherwise show it all)'], ['cover', 'Fill (crop)'], ['contain', 'Fit (letterbox)'], ['fill', 'Stretch']].filter(([v]) => m.type === 'camera' ? v : true).map(([v, l]) => ({ label: l, checked: (m.fit || '') === v, onClick: () => { m.fit = v; commit(); renderBin(); broadcast(); } })) } : null,
+      m.type === 'video' ? { label: m.cueTo ? 'Loop (off, plays once for its Cue To)' : 'Loop', checked: m.loop !== false && !m.cueTo, onClick: () => { m.loop = m.loop === false; commit(); broadcast(); } } : null,
+      m.type !== 'color' && m.type !== 'web' ? { label: 'Fit', sub: FIT_OPTIONS.filter(([v]) => m.type === 'camera' ? v : true).map(([v, l]) => ({ label: l, checked: (m.fit || '') === v, onClick: () => { m.fit = v; commit(); renderBin(); broadcast(); } })) } : null,
       m.type === 'color' ? { label: 'Animate', checked: !!m.animate, onClick: () => { m.animate = !m.animate; commit(); renderBin(); broadcast(); } } : null,
       miss ? { label: 'Relink…', onClick: relinkDialog } : null,
       { label: 'Add to Playlist', sub: data.playlists.map(pl => ({ label: pl.name, onClick: () => { pl.items.push({ id: uid(), type: 'media', mediaId: m.id }); commit(); renderSidebar(); } })) },
       '-',
-      { label: 'Delete', onClick: () => {
-        data.media = data.media.filter(x => x !== m);
-        Object.values(data.presentations).forEach(p => p.slides.forEach(s => s.mediaCue === m.id && (s.mediaCue = null)));
-        if (live.mediaId === m.id) live.mediaId = null;
-        if (live.overlayId === m.id) live.overlayId = null;
-        if (!m.file && m.type !== 'color' && m.type !== 'camera' && m.type !== 'web') DB.del(m.id);
-        commit(); renderAll();
-      } },
+      { label: 'Copy', onClick: () => copyItems('media', [m]) },
+      pasteMenuItem('media'),
+      '-',
+      { label: 'Delete', onClick: () => deleteMediaItems([m]) },
     ]); };
     grid.append(it);
   }
+  // Thumbnail size (the slider in the toolbar); a click on empty space clears the selection.
+  grid.style.setProperty('--thumb', thumbSize() + 'px');
+  grid.addEventListener('click', e => { if (!e.target.closest('.media-item')) setSel('media', []); });
+  body.oncontextmenu = e => binBlankMenu(e, 'media');
   body.append(grid);
-  if (!items.length) body.append(h('div', { class: 'empty', style: { position: 'static', padding: '30px' } }, data.media.length ? 'Nothing matches.' : 'No media yet — import, drop files here, or download from YouTube.'));
+  if (!items.length) body.append(h('div', { class: 'empty', style: { position: 'static', padding: '30px' } }, data.media.length ? 'Nothing matches.' : 'No media yet. Import, drop files here, or download from YouTube.'));
   markBinLive();
 }
 
@@ -1166,7 +1371,7 @@ function trimDialog(m) {
     h('div', { class: 'irow' }, h('label', {}, 'Out (s)'), outI),
     isAudio ? h('div', { class: 'irow' }, h('label', {}, 'Fades (s)'), h('div', { class: 'inline' }, h('span', { class: 'hint-text' }, 'In'), fi, h('span', { class: 'hint-text' }, 'Out'), fo)) : null,
     h('div', { class: 'hint-text' }, isAudio ? 'The track plays from In to Out, fading in and out. Leave fades blank to use the Audio bin’s defaults.' : 'The video plays (and loops) between In and Out.'));
-  const close = openModal('Trim — ' + m.name, body, [
+  const close = openModal('Trim – ' + m.name, body, [
     { label: 'Clear Points', onClick: () => { inI.value = '0'; outI.value = ''; } },
     { label: 'Cancel', onClick: () => { el.pause(); close(); } },
     { label: 'Save', primary: true, onClick: () => {
@@ -1204,25 +1409,31 @@ function binAudio(body) {
   const items = binItems('audio');
   items.forEach((a, i) => {
     const miss = missingMedia.has(a.id), [inPt, outPt] = trimOf(a);
-    const tr = h('tr', { class: 'clickable' + (miss ? ' missing' : ''), 'data-aid': a.id, draggable: 'true' }, h('td', {}, String(i + 1)),
+    const tr = h('tr', { class: 'clickable' + (miss ? ' missing' : '') + (isSel('audio', a.id) ? ' sel' : ''), 'data-aid': a.id, draggable: 'true' }, h('td', {}, String(i + 1)),
       h('td', {}, a.name, miss ? h('span', { class: 'ks-tag miss' }, 'Missing') : null, inPt || outPt ? h('span', { class: 'ks-tag' }, 'Trimmed') : null, a.loop ? h('span', { class: 'ks-tag' }, 'Loop') : null, a.cueTo ? cueTag(a.cueTo, 30) : null),
       h('td', { class: 'hint-text' }, a.dur ? fmtClock((outPt ?? a.dur) - inPt) : ''), h('td', { class: 'hint-text' }, a.folder || ''),
-      h('td', {}, h('button', { class: 'icon-btn', html: I.trash, title: 'Delete', onclick: e => { e.stopPropagation(); if (live.audioId === a.id) clearLayer('audio'); data.audio.splice(data.audio.indexOf(a), 1); if (!a.file) DB.del(a.id); commit(); renderBin(); } })));
-    tr.onclick = () => (miss ? relinkDialog() : playAudio(a.id));
+      h('td', {}, h('button', { class: 'icon-btn', html: I.trash, title: 'Delete', onclick: e => { e.stopPropagation(); deleteAudioItems([a]); } })));
+    tr.onclick = e => { if (selClick(e, 'audio', a.id, binItems('audio').map(x => x.id))) return; miss ? relinkDialog() : playAudio(a.id); };
     tr.ondragstart = e => e.dataTransfer.setData('text/audio', a.id);
-    tr.oncontextmenu = e => { e.preventDefault(); showMenu(e.clientX, e.clientY, [
+    tr.oncontextmenu = e => { e.preventDefault(); const sel = selFor('audio', a.id, data.audio); if (sel.length > 1) return audioMultiMenu(e, sel); showMenu(e.clientX, e.clientY, [
       { label: 'Rename…', onClick: async () => { const v = await ask('Rename', [{ key: 'n', label: 'Name', value: a.name }]); if (v?.n) { a.name = v.n; commit(); renderBin(); } } },
       { label: 'Loop', checked: !!a.loop, onClick: () => { a.loop = !a.loop; commit(); renderBin(); if (live.audioId === a.id) renderTransport(); } },
       cueMenuItem(a, a.name),
       moveMenu('audio', a),
       { label: 'Trim & Fades…', onClick: () => trimDialog(a) },
       miss ? { label: 'Relink…', onClick: relinkDialog } : null,
+      '-',
+      { label: 'Copy', onClick: () => copyItems('audio', [a]) },
+      pasteMenuItem('audio'),
+      { label: 'Delete', onClick: () => deleteAudioItems([a]) },
     ]); };
     if (!a.dur && !miss) mediaSrc(a).then(u => { if (!u) return; const t = new Audio(); t.preload = 'metadata'; t.src = u; t.onloadedmetadata = () => { a.dur = t.duration; save(); const c = tr.children[2]; if (c) c.textContent = fmtClock((trimOf(a)[1] ?? a.dur) - trimOf(a)[0]); }; });
     tb.append(tr);
   });
+  tb.addEventListener('click', e => { if (!e.target.closest('tr[data-aid]')) setSel('audio', []); });
+  body.oncontextmenu = e => binBlankMenu(e, 'audio');
   body.append(tb);
-  if (!items.length) body.append(h('div', { class: 'empty', style: { position: 'static', padding: '30px' } }, data.audio.length ? 'Nothing matches.' : 'No audio yet — import, drop audio files here, or download from YouTube.'));
+  if (!items.length) body.append(h('div', { class: 'empty', style: { position: 'static', padding: '30px' } }, data.audio.length ? 'Nothing matches.' : 'No audio yet. Import, drop audio files here, or download from YouTube.'));
   markBinLive();
 }
 function toggleProp(id) {
@@ -1346,7 +1557,7 @@ function binProps(body) {
   markBinLive();
 }
 async function newProp() {
-  const v = await ask('New Prop', [{ key: 'n', label: 'Name', value: 'Prop' }, { key: 't', label: 'Text', value: 'Your text' }, { key: 's', label: 'Style', type: 'select', value: 'l3', options: [{ value: 'l3', label: 'Animated lower third — name & title' }, { value: 'lower', label: 'Lower third (box)' }, { value: 'bug', label: 'Corner bug' }, { value: 'banner', label: 'Top banner' }] }]);
+  const v = await ask('New Prop', [{ key: 'n', label: 'Name', value: 'Prop' }, { key: 't', label: 'Text', value: 'Your text' }, { key: 's', label: 'Style', type: 'select', value: 'l3', options: [{ value: 'l3', label: 'Animated lower third – name & title' }, { value: 'lower', label: 'Lower third (box)' }, { value: 'bug', label: 'Corner bug' }, { value: 'banner', label: 'Top banner' }] }]);
   if (!v) return;
   if (v.s === 'l3') {
     const pr = { id: uid(), name: v.n || 'Lower Third', kind: 'l3', l3: { name: v.t || 'Speaker Name', title: 'Title', hold: 4, w: 820, accent: '#ffffff' }, elements: [] };
@@ -1400,7 +1611,7 @@ function binTimers(body) {
     let setting;
     if (t.type === 'countdown') { setting = h('input', { type: 'text', title: 'MM:SS or H:MM:SS' }); setting.value = fmtDur(t.duration); setting.onchange = () => { const parts = setting.value.split(':').map(Number).reverse(); t.duration = (parts[0] || 0) + (parts[1] || 0) * 60 + (parts[2] || 0) * 3600; commit(); broadcast(); }; }
     else if (t.type === 'totime') { setting = h('input', { type: 'time' }); setting.value = t.target; setting.onchange = () => { t.target = setting.value; commit(); broadcast(); }; }
-    else setting = h('span', { style: { color: 'var(--faint)' } }, '—');
+    else setting = h('span', { style: { color: 'var(--faint)' } }, 'None');
     tb.append(h('tr', {}, h('td', {}, String(i + 1)), h('td', {}, n), h('td', {}, ty), h('td', { style: { width: '110px' } }, setting),
       h('td', {}, h('span', { class: 'tval', 'data-timer': t.id }, fmtDur(timerValue(t)))),
       h('td', {}, h('span', { class: 'inline', style: { display: 'flex', gap: '4px' } },
@@ -1484,10 +1695,10 @@ async function screenMenu(kind, btn) {
   const here = screens.find(s => s.control), others = screens.filter(s => !s.control);
   const toggle = (id, isOn) => (isOn ? lumen.closeWindow(kind, id) : lumen.openWindow(kind, id));
   const items = [
-    ...others.map((s, i) => { const isOn = on.includes(s.id); return { label: `${s.label || 'Screen ' + (i + 2)} — ${s.width} × ${s.height} · full screen`, checked: isOn, onClick: () => toggle(s.id, isOn) }; }),
-    others.length ? null : { label: 'No other screen — plug in the projector or TV', disabled: true },
+    ...others.map((s, i) => { const isOn = on.includes(s.id); return { label: `${s.label || 'Screen ' + (i + 2)} – ${s.width} × ${s.height} · full screen`, checked: isOn, onClick: () => toggle(s.id, isOn) }; }),
+    others.length ? null : { label: 'No other screen. Plug in the projector or TV', disabled: true },
     '-',
-    here ? (() => { const isOn = on.includes(here.id) || on.includes(null); return { label: 'This screen — in a window', checked: isOn, onClick: () => toggle(on.includes(null) ? null : here.id, isOn) }; })() : null,
+    here ? (() => { const isOn = on.includes(here.id) || on.includes(null); return { label: 'This screen – in a window', checked: isOn, onClick: () => toggle(on.includes(null) ? null : here.id, isOn) }; })() : null,
     on.length ? '-' : null,
     on.length ? { label: on.length > 1 ? `Close All ${what} Screens` : `Close ${what}`, onClick: () => lumen.closeWindow(kind) } : null,
   ];
@@ -1497,7 +1708,7 @@ async function screenMenu(kind, btn) {
 function openWin(kind) {
   if (desktop) return lumen.openWindow(kind === 'stage' ? 'stage' : 'output', null);
   const w = window.open(location.pathname + '?view=' + (kind === 'stage' ? 'stage' : 'output'), 'wp-' + kind, 'width=960,height=560');
-  if (!w) toast('Pop-up blocked — allow pop-ups for this page');
+  if (!w) toast('Pop-up blocked. Allow pop-ups for this page');
 }
 bc.onmessage = e => {
   if (e.data?.type === 'hello') { bcPending = false; broadcast(); }
@@ -1526,6 +1737,7 @@ function handleKey(e) {
   const fk = { F1: 'all', F2: 'slide', F3: 'media', F4: 'props', F5: 'messages', F6: 'audio' }[e.key];
   if (fk) { e.preventDefault(); clearLayer(fk); return; }
   if (inField(e)) return;
+  if (ui.mode === 'show' && selectionKey(e, mod)) return;
   if (!mod && (e.key === '[' || e.key === ']' || e.key === '\\')) { e.preventDefault(); nudgeLiveRate(e.key === '[' ? -0.25 : e.key === ']' ? 0.25 : 0); return; }
   if (ui.mode === 'edit') return editorKey(e);
   if (ui.mode !== 'show') return;

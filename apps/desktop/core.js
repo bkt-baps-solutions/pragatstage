@@ -31,12 +31,14 @@ const I = {
   show: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M8 21h8M12 17v4"/></svg>',
   edit: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>',
   reflow: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h10M4 18h12"/></svg>',
+  templates: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 10h8M10 14h4"/></svg>',
   themes: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="9" cy="10" r="1.2"/><circle cx="14" cy="9" r="1.2"/><circle cx="15.5" cy="13.5" r="1.2"/></svg>',
   audience: '<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="1.5"/><path d="M7 21h10"/></svg>',
   stage: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M6 8h7M6 11h5M3 20h18"/></svg>',
   settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>',
   undo: '<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
   redo: '<svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>',
+  guide: '<svg viewBox="0 0 24 24"><path d="M12 7c-2-1.6-4.700-2-8-2v13c3.300 0 6 .4 8 2 2-1.600 4.700-2 8-2V5c-3.300 0-6 .4-8 2zM12 7v13"/></svg>',
   help: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>',
   video: '<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10 6-3.5v11l-6-3.5z"/></svg>',
   media: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>',
@@ -45,6 +47,8 @@ const I = {
   props: '<svg viewBox="0 0 24 24"><rect x="3" y="14" width="18" height="5" rx="1"/><rect x="15" y="4" width="6" height="5" rx="1"/></svg>',
   messages: '<svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4V5z"/></svg>',
   timer: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
+  announce: '<svg viewBox="0 0 24 24"><path d="M3 10v4h3l7 4V6L6 10H3zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>',
+  commence: '<svg viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 4.5 8 5 8 9s-8 4.5-8 9M16 3c0 4.5-8 5-8 9s8 4.5 8 9"/></svg>',
   play: '<svg viewBox="0 0 24 24" class="fill"><path d="M7 4l13 8-13 8z"/></svg>',
   pause: '<svg viewBox="0 0 24 24" class="fill"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
   stop: '<svg viewBox="0 0 24 24" class="fill"><rect x="6" y="6" width="12" height="12"/></svg>',
@@ -211,7 +215,7 @@ addEventListener('storage', e => { if (e.key === FONT_KEY) loadWebFonts(); });
 document.fonts?.addEventListener('loadingdone', () => $$('.el-text').forEach(d => d._fit && queueFit(d, ...d._fit)));
 function styleText(t, el) {
   Object.assign(t.style, {
-    fontFamily: `"${el.font}", ${FONT_ALIAS[el.font] ? `"${FONT_ALIAS[el.font]}", ` : ''}"Helvetica Neue", Arial, sans-serif`,
+    fontFamily: `"${el.font}", ${el.font2 ? `"${el.font2}", ` : ''}${FONT_ALIAS[el.font] ? `"${FONT_ALIAS[el.font]}", ` : ''}"Helvetica Neue", Arial, sans-serif`,
     fontSize: el.size + 'px', color: el.color,
     fontWeight: String(el.weight || (el.bold ? 700 : 400)), fontStyle: el.italic ? 'italic' : 'normal',
     textDecoration: el.underline ? 'underline' : 'none', textAlign: el.align,
@@ -360,7 +364,7 @@ function svgShape(el) {
 }
 
 function elNode(el, opts = {}) {
-  const d = h('div', { class: 'el el-' + el.type, 'data-id': el.id, 'data-mk': el.morphKey || null, 'data-media': el.type === 'image' ? el.mediaId : null });
+  const d = h('div', { class: 'el el-' + el.type, 'data-id': el.id, 'data-mk': el.morphKey || null, 'data-media': el.type === 'image' ? el.mediaId || el.asset : null });
   const tf = [el.rot ? `rotate(${el.rot}deg)` : '', el.flipH || el.flipV ? `scale(${el.flipH ? -1 : 1}, ${el.flipV ? -1 : 1})` : ''].filter(Boolean).join(' ');
   Object.assign(d.style, { left: el.x + 'px', top: el.y + 'px', width: el.w + 'px', height: el.h + 'px', opacity: el.opacity ?? 1, transform: tf });
   if (el.dropShadow) d.style.filter = el.dropShadow;
@@ -407,10 +411,27 @@ function elNode(el, opts = {}) {
   } else if (el.type === 'image') {
     const img = h('img', { style: { objectFit: el.fit || 'contain' } });
     if (el.radius || el.ellipse) { img.style.borderRadius = el.ellipse ? '50%' : el.radius + 'px'; }
-    if (el.mediaId) setImgSrc(img, el.mediaId);
+    if (el.pos) img.style.objectPosition = el.pos;
+    if (el.pan) { d.style.overflow = 'hidden'; panPhoto(img, el); }
+    // A photo that melts into the backdrop on its left: fade = where that starts and finishes, from the photo's left edge.
+    if (el.fade) { const [a, z] = el.fade, k = z - a; d.style.webkitMaskImage = `linear-gradient(90deg, transparent ${a}px, rgba(0,0,0,.18) ${a + k * 0.3}px, rgba(0,0,0,.78) ${a + k * 0.7}px, #000 ${z}px)`; }
+    if (el.mediaId) setImgSrc(img, el.mediaId); else if (el.asset) img.src = tplAsset(el.asset);
     d.append(img);
   }
   return d;
+}
+// Your own photo fills its space, and x and y (0 to 100) choose which part shows. A tall photo has nothing to spare at the
+// sides and a wide one nothing above or below, so the photo grows a little as it's moved: both directions always work.
+const photoShapes = new Map(); // width ÷ height of each photo, so it's placed at once the next time it's drawn
+function panPhoto(img, el) {
+  const { x, y } = el.pan, put = r => {
+    const need = (v, rest) => 0.3 * Math.abs(v - rest) / Math.max(rest, 100 - rest);
+    const cw = Math.max(el.w, el.h * r), ch = cw / r, z = Math.max(1, el.w * (1 + need(x, 50)) / cw, el.h * (1 + need(y, 35)) / ch), w = cw * z, hh = ch * z;
+    Object.assign(img.style, { position: 'absolute', objectFit: 'fill', maxWidth: 'none', width: w + 'px', height: hh + 'px', left: (el.w - w) * x / 100 + 'px', top: (el.h - hh) * y / 100 + 'px' });
+  };
+  const known = photoShapes.get(el.mediaId); if (known) return put(known);
+  img.style.visibility = 'hidden';
+  img.addEventListener('load', () => { const r = img.naturalWidth / img.naturalHeight; if (r) { photoShapes.set(el.mediaId, r); put(r); } img.style.visibility = ''; }, { once: true });
 }
 function renderElements(container, elements, opts) { for (const el of elements || []) container.append(elNode(el, opts)); }
 
@@ -600,7 +621,7 @@ function mediaNode(m, opts = {}) {
     d.append(v);
     let gone = false;
     LiveInputs.acquire(m).then(s => { if (!gone) { v.srcObject = s; v.play().catch(() => {}); } })
-      .catch(err => d.append(h('div', { class: 'input-err' }, 'Camera unavailable — ' + (err.name === 'NotAllowedError' ? 'allow camera access for this page' : err.name === 'OverconstrainedError' || err.name === 'NotFoundError' ? 'is it plugged in?' : err.message))));
+      .catch(err => d.append(h('div', { class: 'input-err' }, 'Camera unavailable: ' + (err.name === 'NotAllowedError' ? 'allow camera access for this page' : err.name === 'OverconstrainedError' || err.name === 'NotFoundError' ? 'is it plugged in?' : err.message))));
     d._dispose = () => { gone = true; v.srcObject = null; LiveInputs.release(m); };
   } else if (m.type === 'web') {
     if (!play) { d.append(inputPlaceholder(m)); return d; }
@@ -618,6 +639,99 @@ function logoNode(L) {
     : { width: clamp(+L.scale || 40, 5, 100) + '%', maxHeight: '100%' } });
   mediaSrc(L).then(u => u && (img.src = u));
   d.append(img);
+  return d;
+}
+// Commencing / Concluded screen: the chosen centre's wordmark with one line of text under it, on one of four
+// backgrounds. Navy and black use the white wordmark.
+const COMMENCE_BG = { white: '#f9f8f6', cream: '#f9dfc8', navy: '#1f2e51', black: '#151514' };
+const COMMENCE_TEXT = { commence: 'The Sabha will Commence Soon', concluded: 'The Sabha has Concluded' };
+const commenceDark = bg => bg === 'navy' || bg === 'black';
+// The moving background: the colour darkens a little towards the edges, and one wide, soft glow drifts across on a 45°
+// diagonal, once every 18 s. It starts and ends fully off screen, so the loop has no visible jump, and only transform is
+// animated, so it stays smooth on the output.
+// The glow is a single tint that fades to nothing along a smooth curve in every direction: straight gradient stops, or a
+// second colour along its edge, show up as hard bands moving across. The tint differs from the background in colour and
+// not only in brightness, so it still shows on monitors that flatten near-white or crush dark greys (common over HDMI).
+const GLOW_FADE = Array.from({ length: 17 }, (_, i) => [(1 + Math.cos(Math.PI * i / 16)) / 2, i / 16 * 100]);
+const softGlow = (rgb, strength) => `radial-gradient(closest-side, ${GLOW_FADE.map(([a, at]) => `rgba(${rgb},${(a * strength).toFixed(4)}) ${at}%`).join(', ')})`;
+const COMMENCE_GLOW = {
+  white: { glow: ['248,206,146', .42], deep: '#f0e9dc' },
+  cream: { glow: ['255,247,232', .85], deep: '#f2cfae' },
+  navy: { glow: ['104,124,186', .4], deep: '#162240' },
+  black: { glow: ['122,104,74', .38], deep: '#0b0b0a' },
+};
+function commenceBg(bg) {
+  const base = COMMENCE_BG[bg] || COMMENCE_BG.white, g = COMMENCE_GLOW[bg] || COMMENCE_GLOW.white;
+  return h('div', { class: 'commence-bg', style: { background: `linear-gradient(115deg, ${g.deep} 0%, ${base} 35%, ${base} 65%, ${g.deep} 100%)` } },
+    h('div', { class: 'commence-ray', style: { background: softGlow(...g.glow) } }));
+}
+function commenceNode(c) {
+  if (c.slide) return slideNode(c.slide); // the Bold and Photo styles are template slides (commencing.js)
+  const dark = commenceDark(c.bg), centre = c.centre || 'uk-europe';
+  const d = h('div', { class: 'layer-node commence-node', style: { background: COMMENCE_BG[c.bg] || COMMENCE_BG.white, color: dark ? '#ffffff' : '#1d1d1b' } });
+  // A centre with only one version (e.g. only white) falls back to the UK & Europe wordmark rather than vanishing.
+  const img = h('img', { alt: '', class: 'commence-wm', src: `assets/commencing/wordmarks/${centre}-${dark ? 'white' : 'black'}.png` });
+  img.onerror = () => { img.onerror = null; img.src = `assets/commencing/wordmarks/uk-europe-${dark ? 'white' : 'black'}.png`; };
+  // Wordmark files are shown 1120 wide including their blank margin, which makes the lettering about 100 tall in a box 167
+  // tall. A file with hardly any margin (Deutschland) would come out far bigger, so it's scaled to match the others.
+  const fit = () => {
+    const k = WM_INK?.[`${centre}-${dark ? 'white' : 'black'}`]; if (!k) return;
+    const [w, hgt, , top, , bottom] = k, s = 100 / (bottom - top);
+    if ((bottom - top) * 1120 / w > 110) Object.assign(img.style, { width: w * s + 'px', margin: (167 - hgt * s) / 2 + 'px 0' });
+  };
+  if (WM_INK) fit(); else WM_READY.then(fit);
+  d.append(commenceBg(c.bg), h('div', { class: 'commence-inner' }, img, h('div', { class: 'commence-text' }, COMMENCE_TEXT[c.msg] || COMMENCE_TEXT.commence)));
+  return d;
+}
+// Announcement slide, laid out to the brand site's 16:9 template (Layout and templates → Spacing), in pixels on the
+// 1920×1080 canvas: 36 edge → header (Shri Akshar-Purushottam Maharaj with its label) 90 tall → 25 gap → wordmark 51
+// tall → 36 clear; at the bottom 36 clear → footer 76 tall → 36 to the edge. The announcement is centred in the safe
+// area between. Sizes are of the visible artwork: the header and footer files are cropped to it, and the wordmarks'
+// visible boxes are in wordmarks/ink.json ([file w, h, left, top, right, bottom]). Same four backgrounds as the
+// Commencing screen; on navy and black every piece switches to its white version.
+const ANN = { top: 36, head: 90, gap: 25, wm: 51, clear: 36, foot: 76, bottom: 36 };
+let WM_INK = null;
+const WM_READY = fetch('assets/commencing/wordmarks/ink.json').then(r => r.json()).then(j => { WM_INK = j; }).catch(() => {});
+function inkWordmark(file, height) {
+  // Unknown file (ink.json not loaded yet): assume the usual margins of the brand-site wordmarks.
+  const [w, hgt, l, t, r, b] = WM_INK?.[file] || [100, 15, 11.5, 3, 88.5, 12];
+  const s = height / (b - t);
+  const box = h('div', { class: 'announce-wm', style: { width: (r - l) * s + 'px', height: height + 'px' } });
+  box.append(h('img', { alt: '', src: `assets/commencing/wordmarks/${file}.png`, style: { width: w * s + 'px', height: hgt * s + 'px', left: -l * s + 'px', top: -t * s + 'px' } }));
+  return box;
+}
+// The middle of the announcement: the text, or an optional image above it. The image has a fixed area (up to
+// ANN_IMG wide and tall) and is scaled to fit it keeping its shape; a photo gets a soft frame the size of the picture,
+// a PNG with transparency (an icon or logo) is shown as it is. Image and text are centred together in the safe area.
+const ANN_IMG = { w: 760, h: 330, gap: 40, maxUp: 3 };
+function announceBody(img, text, size, top, bottom) {
+  const box = h('div', { class: 'announce-text', style: { top: top + 'px', height: bottom - top + 'px', fontSize: size + 'px' } });
+  if (!img) { box.append(h('div', {}, text)); return box; }
+  const s = Math.min(ANN_IMG.w / img.w, ANN_IMG.h / img.h, ANN_IMG.maxUp), w = Math.round(img.w * s), hh = Math.round(img.h * s);
+  const pic = h('img', { alt: '', class: 'announce-img' + (img.alpha ? ' icon' : ''), style: { width: w + 'px', height: hh + 'px' } });
+  mediaSrc(img).then(u => { if (u) pic.src = u; });
+  // Less room for the text when there's an image: keep it a size smaller.
+  if (text) box.style.fontSize = Math.min(size, text.length <= 40 ? 64 : text.length <= 90 ? 52 : 42) + 'px';
+  box.classList.add('with-img');
+  box.append(h('div', { class: 'announce-stack' }, pic, text ? h('div', {}, text) : null));
+  return box;
+}
+function announceNode(a) {
+  const dark = commenceDark(a.bg), tone = dark ? 'white' : 'black';
+  let centre = a.centre || 'uk-europe';
+  if (WM_INK && !WM_INK[`${centre}-${tone}`]) centre = 'uk-europe';
+  const d = h('div', { class: 'layer-node announce-node', style: { background: COMMENCE_BG[a.bg] || COMMENCE_BG.white, color: dark ? '#ffffff' : '#1d1d1b' } });
+  const wmTop = ANN.top + ANN.head + ANN.gap, safeTop = wmTop + ANN.wm + ANN.clear, safeBottom = 1080 - ANN.bottom - ANN.foot - ANN.clear;
+  const text = String(a.text || '').trim();
+  // Shrink the text as it gets longer so it always fits the safe area.
+  const lines = text.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 38)), 0), len = text.length;
+  let size = len <= 40 && lines <= 2 ? 84 : lines <= 3 ? 72 : lines <= 5 ? 60 : lines <= 7 ? 48 : 40;
+  const wm = inkWordmark(`${centre}-${tone}`, ANN.wm); wm.style.top = wmTop + 'px';
+  d.append(
+    h('img', { alt: '', class: 'announce-murti', src: `assets/announce/header-${tone}.png`, style: { top: ANN.top + 'px', height: ANN.head + 'px' } }),
+    wm,
+    announceBody(a.image, text, size, safeTop, safeBottom),
+    h('img', { alt: '', class: 'announce-foot', src: `assets/announce/footer-${tone}.png`, style: { bottom: ANN.bottom + 'px', height: ANN.foot + 'px' } }));
   return d;
 }
 // Test pattern for lining up a projector: grid, centre circle, corner markers, colour bars and the output size.
@@ -681,11 +795,70 @@ function deckNode(s, muted = true) {
   d._dispose = () => { removeEventListener('message', onMsg); removeEventListener('message', onReady); };
   return d;
 }
+// ---------- Template slides ----------
+// Branded, ready-made slides (templates.js makes them). A template slide's words and photo are ordinary elements; the
+// moving or still backdrop and the header, wordmark and footer are drawn from slide.tpl, so they can't be moved, restyled
+// or deleted by accident. tpl = { id: layout, set: colour set, centre: wordmark, clean: no header and footer, markY }.
+// Each colour set is one official photo and a backdrop made from that photo's own background. ray: the light that crosses
+// the Commencing and Concluded slides.
+const TPL_SETS = {
+  teal: { name: 'Teal', tone: 'white', ink: '#fffaf2', soft: '#f7c98b', back: 'b-teal.jpg', swatch: '#1f5a60', ray: ['92,178,180', .4], photo: 'M12.jpg', box: [410, 0, 1700, 1134], fade: [640, 1040], second: 'M61.jpg' },
+  maroon: { name: 'Maroon', tone: 'white', ink: '#fffaf2', soft: '#ffc57d', back: 'b-maroon.jpg', swatch: '#6d1a1e', ray: ['214,84,72', .36], photo: 'D38.jpg', box: [480, 0, 1620, 1080], fade: [860, 1240], second: 'M61.jpg' },
+  navy: { name: 'Navy', tone: 'white', ink: '#fffaf2', soft: '#ffc08a', back: 'b-navy.jpg', swatch: '#23265f', ray: ['96,120,235', .4], photo: 'P34.jpg', box: [640, 0, 1640, 1093], fade: [800, 1130], second: 'M61.jpg' },
+  candle: { name: 'Candlelight', tone: 'white', ink: '#fff8ea', soft: '#ffc46b', back: 'b-candle.jpg', swatch: '#4a2408', ray: ['236,156,76', .3], photo: 'D10.jpg', box: [520, 0, 1640, 1093], fade: [620, 1060], second: 'D38.jpg' },
+  sky: { name: 'Daylight', tone: 'black', ink: '#17233a', soft: '#8a4b12', back: 'b-sky.jpg', swatch: '#dfe8f2', ray: ['255,255,255', .85], photo: 'SK.jpg', box: [1010, -70, 1010, 1347], fade: [1010, 1500], second: 'M61.jpg' },
+};
+// The quote layout always goes with Pramukh Swami Maharaj's photo, which belongs to the navy set.
+const tplSet = t => TPL_SETS[t.id === 'quote' ? 'navy' : t.set] || TPL_SETS.teal;
+// Where the header, wordmark and footer are centred: over the words when a photo fills the right of the slide.
+const TPL_CX = { commence: 498, welcome: 498, quote: 498, event: 498, closing: 498, phototext: 480 };
+const tplMoves = t => /^(commence|concluded)/.test(t.id);
+const tplMark = t => /wm$/.test(t.id); // the wordmark sits directly above the words, with no header or footer
+const tplAsset = f => (/^[\w-]+\.jpg$/.test(f || '') ? 'assets/templates/' + f : '');
+function tplBack(t) {
+  const c = tplSet(t), url = `url("${tplAsset(c.back)}")`;
+  const bk = h('div', { class: 'tpl-bk', style: { backgroundImage: url } });
+  const d = h('div', { class: 'sbg tpl-back' + (tplMoves(t) ? ' moves' : ''), style: { backgroundImage: url } }, bk);
+  if (tplMoves(t)) {
+    // Timed from the clock, so the movement carries on unbroken when the slide is redrawn and matches on every screen.
+    const now = Date.now() / 1000, ray = h('div', { class: 'tpl-ray', style: { background: softGlow(...c.ray) } });
+    bk.style.animationDelay = -(now % 40) + 's'; ray.style.animationDelay = -(now % 18) + 's';
+    d.append(ray);
+  }
+  return d;
+}
+function tplBrand(t) {
+  const d = h('div', { class: 'tpl-brand' }), tone = t.id === 'photo' ? 'white' : tplSet(t).tone, cx = TPL_CX[t.id] || 960;
+  if (t.id === 'photo' && !t.clean) d.append(h('div', { class: 'tpl-shade' }));
+  if (t.clean && !tplMark(t)) return d;
+  const mark = h('div', { class: 'tpl-mark' }); d.append(mark);
+  const put = () => {
+    let centre = t.centre || 'uk-europe';
+    if (WM_INK && !WM_INK[`${centre}-${tone}`]) centre = 'uk-europe';
+    const wm = inkWordmark(`${centre}-${tone}`, tplMark(t) ? 96 : ANN.wm);
+    wm.style.left = cx + 'px'; wm.style.top = (tplMark(t) ? t.markY ?? 392 : ANN.top + ANN.head + ANN.gap) + 'px';
+    mark.append(wm);
+  };
+  if (WM_INK) put(); else WM_READY.then(put);
+  if (tplMark(t)) return d;
+  // The footer is centred on its middle circle, which is a touch right of the middle of the file.
+  d.append(h('img', { alt: '', src: `assets/announce/header-${tone}.png`, style: { left: cx - ANN.head * 547 / 576 + 'px', top: ANN.top + 'px', height: ANN.head + 'px' } }),
+    h('img', { alt: '', src: `assets/announce/footer-${tone}.png`, style: { left: cx - ANN.foot * 978 / 250 + 'px', top: H - ANN.bottom - ANN.foot + 'px', height: ANN.foot + 'px' } }));
+  return d;
+}
+// Pictures a template slide needs, fetched before it's shown so it never appears half drawn.
+const tplKept = new Map();
+function tplPreload(s) {
+  if (!s?.tpl) return;
+  for (const u of [tplAsset(tplSet(s.tpl).back), ...(s.elements || []).map(e => tplAsset(e.asset))]) if (u && !tplKept.has(u)) { const i = new Image(); i.src = u; tplKept.set(u, i); }
+}
 function slideNode(s) {
   const d = h('div', { class: 'layer-node' });
+  if (s.tpl) { d.style.overflow = 'hidden'; d.append(tplBack(s.tpl)); }
   // The background is its own layer so Morph can cross-fade it separately from the objects.
   if (s.bg) d.append(h('div', { class: 'sbg', style: { position: 'absolute', inset: 0, background: s.bg } }));
   renderElements(d, s.elements, {});
+  if (s.tpl) d.append(tplBrand(s.tpl));
   return d;
 }
 
@@ -817,7 +990,7 @@ class Output {
     this.muted = muted;
     this.layers = {};
     // overlay: transparent (alpha) videos and pictures playing on top of the background media, under the slides.
-    for (const n of ['media', 'overlay', 'slide', 'props', 'messages', 'logo', 'laser', 'test']) { this.layers[n] = h('div', { class: 'layer layer-' + n }); this.c.append(this.layers[n]); }
+    for (const n of ['media', 'overlay', 'slide', 'props', 'messages', 'commence', 'announce', 'logo', 'laser', 'test']) { this.layers[n] = h('div', { class: 'layer layer-' + n }); this.c.append(this.layers[n]); }
     this.k = {};
   }
   // Tells whoever is listening (the operator's window) that this video reached its end.
@@ -833,7 +1006,7 @@ class Output {
   }
   update(p) {
     const tr = p.transition || { type: 'dissolve', dur: 0.5 };
-    this.preload(p.stage?.next);
+    this.preload(p.stage?.next); tplPreload(p.slide); tplPreload(p.stage?.next); tplPreload(p.commence?.slide);
     const mk = p.media ? p.media.id + ':' + (p.mediaTake ?? p.mediaStart) + ':' + mediaSig(p.media) : '';
     if (mk !== this.k.media) { this.k.media = mk; this.swap(this.layers.media, p.media ? this.ends(mediaNode(p.media, { muted: this.muted, start: p.mediaStart, paused: p.mediaPaused, pausedPos: p.mediaPausedPos }), 'media', p.media.id, p.mediaTake) : null, tr); }
     else if (p.media?.type === 'video') {
@@ -914,6 +1087,10 @@ class Output {
     }
     const tk = p.test ? 'on:' + JSON.stringify(p.output || {}) : '';
     if (tk !== this.k.test) { this.k.test = tk; this.swap(this.layers.test, p.test ? testPatternNode(p.output) : null, { type: 'cut', dur: 0 }); }
+    const ck = p.commence ? JSON.stringify(p.commence) : '';
+    if (ck !== this.k.commence) { this.k.commence = ck; this.swap(this.layers.commence, p.commence ? commenceNode(p.commence) : null, { type: 'dissolve', dur: 0.8 }); }
+    const ak = p.announce ? JSON.stringify(p.announce) : '';
+    if (ak !== this.k.announce) { const was = this.k.announce; this.k.announce = ak; this.swap(this.layers.announce, p.announce ? announceNode(p.announce) : null, { type: 'dissolve', dur: was && ak ? 0.3 : 0.8 }); }
     const lk = p.logo ? JSON.stringify(p.logo) : '';
     if (lk !== this.k.logo) { this.k.logo = lk; this.swap(this.layers.logo, p.logo ? logoNode(p.logo) : null, { type: 'dissolve', dur: 0.5 }); }
     const msk = p.message ? p.message.text : '';
@@ -1097,12 +1274,12 @@ class StageView {
     // slide is shown as big text, easiest to read from the stage.
     const pics = this.pics ||= new Map(), keep = new Set();
     const picOf = s => {
-      const k = JSON.stringify([s.bg, s.elements]); keep.add(k);
+      const k = JSON.stringify([s.bg, s.elements, s.tpl]); keep.add(k);
       if (!pics.has(k)) { const host = h('div', { class: 'st-pic' }); makeScreen(host).append(slideNode({ ...s, html: null })); pics.set(k, host); }
       return pics.get(k);
     };
     const box = (x, y, w, hh, lbl, s, size, color = '#fff') => {
-      const pic = s && (s.bg || (s.elements || []).some(e => e.type !== 'text'));
+      const pic = s && (s.bg || s.tpl || (s.elements || []).some(e => e.type !== 'text'));
       return h('div', { class: 'st-box', style: { left: x + 'px', top: y + 'px', width: w + 'px', height: hh + 'px' } },
         h('div', { class: 'st-lbl' }, lbl),
         pic ? h('div', { class: 'st-picwrap', style: { height: hh - 50 + 'px' } }, picOf(s))
@@ -1130,7 +1307,7 @@ class StageView {
 // ---------- Output / Stage window boot ----------
 async function initOutputWindow() {
   document.body.classList.add(VIEW === 'stage' ? 'view-stage' : 'view-output');
-  document.title = VIEW === 'stage' ? 'PragatStage — Stage' : 'PragatStage — Audience';
+  document.title = VIEW === 'stage' ? 'PragatStage – Stage' : 'PragatStage – Audience';
   await DB.open().catch(() => {});
   loadWebFonts();
   const root = $('#output-root'); root.hidden = false;
