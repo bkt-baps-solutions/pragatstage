@@ -10,6 +10,26 @@ const editTarget = () => {
 const selEl = () => editTarget()?.elements.find(e => e.id === ui.selEl) || null;
 let ed = {};
 
+// Each presentation as it was when Edit was opened, for Undo All Changes. Leaving Edit forgets them (renderCenter).
+const editStarts = new Map();
+function rememberEditStart() { const p = curPres(); if (p && !ui.editProp && !editStarts.has(p.id)) editStarts.set(p.id, JSON.stringify(p)); }
+// Opening a slide in Edit can add an empty list to it, which is not a change anyone made.
+const meaningful = p => JSON.stringify(p, (k, v) => (v == null || (Array.isArray(v) && !v.length) ? undefined : v));
+async function undoAllEdits() {
+  const p = curPres(), was = p && editStarts.get(p.id); if (!p) return;
+  commit();
+  if (!was || meaningful(p) === meaningful(JSON.parse(was))) return toast('No changes to undo');
+  const onScreen = live.slideOn && live.presId === p.id;
+  if (!(await confirmBox('Undo all changes?', `“${p.name}” goes back to how it was when you clicked Edit.${onScreen ? ' One of its slides is on screen now, so the screen may change too.' : ''}`, 'Undo All Changes'))) return;
+  if (!data.presentations[p.id]) return;
+  const back = data.presentations[p.id] = JSON.parse(was);
+  // If the slide on screen isn't in the old version, nothing is live: Next goes to the slide now in its place.
+  if (live.presId === p.id && !back.slides.some(s => s.id === live.slideId)) { live.slideOn = false; live.seq = Math.min(live.seq, seqOf(back).length) - 1; }
+  ui.selEl = null; ui.selSlide = clamp(ui.selSlide, 0, back.slides.length - 1);
+  commit(); renderAll();
+  toast('All changes undone', { action: 'Undo', onClick: undo });
+}
+
 function editProp(pr) { if (pr.kind === 'l3') return editL3(pr); ui.editProp = pr.id; ui.selEl = null; ui.mode = 'edit'; renderAll(); }
 
 function renderEditor() {
@@ -20,13 +40,14 @@ function renderEditor() {
   const stage = h('div', { class: 'ed-stage' });
   const screen = h('div', { class: 'ed-screen' });
   stage.append(screen);
-  const add = (type, label) => h('button', { class: 'small-btn', onclick: () => addElement(type) }, icon(type), ' ', label);
+  const add = (type, label) => h('button', { class: 'small-btn', title: 'Add ' + label.toLowerCase().replace('…', ''), onclick: () => addElement(type) }, icon(type), h('span', { class: 'ed-lbl' }, label));
   const tools = h('div', { class: 'ed-tools' },
     add('text', 'Text'), add('shape', 'Shape'), add('image', 'Picture…'),
     h('span', { class: 'spacer' }),
     ui.editProp ? h('span', { class: 'ed-live-text' }, 'Editing prop: ' + editTarget()?.name) : null,
     ui.editProp ? h('button', { class: 'small-btn primary', onclick: () => { ui.editProp = null; ui.selEl = null; setMode('show'); } }, 'Done') : null,
-    h('span', { class: 'ed-tip' }, 'Double-click text to edit · drag to move · arrows nudge (⇧ ×10) · drop or paste PNGs onto the slide'));
+    h('span', { class: 'ed-tip' }, 'Double-click text to edit · drag to move · arrows nudge (⇧ ×10) · drop or paste PNGs onto the slide'),
+    ui.editProp ? null : h('button', { class: 'small-btn', id: 'ed-undo-all', title: 'Put this presentation back to how it was when you clicked Edit', onclick: undoAllEdits }, icon('undo'), h('span', { class: 'ed-long' }, 'Undo All Changes'), h('span', { class: 'ed-short' }, 'Undo All')));
   const onAir = h('div', { class: 'ed-live', id: 'ed-live', hidden: true }, h('b', {}, ui.editProp ? 'This prop is on screen now.' : 'This slide is on screen now.'), ' Changes show straight away.');
   const main = h('div', { class: 'ed-main' }, tools, onAir, stage);
   const insp = h('div', { class: 'inspector' });

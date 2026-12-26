@@ -431,6 +431,12 @@ function init(opts) {
     if (!p) throw new Error('Not allowed');
     shell.openPath(p);
   });
+  // Show one file from the Media folder in Finder or Explorer; false if it's no longer there.
+  handle('media:show', async (e, name) => {
+    const p = mediaPath(name);
+    if (!fs.existsSync(p)) return false;
+    shell.showItemInFolder(p); return true;
+  });
 
   // YouTube
   handle('yt:check', async () => {
