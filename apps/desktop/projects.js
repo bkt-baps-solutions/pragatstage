@@ -132,7 +132,7 @@ async function openProgramOrProject() {
   const close = openModal('Open Programme', h('div', { class: 'form' }, h('p', {}, desc),
     h('p', { class: 'hint-text' }, 'Add it to your library, or replace your library with it. Either way a backup of your current library is saved first, and Undo works.')), [
     { label: 'Cancel', onClick: () => close() },
-    { label: 'Replace My Library', danger: true, onClick: async () => { close(); await backupNow(true); data = prog; afterOpen(prog); } },
+    { label: 'Replace My Library', danger: true, onClick: async () => { close(); await backupNow(true); data = prog; editStarts.clear(); afterOpen(prog); } },
     { label: 'Add to My Library', primary: true, onClick: async () => { close(); await backupNow(true); mergeProgram(prog); afterOpen(prog); } },
   ]);
 }
@@ -166,7 +166,7 @@ async function openBackups() {
       h('td', {}, h('button', { class: 'small-btn', onclick: async () => {
         try {
           const { prog } = parseProgram(await lumen.readBackup(b.name));
-          close(); await backupNow(true); data = prog; afterOpen(prog); toast('Library restored from ' + new Date(b.time).toLocaleString());
+          close(); await backupNow(true); data = prog; editStarts.clear(); afterOpen(prog); toast('Library restored from ' + new Date(b.time).toLocaleString());
         } catch (e) { toast('Could not restore: ' + e.message); }
       } }, 'Restore'))));
   }

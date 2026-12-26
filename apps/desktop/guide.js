@@ -33,6 +33,8 @@ const GUIDE = [
     { q: 'Change the colour, wordmark or photo', at: '#modes [data-mode=edit]', also: 'centre mandir background design clean header footer picture', a: ['Click Edit and pick the slide.', 'In the panel on the right, choose the colour, Wordmark and Branding. Clean hides the header and footer.', 'On a slide with a photo, click Choose photo… to use your own.'] },
     { q: 'Add a kirtan', at: '#tb-kirtan', also: 'dhun lyrics gujarati bhajan song', a: ['Click Kirtans, or press ⌘K.', 'Type part of the title, or any words from the kirtan.', 'Click a kirtan to see its words.', 'Click Add to put it in your playlist, or Add & Show to put it on the big screen straight away.'] },
     { q: 'Bring in a PowerPoint', at: '#lib-import', also: 'pptx import powerpoint keynote slides', a: ['Click the arrow at the top of the Library and choose your .pptx file.', 'Changed the PowerPoint afterwards? Click Refresh from PowerPoint above the slides.'] },
+    { q: 'Change the transition on every slide', at: '#center-body', also: 'transitions fade push all slides animation effect', a: ['Right-click a slide, choose Transition and pick one.', 'Right-click it again, choose Transition, then Apply to All Slides at the top.'] },
+    { q: 'Make slides move on by themselves', at: '#center-body', also: 'timer auto advance automatic seconds loop slideshow next', a: ['Right-click a slide, choose Auto-Advance and pick a time. Custom Time… takes any number of seconds.', 'For every slide, right-click it again, choose Auto-Advance, then Apply to All Slides.', 'To go round and round, tick Loop above the slides.'] },
     { q: 'Put everything in order', at: '#pl-add', also: 'playlist running order programme', a: ['Click + beside Playlists and give it a name.', 'Drag presentations into it from the Library.', 'Drag them up or down to change the order.'] },
     { q: 'Make a panel bigger or smaller', at: '[data-side=right]', also: 'resize wider narrower width library output window size layout reset', a: ['Drag the small handle in the gap beside the Library or Output, or above the box along the bottom.', 'Double-click a handle to put that one back.', 'To put them all back, click Settings, then Reset Panel Sizes.'] },
   ]],
@@ -54,8 +56,9 @@ const GUIDE = [
   ]],
   ['Saving and moving', [
     { q: 'Save my work', at: '#tb-project', also: 'save backup restore lost undo', a: ['You don’t need to. PragatStage saves everything as you go.', 'To go back to an earlier version, click Project, then Restore from Backup…'] },
+    { q: 'Find a downloaded video or song', at: '#bin-tabs [data-tab=media]', also: 'youtube file folder finder explorer where saved download', a: [`Open the Media or Audio tab at the bottom, right-click it and choose ${navigator.platform.startsWith('Mac') ? 'Show in Finder' : 'Show in Explorer'}.`] },
     { q: 'Move everything to another computer', at: '#tb-project', also: 'export transfer usb laptop share copy', a: ['Click Project, then Export Project Folder…', 'Copy the folder to the other computer.', 'Open it there from Project.'] },
-    { q: 'Undo a mistake', at: '#tb-undo', also: 'back wrong deleted accident', a: ['Press ⌘Z, or click Undo. Press it again to go back further.'] },
+    { q: 'Undo a mistake', at: '#tb-undo', also: 'back wrong deleted accident all changes reset start over revert', a: ['Press ⌘Z, or click Undo. Press it again to go back further.', 'To undo everything since you clicked Edit, click Undo All above the slide.'] },
   ]],
   ['If something goes wrong', [
     { q: 'Nothing shows on the projector', at: '#tb-audience', also: 'blank black no picture screen not working', a: ['Click Audience and check the right screen is ticked.', 'Click a slide again, in case the screen was cleared.', 'Still nothing? Unplug the cable, plug it back in and pick the screen again in Audience.'] },

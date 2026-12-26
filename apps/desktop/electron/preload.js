@@ -47,6 +47,7 @@ contextBridge.exposeInMainWorld('lumen', {
   missingMedia: names => call('media:missing', names),
   findMediaIn: names => call('media:findIn', names),
   reveal: which => call('reveal', String(which)),
+  showMedia: name => call('media:show', String(name)),
   // YouTube
   ytCheck: () => call('yt:check'),
   ytInfo: (url, opts) => call('yt:info', String(url), { playlist: !!opts?.playlist }),

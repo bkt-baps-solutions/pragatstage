@@ -285,7 +285,7 @@ function syncLive() {
 }
 // A different presentation is open in Show, so Next starts that one.
 const browsing = () => ui.mode === 'show' && !!ui.presId && ui.presId !== live.presId && !!curPres();
-function armAuto(s) { clearTimeout(autoTimer); if (s?.autoAdvance > 0) autoTimer = setTimeout(() => next({ direct: true, stay: true }), s.autoAdvance * 1000); }
+function armAuto(s) { clearTimeout(autoTimer); if (s?.autoAdvance > 0) autoTimer = setTimeout(() => { if (liveSlide()?.autoAdvance > 0) next({ direct: true, stay: true }); }, s.autoAdvance * 1000); } // still on when it's time, so Undo stops it too
 
 // ---------- Preview, then Take ----------
 // With "Preview first" on, clicks and arrow keys only cue a slide (or media) in the Preview monitor;
@@ -581,6 +581,14 @@ function ask(title, fields, okLabel = 'OK') {
   });
 }
 function hideMenu() { $$('body > .ctx').forEach(m => m.remove()); }
+// Keep a submenu inside the window: move it up (or to the other side) if it would run off, and scroll a very long one.
+function placeSub(row, sm) {
+  sm.style.top = sm.style.left = ''; sm.style.maxHeight = innerHeight - 12 + 'px';
+  if (!sm.querySelector('.sub')) sm.style.overflowY = 'auto'; // a scrolling menu would cut off its own submenus
+  const b = sm.getBoundingClientRect();
+  if (b.bottom > innerHeight - 6) sm.style.top = Math.max(6, innerHeight - 6 - b.height) - row.getBoundingClientRect().top + 'px';
+  if (b.right > innerWidth - 6) sm.style.left = 2 - b.width + 'px';
+}
 function showMenu(x, y, items) {
   hideMenu();
   const build = (list, m) => {
@@ -591,7 +599,7 @@ function showMenu(x, y, items) {
         h('span', { class: 'ctx-check' }, it.checked ? '✓' : ''),
         it.color ? h('span', { class: 'swatch', style: { background: it.color } }) : null,
         h('span', { class: 'ctx-label' }, it.label), it.sub ? h('span', { class: 'ctx-arrow' }, '›') : null);
-      if (it.sub) { const sm = h('div', { class: 'ctx sub' }); build(it.sub, sm); row.append(sm); }
+      if (it.sub) { const sm = h('div', { class: 'ctx sub' }); build(it.sub, sm); row.append(sm); row.addEventListener('mouseenter', () => placeSub(row, sm)); }
       else if (!it.disabled) row.addEventListener('click', () => { hideMenu(); it.onClick(); });
       m.append(row);
     }
@@ -611,8 +619,9 @@ function renderAll() {
 }
 function renderCenter() {
   $('#bin').classList.toggle('hidden', ui.mode !== 'show');
-  if (ui.mode === 'edit') renderEditor();
-  else if (ui.mode === 'reflow') renderReflow();
+  if (ui.mode === 'edit') { rememberEditStart(); renderEditor(); return; }
+  editStarts.clear();
+  if (ui.mode === 'reflow') renderReflow();
   else renderShow();
 }
 function setMode(m) {
@@ -884,8 +893,26 @@ function renderShow() {
   markLive();
   renderCue();
 }
+// A slide's transition and auto-advance, for the right-click menu.
+const TRANSITION_KEYS = ['transition', 'transitionDur', 'transitionDir', 'transitionOpt'];
+const transitionName = s => (s.transition ? TRANSITIONS.find(t => t[0] === s.transition)?.[1] || s.transition : 'Default');
+const secondsName = n => (n ? `${+(+n).toFixed(2)} second${+n === 1 ? '' : 's'}` : 'Off');
+function toAllSlides(p, s, keys, done) {
+  for (const o of p.slides) if (o !== s) for (const k of keys) { if (s[k] == null) delete o[k]; else o[k] = clone(s[k]); }
+  commit(); renderCenter(); broadcast();
+  toast(`${done} on all ${p.slides.length} slides`, { action: 'Undo', onClick: undo });
+}
+// A new time on the slide that is on screen counts from now; Off stops the one already counting.
+function autoChanged(p) { if (live.slideOn && live.presId === p.id) armAuto(liveSlide()); }
+function setAuto(p, s, n) { s.autoAdvance = n; commit(); renderCenter(); if (s.id === live.slideId) autoChanged(p); }
+async function customAuto(p, s) {
+  const v = await ask('Auto-Advance', [{ key: 'n', label: 'Seconds before the next slide', type: 'number', value: s.autoAdvance || '' }], 'Set Time');
+  if (!v || v.n === '') return;
+  const n = +v.n; if (!(n >= 0 && n <= 86400)) return toast('Type the number of seconds, such as 20');
+  setAuto(p, s, n);
+}
 function slideMenu(e, p, si) {
-  const s = p.slides[si];
+  const s = p.slides[si], one = p.slides.length < 2, auto = s.autoAdvance || 0, times = [...new Set([0, 3, 5, 8, 10, 15, 30, auto])].sort((a, b) => a - b);
   showMenu(e.clientX, e.clientY, [
     cueMenuItem(s, 'this slide'),
     '-',
@@ -904,8 +931,17 @@ function slideMenu(e, p, si) {
       { label: 'None', checked: !s.mediaCue, onClick: () => { s.mediaCue = null; commit(); renderCenter(); } },
       ...data.media.map(m => ({ label: m.name, checked: s.mediaCue === m.id, onClick: () => { s.mediaCue = m.id; commit(); renderCenter(); } })),
     ] },
-    { label: 'Auto-Advance', sub: [0, 3, 5, 8, 10, 15, 30].map(n => ({ label: n ? n + ' seconds' : 'Off', checked: (s.autoAdvance || 0) === n, onClick: () => { s.autoAdvance = n; commit(); renderCenter(); } })) },
-    { label: 'Transition', sub: [[null, 'Use Default'], ...TRANSITIONS].map(([t, l]) => ({ label: l, checked: (s.transition || null) === t, onClick: () => { s.transition = t; commit(); renderCenter(); } })) },
+    { label: 'Auto-Advance', sub: [
+      { label: `Apply to All Slides (${secondsName(auto)})`, disabled: one, onClick: () => { toAllSlides(p, s, ['autoAdvance'], auto ? `Auto-advance after ${secondsName(auto)}` : 'Auto-advance is off'); autoChanged(p); } },
+      '-',
+      ...times.map(n => ({ label: secondsName(n), checked: auto === n, onClick: () => setAuto(p, s, n) })),
+      { label: 'Custom Time…', onClick: () => customAuto(p, s) },
+    ] },
+    { label: 'Transition', sub: [
+      { label: `Apply to All Slides (${transitionName(s)})`, disabled: one, onClick: () => toAllSlides(p, s, TRANSITION_KEYS, s.transition ? `“${transitionName(s)}” transition` : 'The default transition is') },
+      '-',
+      ...[[null, 'Use Default'], ...TRANSITIONS].map(([t, l]) => ({ label: l, checked: (s.transition || null) === t, onClick: () => { s.transition = t; commit(); renderCenter(); } })),
+    ] },
     s.builds?.length ? { label: `Remove ${s.builds.length} Animation${s.builds.length > 1 ? 's' : ''}`, onClick: () => { s.builds = []; commit(); renderCenter(); broadcast(); } } : null,
     '-',
     { label: 'Edit Slide', onClick: () => { ui.selSlide = si; setMode('edit'); } },
@@ -1280,6 +1316,8 @@ function deleteAudioItems(items) {
   if (items.length > 1) toast(`Deleted ${plural(items.length, 'item')}`, { action: 'Undo', onClick: undo });
 }
 const FIT_OPTIONS = [['', 'Default (fill if it’s the screen’s shape, otherwise show it all)'], ['cover', 'Fill (crop)'], ['contain', 'Fit (letterbox)'], ['fill', 'Stretch']];
+// Opens the folder a video, picture or track is kept in, with its file picked out.
+const showFileItem = m => (desktop && m.file ? { label: navigator.platform.startsWith('Mac') ? 'Show in Finder' : 'Show in Explorer', onClick: async () => { if (!(await lumen.showMedia(m.file).catch(() => false))) toast(`“${m.name}” isn’t in the Media folder any more`); } } : null);
 const pasteMenuItem = kind => ({ label: binClip?.kind === kind ? `Paste ${plural(binClip.items.length, 'item')}` : 'Paste', disabled: binClip?.kind !== kind, onClick: () => pasteItems(kind) });
 function mediaMultiMenu(e, items) {
   const vids = items.filter(m => m.type === 'video'), fittable = items.filter(m => m.type !== 'color' && m.type !== 'web');
@@ -1438,6 +1476,7 @@ function binMedia(body) {
       m.type !== 'color' && m.type !== 'web' ? { label: 'Fit', sub: FIT_OPTIONS.filter(([v]) => m.type === 'camera' ? v : true).map(([v, l]) => ({ label: l, checked: (m.fit || '') === v, onClick: () => { m.fit = v; commit(); renderBin(); broadcast(); } })) } : null,
       m.type === 'color' ? { label: 'Animate', checked: !!m.animate, onClick: () => { m.animate = !m.animate; commit(); renderBin(); broadcast(); } } : null,
       miss ? { label: 'Relink…', onClick: relinkDialog } : null,
+      showFileItem(m),
       { label: 'Add to Playlist', sub: data.playlists.map(pl => ({ label: pl.name, onClick: () => { pl.items.push({ id: uid(), type: 'media', mediaId: m.id }); commit(); renderSidebar(); } })) },
       '-',
       { label: 'Copy', onClick: () => copyItems('media', [m]) },
@@ -1531,6 +1570,7 @@ function binAudio(body) {
       moveMenu('audio', a),
       { label: 'Trim & Fades…', onClick: () => trimDialog(a) },
       miss ? { label: 'Relink…', onClick: relinkDialog } : null,
+      showFileItem(a),
       '-',
       { label: 'Copy', onClick: () => copyItems('audio', [a]) },
       pasteMenuItem('audio'),
