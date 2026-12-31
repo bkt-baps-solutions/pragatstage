@@ -91,6 +91,7 @@
 - **Hover across a video to scrub through it**; a **⟳ Loop** tag shows what loops.
 - Transparent overlays (PNG, ProRes 4444, WebM) over a background video.
 - Sound fades out smoothly; mute any video with one click.
+- **Sound test** in Settings: shows how late the sound is, for Bluetooth speakers and TVs.
 - **YouTube downloader** – single videos or whole playlists, into their own folder. Or just a clip: enter From and To, and only that part downloads, faded in and out.
 
 ### 📱 Speakers' phones

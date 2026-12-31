@@ -3,8 +3,21 @@
    kirtans, the logo, and the YouTube tools. Runs once; Settings › Run Setup Again… reopens it. */
 
 function testPattern(on) {
-  live.testPattern = !!on;
-  broadcast();
+  live.testPattern = !!on; if (on) live.soundTest = false;
+  syncTests(); broadcast();
+}
+// The marker and beep that show how late the sound is (soundTestNode in core.js). Clear All and F6 stop it too.
+function soundTest(on) {
+  live.soundTest = !!on; if (on) live.testPattern = false;
+  syncTests(); broadcast();
+  if (on && desktop && !$('#aud-off').hidden) toast('Open the Audience screen to see the sound test there');
+}
+// The two buttons in Settings, whichever way a test was turned on or off.
+const testLabel = (on, name) => (on ? 'Hide ' : 'Show ') + name;
+function syncTests() {
+  for (const [id, on, name] of [['#test-picture', live.testPattern, 'Test Pattern'], ['#test-sound', live.soundTest, 'Sound Test']]) {
+    const b = $(id); if (b) { b.textContent = testLabel(on, name); b.classList.toggle('on', !!on); }
+  }
 }
 
 async function runSetup() {
