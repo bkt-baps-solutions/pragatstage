@@ -423,7 +423,7 @@ function clearLayer(l) {
   if (l === 'overlay') live.overlayId = null;
   if (l === 'props') live.props = [];
   if (l === 'messages') live.message = null;
-  if (l === 'audio') { if (live.audioId) stopAudio(); renderTransport(); }
+  if (l === 'audio') { if (live.audioId) stopAudio(); renderTransport(); if (live.soundTest) soundTest(false); }
   if (l === 'logo') live.logo = false;
   if (l === 'commence') endCommence();
   if (l === 'announce') hideAnnounce();
@@ -517,7 +517,7 @@ function buildPayload() {
     logo: live.logo && data.settings.logo ? data.settings.logo : null,
     commence: live.commence ? commencePayload() : null,
     announce: live.announce ? announcePayload() : null,
-    test: !!live.testPattern,
+    test: live.soundTest ? 'sound' : !!live.testPattern,
     stage: { audience: data.settings.stageAudience !== false, layout: data.settings.stageLayout, timerId: data.settings.stageTimer, msg: live.stageMsgOn ? live.stageMsg : '', next: nextS, nextLabel, curLabel, notes: s?.notes || '', presName: p?.name || '' },
   };
 }

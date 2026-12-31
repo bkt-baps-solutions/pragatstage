@@ -771,6 +771,49 @@ function testPatternNode(out) {
     ${['TL', 'TR', 'BL', 'BR'].map((c, i) => `<text x="${i % 2 ? W - 40 : 40}" y="${i < 2 ? 80 : H - 40}" fill="#f5a623" font-size="44" font-family="Helvetica Neue, Arial" text-anchor="${i % 2 ? 'end' : 'start'}">${c}</text>`).join('')}
   </svg>` });
 }
+// Sound test: a marker crosses 0 on a ruler of seconds as a beep plays, so late sound (Bluetooth speakers, some TVs) can be seen
+// and measured. Every window works from the computer's clock, so the picture on the big screen and the beep from this
+// window start together, and any gap people notice comes from the speakers or the screen. The ruler runs from 1 second
+// before to 3 after, because some wireless speakers are about 2 seconds late.
+const SOUND_CYCLE = 4000, SOUND_ZERO = 1000;
+function soundTestNode(muted = true) {
+  const L = 160, SEC = 400, zero = L + SEC, y = 710;
+  const ticks = Array.from({ length: 41 }, (_, i) => { const x = L + i * SEC / 10, n = i % 10 ? (i % 5 ? 26 : 40) : 60; return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + n}" stroke="${x === zero ? '#fff' : '#f5a623'}" stroke-width="${i % 10 ? 4 : 7}"/>`; }).join('');
+  const nums = [-1, 0, 1, 2, 3].map((n, i) => `<text class="snd-num" stroke="none" x="${L + i * SEC}" y="${y + 122}" fill="${n ? '#f5a623' : '#fff'}" font-size="${n ? 52 : 68}" font-weight="700" text-anchor="middle">${n < 0 ? '−' + -n : n}</text>`).join('');
+  const d = h('div', { class: 'layer-node sound-test', 'data-zero': SOUND_ZERO, html: `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="position:absolute;inset:0;width:100%;height:100%;background:#1b1b1b" font-family="Helvetica Neue, Arial">
+    <text stroke="none" x="760" y="270" fill="#fff" font-size="84" font-weight="700">Sound test</text>
+    <text stroke="none" x="760" y="358" fill="#fff" font-size="44">You should hear the beep as the marker crosses 0.</text>
+    <text stroke="none" x="760" y="422" fill="#fff" font-size="44">Hear it later? The marker shows how late it is.</text>
+    <circle cx="${zero}" cy="330" r="130" fill="none" stroke="#fff" stroke-width="6"/>
+    <circle class="snd-flash" cx="${zero}" cy="330" r="112" fill="#fff" stroke="none" opacity="0"/>
+    ${ticks}${nums}
+    <text stroke="none" x="${W / 2}" y="925" fill="#cfcfcf" font-size="40" text-anchor="middle">Seconds, marked in tenths</text>
+    <rect class="snd-mark" x="${L - 7}" y="${y - 150}" width="14" height="140" rx="7" fill="#fff" stroke="none"/></svg>` });
+  const loop = { duration: SOUND_CYCLE, iterations: Infinity }, z = SOUND_ZERO / SOUND_CYCLE;
+  const anims = [d.querySelector('.snd-mark').animate([{ transform: 'translateX(0)' }, { transform: `translateX(${SEC * SOUND_CYCLE / 1000}px)` }], loop),
+    d.querySelector('.snd-flash').animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: z }, { opacity: 1, offset: z }, { opacity: 1, offset: z + 0.025 }, { opacity: 0, offset: z + 0.09 }, { opacity: 0, offset: 1 }], loop)];
+  let ctx = null, last = 0;
+  const tick = () => {
+    const now = Date.now(), at = now % SOUND_CYCLE;
+    for (const a of anims) { const off = Math.abs((a.currentTime ?? -1e6) % SOUND_CYCLE - at); if (Math.min(off, SOUND_CYCLE - off) > 8) a.currentTime = at; }
+    const beat = now - at + SOUND_ZERO + (at >= SOUND_ZERO ? SOUND_CYCLE : 0); // the next time the marker is at 0
+    if (!ctx || ctx.state !== 'running' || beat === last || beat - now > 1200) return;
+    last = beat;
+    const t = ctx.currentTime + (beat - now) / 1000, o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = 1000;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.4, t + 0.002); g.gain.setValueAtTime(0.4, t + 0.08); g.gain.linearRampToValueAtTime(0, t + 0.1);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.12);
+  };
+  const sound = on => {
+    if (on && !ctx) { ctx = new AudioContext(); ctx.resume().catch(() => {}); }
+    else if (!on && ctx) { ctx.close().catch(() => {}); ctx = null; last = 0; }
+  };
+  d._setMuted = m => sound(!m);
+  sound(!muted); tick();
+  const timer = setInterval(tick, 250);
+  d._dispose = () => { clearInterval(timer); sound(false); };
+  return d;
+}
 // An HTML slide deck playing live: the deck runs in a frame on its own origin and PragatStage tells it which slide and
 // step to show. Until the deck has loaded, the slide's thumbnail stands in for it.
 // Shared by slide videos and HTML-deck videos: { playing, from, startedAt, pos, loop, rate } → this video element.
@@ -1116,8 +1159,8 @@ class Output {
       if (p.props?.length) { node = h('div', { class: 'layer-node' }); p.props.forEach(pr => renderProp(node, pr, {})); }
       this.swap(this.layers.props, node, { type: 'dissolve', dur: 0.4 });
     }
-    const tk = p.test ? 'on:' + JSON.stringify(p.output || {}) : '';
-    if (tk !== this.k.test) { this.k.test = tk; this.swap(this.layers.test, p.test ? testPatternNode(p.output) : null, { type: 'cut', dur: 0 }); }
+    const tk = p.test ? p.test + ':' + JSON.stringify(p.output || {}) : '';
+    if (tk !== this.k.test) { this.k.test = tk; this.swap(this.layers.test, p.test === 'sound' ? soundTestNode(this.muted) : p.test ? testPatternNode(p.output) : null, { type: 'cut', dur: 0 }); }
     const tmk = p.timer ? JSON.stringify(p.timer) : '';
     if (tmk !== this.k.timer) { this.k.timer = tmk; this.swap(this.layers.timer, p.timer ? timerNode(p.timer) : null, { type: 'dissolve', dur: 0.4 }); }
     const ck = p.commence ? JSON.stringify(p.commence) : '';
@@ -1365,7 +1408,7 @@ async function initOutputWindow() {
   let idle;
   document.addEventListener('mousemove', () => { document.body.classList.add('cursor'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.remove('cursor'), 2000); });
   document.addEventListener('keydown', e => {
-    if (e.key.toLowerCase() === 'm' && view instanceof Output) { view.muted = !view.muted; $$('video', root).forEach(v => (v.muted = view.muted || !!v._m?.mute)); $$('.deck-node', root).forEach(d => d._setMuted?.(view.muted)); }
+    if (e.key.toLowerCase() === 'm' && view instanceof Output) { view.muted = !view.muted; $$('video', root).forEach(v => (v.muted = view.muted || !!v._m?.mute)); $$('.deck-node, .sound-test', root).forEach(d => d._setMuted?.(view.muted)); }
     else bc.postMessage({ type: 'key', key: e.key, shift: e.shiftKey });
   });
   setInterval(tickTokens, 250);
