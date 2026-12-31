@@ -777,17 +777,19 @@ function testPatternNode(out) {
 // before to 3 after, because some wireless speakers are about 2 seconds late.
 const SOUND_CYCLE = 4000, SOUND_ZERO = 1000;
 function soundTestNode(muted = true) {
-  const L = 160, SEC = 400, zero = L + SEC, y = 710;
+  const L = 160, SEC = 400, zero = L + SEC, y = 655;
   const ticks = Array.from({ length: 41 }, (_, i) => { const x = L + i * SEC / 10, n = i % 10 ? (i % 5 ? 26 : 40) : 60; return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + n}" stroke="${x === zero ? '#fff' : '#f5a623'}" stroke-width="${i % 10 ? 4 : 7}"/>`; }).join('');
-  const nums = [-1, 0, 1, 2, 3].map((n, i) => `<text class="snd-num" stroke="none" x="${L + i * SEC}" y="${y + 122}" fill="${n ? '#f5a623' : '#fff'}" font-size="${n ? 52 : 68}" font-weight="700" text-anchor="middle">${n < 0 ? '−' + -n : n}</text>`).join('');
+  const num = (n, x, fill, cls = 'snd-num') => `<text class="${cls}" stroke="none" x="${x}" y="${y + (n ? 143 : 148)}" fill="${fill}" font-size="${n ? 52 : 68}" font-weight="700" text-anchor="middle">${n < 0 ? '−' + -n : n}</text>`;
+  const badge = fill => `<rect x="${zero - 60}" y="${y + 76}" width="120" height="96" rx="24" ${fill}/>`;
+  // The words are centred over the ruler, and the 0 itself lights up with the beep.
   const d = h('div', { class: 'layer-node sound-test', 'data-zero': SOUND_ZERO, html: `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="position:absolute;inset:0;width:100%;height:100%;background:#1b1b1b" font-family="Helvetica Neue, Arial">
-    <text stroke="none" x="760" y="270" fill="#fff" font-size="84" font-weight="700">Sound test</text>
-    <text stroke="none" x="760" y="358" fill="#fff" font-size="44">You should hear the beep as the marker crosses 0.</text>
-    <text stroke="none" x="760" y="422" fill="#fff" font-size="44">Hear it later? The marker shows how late it is.</text>
-    <circle cx="${zero}" cy="330" r="130" fill="none" stroke="#fff" stroke-width="6"/>
-    <circle class="snd-flash" cx="${zero}" cy="330" r="112" fill="#fff" stroke="none" opacity="0"/>
-    ${ticks}${nums}
-    <text stroke="none" x="${W / 2}" y="925" fill="#cfcfcf" font-size="40" text-anchor="middle">Seconds, marked in tenths</text>
+    <g fill="#fff" stroke="none" text-anchor="middle"><text x="${W / 2}" y="230" font-size="84" font-weight="700">Sound test</text>
+    <text x="${W / 2}" y="322" font-size="44">You should hear the beep as the marker crosses 0.</text>
+    <text x="${W / 2}" y="386" font-size="44">Hear it later? The marker shows how late it is.</text>
+    <text x="${W / 2}" y="925" font-size="40" fill="#cfcfcf">Seconds, marked in tenths</text></g>
+    ${ticks}${[-1, 1, 2, 3].map(n => num(n, zero + n * SEC, '#f5a623')).join('')}
+    ${badge('fill="none" stroke="#fff" stroke-width="5"')}${num(0, zero, '#fff')}
+    <g class="snd-flash" opacity="0">${badge('fill="#fff" stroke="#fff" stroke-width="5"')}${num(0, zero, '#1b1b1b', '')}</g>
     <rect class="snd-mark" x="${L - 7}" y="${y - 150}" width="14" height="140" rx="7" fill="#fff" stroke="none"/></svg>` });
   const loop = { duration: SOUND_CYCLE, iterations: Infinity }, z = SOUND_ZERO / SOUND_CYCLE;
   const anims = [d.querySelector('.snd-mark').animate([{ transform: 'translateX(0)' }, { transform: `translateX(${SEC * SOUND_CYCLE / 1000}px)` }], loop),
