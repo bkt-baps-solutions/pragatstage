@@ -14,6 +14,16 @@ const listen = page => page.evaluate(() => {
 });
 const beeps = page => page.evaluate(() => beeps);
 const settings = async w => { await w.click('#tb-settings'); await w.waitForSelector('#test-sound'); };
+// How far the marker is from where the clock says it should be, in each of the next few pictures drawn (minus is behind).
+// Each picture is compared with the time it was drawn for, so a computer that draws slowly is judged fairly.
+const markerOut = page => page.evaluate(async CYCLE => {
+  const out = [];
+  for (let i = 0; i < 12; i++) out.push(await new Promise(res => requestAnimationFrame(ts => {
+    const a = document.querySelector('.layer-test .snd-mark').getAnimations()[0], clock = Date.now() - (performance.now() - ts);
+    res(Math.round((((a.currentTime - clock) % CYCLE) + CYCLE * 1.5) % CYCLE - CYCLE / 2));
+  })));
+  return out;
+}, CYCLE);
 const showing = page => page.evaluate(() => ({ sound: !!document.querySelector('.layer-test .sound-test'), any: !!document.querySelector('.layer-test')?.children.length }));
 
 test('the beep plays as the marker crosses 0 on the big screen, from one window only', async ({ app, w, errors }) => {
@@ -30,15 +40,24 @@ test('the beep plays as the marker crosses 0 on the big screen, from one window 
   for (const t of at) expect(Math.abs((t % CYCLE) - ZERO), 'milliseconds between the beep and 0').toBeLessThan(25);
   expect(await beeps(out), 'the big screen’s own window stays silent, or it would beep twice').toEqual([]);
   // Where the marker is on the big screen, against the same clock.
-  for (const page of [out, w]) {
-    const off = await page.evaluate(([CYCLE, ZERO]) => {
-      const n = document.querySelector('.layer-test .sound-test'), a = n.querySelector('.snd-mark').getAnimations()[0];
-      return [n.querySelectorAll('.snd-mark').length, a.playState, Math.abs(((a.currentTime - Date.now()) % CYCLE + CYCLE * 1.5) % CYCLE - CYCLE / 2), +n.dataset.zero, ZERO];
-    }, [CYCLE, ZERO]);
-    expect(off.slice(0, 2)).toEqual([1, 'running']);
-    expect(off[2], 'milliseconds the marker is out').toBeLessThan(25);
-    expect(off[3]).toBe(ZERO);
+  for (const [name, page] of [['big screen', out], ['operator’s window', w]]) {
+    const n = await page.evaluate(() => { const n = document.querySelector('.layer-test .sound-test'); return [n.querySelectorAll('.snd-mark').length, n.querySelector('.snd-mark').getAnimations()[0].playState, +n.dataset.zero]; });
+    expect(n).toEqual([1, 'running', ZERO]);
+    const ms = await markerOut(page);
+    expect(Math.max(...ms.map(Math.abs)), `${name}: milliseconds the marker is out (${ms})`).toBeLessThan(25);
   }
+});
+
+test('the marker stays with the clock on a slow computer', async ({ app, w, errors }) => {
+  await sabha(w);
+  const out = await hiddenWindow(app, errors, 'output', 1280, 720);
+  await w.evaluate(() => soundTest(true)); await out.waitForSelector('.sound-test');
+  // Keep the window so busy that it only draws about five times a second.
+  await out.evaluate(() => { window.busy = setInterval(() => { const end = performance.now() + 180; while (performance.now() < end); }, 185); });
+  await out.waitForTimeout(2500);
+  const ms = await markerOut(out);
+  await out.evaluate(() => clearInterval(busy));
+  expect(Math.max(...ms.map(Math.abs)), `milliseconds the marker is out (${ms})`).toBeLessThan(25);
 });
 
 test('the marker really is over the 0 on the ruler one second in', async ({ app, w, errors }) => {

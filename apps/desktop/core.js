@@ -797,7 +797,9 @@ function soundTestNode(muted = true) {
   let ctx = null, last = 0;
   const tick = () => {
     const now = Date.now(), at = now % SOUND_CYCLE;
-    for (const a of anims) { const off = Math.abs((a.currentTime ?? -1e6) % SOUND_CYCLE - at); if (Math.min(off, SOUND_CYCLE - off) > 8) a.currentTime = at; }
+    // Set when the marker started, not where it is now: "now" for an animation is the last picture drawn, which is old on a slow computer.
+    const start = performance.now() - at;
+    for (const a of anims) { const off = Math.abs(a.startTime - start) % SOUND_CYCLE; if (a.startTime === null || Math.min(off, SOUND_CYCLE - off) > 4) a.startTime = start; }
     const beat = now - at + SOUND_ZERO + (at >= SOUND_ZERO ? SOUND_CYCLE : 0); // the next time the marker is at 0
     if (!ctx || ctx.state !== 'running' || beat === last || beat - now > 1200) return;
     last = beat;
